@@ -76,3 +76,6 @@ html[data-theme="dark"] .cb-launch{background:#1D6A90}
 /* phones: get out of the way while reading (the header hides at the same moment) and come back on scroll up */
 @media (max-width:899px){.cb-launch{transition:transform .25s,opacity .25s}html.hd-hide .cb-launch{opacity:0;transform:translateY(12px);pointer-events:none}}
 @media (prefers-reduced-motion:reduce){html.hd-hide .cb-launch{opacity:1;transform:none;pointer-events:auto}}
+.cb-pk .cb-pr{display:inline-block;margin:2px 0;font-size:15px;color:#0B4F6C;font-feature-settings:"tnum" 1}
+.cb-open{font-weight:700;color:#B45309;margin-bottom:4px}.cb-open.on{color:#15803D}
+html[data-theme="dark"] .cb-pk .cb-pr{color:#8CD9F4}html[data-theme="dark"] .cb-open.on{color:#4ADE80}
