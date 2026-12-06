@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206p'  # cache-buster for site.css / site.js
+V = '20261206q'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -128,7 +128,7 @@ def header(cur):
         on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
     nav = ''.join(a(*n) for n in NAV[1:])
-    menu = ''.join(a(*n, menu=True) for n in NAV + [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
+    menu = ''.join(a(*n, menu=True) for n in NAV + [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/tools/', 'الحاسبات الطبية', 'lab'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
                                                     ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')])
     return f'''<header class="hd">{topbar(cur if cur in EN_URLS else "/")}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
@@ -154,7 +154,7 @@ def footer():
     hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     links = [f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]] + [
-        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/e-services/', 'الخدمات الإلكترونية'), ('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')]]
+        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/e-services/', 'الخدمات الإلكترونية'), ('/tools/', 'الحاسبات الطبية'), ('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')]]
     return f'''<footer class="ft"><div class="wrap"><div class="g">
 <div class="ab"><div class="ft-brand"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span><div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"></div></div>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p></div>
@@ -816,6 +816,7 @@ def build_portal():  # /e-services/ (the real patient portal is a later phase)
         ('file', 'الباقات والأسعار', 'أسعار الباقات المعتمدة بكود كل باقة، مع إمكانية التقسيط عبر تابي وتمارا.', 'عرض الباقات', '/packages/', ''),
         ('users', 'ابحث عن طبيب', 'تعرّف على أطباء المجمع وتخصصاتهم وأيام عملهم، واحجز مع الطبيب الذي تريده.', 'كل الأطباء', '/doctors/', ''),
         ('mail', 'الشكاوى والاقتراحات', 'رأيك يصل مباشرة إلى إدارة خدمة العملاء في رسالة واتساب.', 'أرسل ملاحظتك', '/feedback/', ''),
+        ('lab', 'الحاسبات الطبية', 'موعد الولادة والتبويض والوزن الصحي والماء والسعرات ومواعيد النوم وخطر السكري، مجانًا.', 'افتح الحاسبات', '/tools/', ''),
         ('doc', 'مقالات طبية', 'مقالات توعوية مبسّطة في تخصصات أطباء المجمع، من مراجع طبية موثوقة.', 'اقرأ المقالات', '/articles/', ''),
         ('case', 'خدمات الشركات', 'فحوصات العمالة والرخص وعقود الرعاية الصحية للشركات والمؤسسات.', 'تفاصيل الخدمة', '/corporate/', ''),
         ('pin', 'الموقع والاتجاهات', f'{E(ADDRESS)}. افتح الموقع على خرائط جوجل للوصول بسهولة.', 'افتح الخريطة', MAPS, ext),
@@ -828,6 +829,94 @@ def build_portal():  # /e-services/ (the real patient portal is a later phase)
     page('/e-services/', 'الخدمات الإلكترونية – مجمع الشفاء الكامل الطبي في ينبع',
          'احجز موعدك في مجمع الشفاء بينبع، وتأكد من تغطية التأمين، وتصفّح الباقات والأطباء، واسأل المساعد الفوري، كلها من صفحة واحدة.',
          body, crumbs=[('/', 'الرئيسية'), ('/e-services/', 'الخدمات الإلكترونية')], prio='0.8')
+
+
+TOOLS = [  # (id, icon, tab label, title, one-line lead)
+    ('pregnancy', 'obgyn', 'الحمل والولادة', 'حاسبة الحمل وموعد الولادة', 'اعرفي موعد الولادة المتوقع، وفي أي أسبوع من الحمل أنتِ الآن، ومواعيد الفحوصات المهمة.'),
+    ('ovulation', 'cal', 'التبويض', 'حاسبة التبويض وأيام الخصوبة', 'اعرفي موعد التبويض المتوقع وأيام الخصوبة الأعلى وموعد الدورة القادمة.'),
+    ('bmi', 'im', 'كتلة الجسم', 'حاسبة مؤشر كتلة الجسم والوزن الصحي', 'اعرف مؤشر كتلة جسمك، ونطاق الوزن الصحي المناسب لطولك.'),
+    ('water', 'info', 'شرب الماء', 'حاسبة كمية الماء اليومية', 'كم لترًا من الماء يحتاج جسمك يوميًا حسب وزنك وطولك ونشاطك وحرارة الجو.'),
+    ('calories', 'clock', 'السعرات', 'حاسبة السعرات الحرارية اليومية', 'كم سعرة يحتاج جسمك يوميًا للحفاظ على وزنك أو إنقاصه أو زيادته.'),
+    ('sleep', 'clock', 'النوم', 'حاسبة مواعيد النوم', 'اعرف أفضل وقت للنوم أو الاستيقاظ لتصحو في نهاية دورة نوم كاملة.'),
+    ('diabetes', 'lab', 'خطر السكري', 'اختبار خطر الإصابة بالسكري من النوع الثاني', '8 أسئلة قصيرة تقدّر احتمال إصابتك بالسكري من النوع الثاني خلال 10 سنوات.'),
+]
+
+
+def _f(label, inner, hint=''):
+    h = f'<small>{hint}</small>' if hint else ''
+    return f'<label class="cf-f"><span>{label}</span>{inner}{h}</label>'
+
+
+def _num(name, unit, mn, mx, step='1', ph=''):
+    return (f'<span class="cf-in"><input type="number" name="{name}" inputmode="decimal" min="{mn}" max="{mx}" step="{step}" '
+            f'placeholder="{ph}" required><b>{unit}</b></span>')
+
+
+def _seg(name, opts, sel=0):
+    out = ''.join(f'<label><input type="radio" name="{name}" value="{v}"{" checked" if i == sel else ""}><span>{t}</span></label>'
+                  for i, (v, t) in enumerate(opts))
+    return f'<span class="cf-seg" role="radiogroup">{out}</span>'
+
+
+def _sel(name, opts, sel=0):
+    o = ''.join(f'<option value="{v}"{" selected" if i == sel else ""}>{t}</option>' for i, (v, t) in enumerate(opts))
+    return f'<span class="cf-in"><select name="{name}">{o}</select></span>'
+
+
+SEX = [('m', 'ذكر'), ('f', 'أنثى')]
+ACT = [('1.2', 'قليل الحركة (عمل مكتبي)'), ('1.375', 'نشاط خفيف (رياضة 1–3 أيام أسبوعيًا)'), ('1.55', 'نشاط متوسط (3–5 أيام)'),
+       ('1.725', 'نشاط عالٍ (6–7 أيام)'), ('1.9', 'نشاط عالٍ جدًا (عمل بدني شاق)')]
+
+
+def tool_forms():
+    cyc = _num('cycle', 'يومًا', 21, 35, ph='28')
+    yn = [('0', 'لا'), ('1', 'نعم')]
+    return {
+        'pregnancy': _f('أول يوم في آخر دورة شهرية', '<span class="cf-in"><input type="date" name="lmp" required></span>')
+                     + _f('طول الدورة المعتاد', cyc, 'إن لم تكوني متأكدة اتركيه 28 يومًا'),
+        'ovulation': _f('أول يوم في آخر دورة شهرية', '<span class="cf-in"><input type="date" name="lmp" required></span>')
+                     + _f('طول الدورة المعتاد', cyc, 'من أول يوم في الدورة إلى أول يوم في الدورة التالية'),
+        'bmi': _f('الوزن', _num('w', 'كغ', 25, 300, '0.1', '70')) + _f('الطول', _num('h', 'سم', 120, 230, '1', '170')),
+        'water': _f('الوزن', _num('w', 'كغ', 25, 300, '0.1', '70')) + _f('الطول', _num('h', 'سم', 120, 230, '1', '170'))
+                 + _f('الرياضة أو المجهود البدني يوميًا', _sel('ex', [('0', 'لا يوجد'), ('30', 'نصف ساعة'), ('60', 'ساعة'), ('90', 'ساعة ونصف أو أكثر')]))
+                 + _f('الجو', _seg('hot', [('1', 'حار (مثل ينبع صيفًا)'), ('0', 'معتدل أو داخل مكان مكيف')])),
+        'calories': _f('الجنس', _seg('sex', SEX)) + _f('العمر', _num('age', 'سنة', 18, 90, ph='35'))
+                    + _f('الوزن', _num('w', 'كغ', 35, 300, '0.1', '70')) + _f('الطول', _num('h', 'سم', 130, 230, '1', '170'))
+                    + _f('مستوى النشاط', _sel('act', ACT, 1)),
+        'sleep': _f('أريد أن', _seg('mode', [('wake', 'أستيقظ الساعة'), ('bed', 'أنام الآن أو الساعة')]))
+                 + _f('الوقت', '<span class="cf-in"><input type="time" name="t" value="06:00" required></span>'),
+        'diabetes': _f('الجنس', _seg('sex', SEX)) + _f('العمر', _sel('age', [('0', 'أقل من 45'), ('2', '45–54'), ('3', '55–64'), ('4', '65 أو أكثر')]))
+                    + _f('الوزن', _num('w', 'كغ', 30, 300, '0.1', '70')) + _f('الطول', _num('h', 'سم', 120, 230, '1', '170'))
+                    + _f('محيط الخصر عند مستوى السرة', _num('waist', 'سم', 50, 200, '1', '90'))
+                    + _f('هل تمارس نشاطًا بدنيًا 30 دقيقة على الأقل يوميًا؟', _seg('pa', [('0', 'نعم'), ('2', 'لا')]))
+                    + _f('هل تأكل الخضار أو الفاكهة كل يوم؟', _seg('veg', [('0', 'نعم'), ('1', 'لا')]))
+                    + _f('هل وصف لك طبيب دواءً للضغط من قبل؟', _seg('bp', [('0', 'لا'), ('2', 'نعم')]))
+                    + _f('هل ظهر عندك ارتفاع في السكر من قبل (في تحليل أو أثناء الحمل)؟', _seg('glu', [('0', 'لا'), ('5', 'نعم')]))
+                    + _f('هل أحد أقاربك مصاب بالسكري؟', _sel('fam', [('0', 'لا'), ('3', 'نعم: جد أو جدة أو عم أو خال أو ابن عم'), ('5', 'نعم: أب أو أم أو أخ أو أخت أو ابن')])),
+    }
+
+
+def build_tools():
+    forms = tool_forms()
+    tabs = ''.join(f'<a class="tl-t" href="#{k}" data-tool="{k}">{ic(i)}<span>{t}</span></a>' for k, i, t, _, _ in TOOLS)
+    panes = ''
+    for k, i, t, h, lead in TOOLS:
+        panes += (f'<section class="card tpane" id="{k}" aria-labelledby="h-{k}"><div class="tp-h"><span class="ic">{ic(i)}</span><div>'
+                  f'<h2 id="h-{k}">{h}</h2><p>{lead}</p></div></div>'
+                  f'<form class="cf" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
+                  f'<p class="cf-err" role="alert"></p><button class="btn pri" type="submit">احسب</button></form>'
+                  f'<div class="cf-out" aria-live="polite" hidden></div></section>')
+    body = page_head('الحاسبات الطبية', 'حاسبات بسيطة تساعدك على متابعة صحتك: موعد الولادة، والتبويض، والوزن الصحي، والماء، والسعرات، والنوم، وخطر السكري.',
+                     btns=False, visual=visual(icon='lab'), kick='أدوات مجانية')
+    body += (f'<section class="sec" style="padding-top:8px"><div class="wrap"><nav class="tl-nav" aria-label="الحاسبات">{tabs}</nav>'
+             f'<div class="tgrid">{panes}</div>'
+             '<p class="tnote">نتائج هذه الحاسبات تقديرية وللتوعية فقط، ولا تغني عن استشارة الطبيب. لا نحفظ أي بيانات تكتبها هنا، فالحساب يتم على جهازك. '
+             'المراجع: منظمة الصحة العالمية (WHO) وهيئة الخدمات الصحية البريطانية (NHS) واختبار FINDRISC الفنلندي لخطر السكري.</p></div></section>')
+    body += booking()
+    body += f'<script src="/assets/tools.js?v={V}" defer></script>'
+    page('/tools/', 'الحاسبات الطبية: الحمل والتبويض والوزن والماء – مجمع الشفاء في ينبع',
+         'حاسبة الحمل وموعد الولادة، وحاسبة التبويض، ومؤشر كتلة الجسم، وكمية الماء والسعرات اليومية، ومواعيد النوم، واختبار خطر السكري. مجانًا من مجمع الشفاء في ينبع.',
+         body, crumbs=[('/', 'الرئيسية'), ('/tools/', 'الحاسبات الطبية')], prio='0.7')
 
 
 def build_feedback():
@@ -941,6 +1030,7 @@ if __name__ == '__main__':
     build_insurance()
     build_feedback()
     build_portal()
+    build_tools()
     build_faq()
     build_articles()
     build_packages()

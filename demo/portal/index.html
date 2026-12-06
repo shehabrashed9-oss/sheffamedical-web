@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>بوابة المريض (نسخة تجريبية) — مجمع الشفاء الطبي</title>
+<link rel="icon" href="/assets/logo.svg">
+<style>
+@font-face{font-family:TJ;font-weight:400;font-display:swap;src:url(/fonts/tajawal-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:TJ;font-weight:400;font-display:swap;src:url(/fonts/tajawal-la-400.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:TJ;font-weight:500;font-display:swap;src:url(/fonts/tajawal-ar-500.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:TJ;font-weight:500;font-display:swap;src:url(/fonts/tajawal-la-500.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:TJ;font-weight:700;font-display:swap;src:url(/fonts/tajawal-ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:TJ;font-weight:700;font-display:swap;src:url(/fonts/tajawal-la-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:TJ;font-weight:800;font-display:swap;src:url(/fonts/tajawal-ar-800.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:TJ;font-weight:800;font-display:swap;src:url(/fonts/tajawal-la-800.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ink:#0B2A42;--ink2:#3A5A72;--mut:#5A7186;--line:#DCE6EE;--bg:#F4FAFD;--card:#fff;--navy:#0B2A42;--pet:#1D6A90;--sky:#8CD9F4;--ice:#E8F5FB;
+--grn:#3F8A31;--grnb:#EAF5E6;--amb:#9A5B00;--ambb:#FFF4E0;--red:#B42318;--redb:#FDECEA;--r:18px;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:TJ,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--pet)}
+.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:2.5px solid var(--pet);outline-offset:2px;border-radius:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* demo ribbon */
+.demo{background:#FFF4E0;color:#7A4700;border-bottom:1px solid #F3D9A8;font-size:13.5px;font-weight:700;text-align:center;padding:7px 12px}
+
+/* login */
+.auth{min-height:calc(100vh - 36px);display:grid;place-items:center;padding:24px 16px;
+background:radial-gradient(60vmax 40vmax at 100% 0,rgba(140,217,244,.45),transparent 60%),radial-gradient(50vmax 40vmax at 0 100%,rgba(96,161,70,.14),transparent 60%),var(--bg)}
+.box{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 24px 60px -30px rgba(11,42,66,.35);padding:28px 24px;animation:up .4s var(--ease)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.box .lg{height:56px;width:auto;display:block;margin:0 auto 14px}
+.box h1{font-size:22px;font-weight:800;text-align:center}
+.box .sub{color:var(--mut);text-align:center;font-size:14.5px;margin:4px 0 22px}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.fld input{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:17px;background:#fff;direction:ltr;text-align:right}
+.fld input:focus{outline:none;border-color:var(--pet);box-shadow:0 0 0 3px rgba(29,106,144,.18)}
+.otp{display:flex;gap:10px;justify-content:center;direction:ltr;margin:6px 0 16px}
+.otp input{width:56px;height:60px;text-align:center;font-size:24px;font-weight:800;border:1px solid var(--line);border-radius:14px}
+.otp input:focus{outline:none;border-color:var(--pet);box-shadow:0 0 0 3px rgba(29,106,144,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 20px;border-radius:14px;border:0;background:var(--navy);color:#fff;font-weight:800;font-size:16px;transition:background .2s,transform .15s}
+.btn:hover{background:var(--pet)}.btn:active{transform:scale(.98)}
+.btn.w{width:100%}
+.btn.ghost{background:transparent;color:var(--pet);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--ice)}
+.hint{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--ice);color:var(--ink2);font-size:13.5px}
+.err{color:var(--red);font-size:14px;font-weight:700;min-height:20px;margin-bottom:6px}
+.link{background:none;border:0;color:var(--pet);font-weight:700;text-decoration:underline;padding:6px}
+.fine{color:var(--mut);font-size:12.5px;text-align:center;margin-top:14px}
+
+/* app shell */
+.app{display:none}
+.on .auth{display:none}.on .app{display:block}
+.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.top img{height:42px}
+.who{margin-inline-start:auto;text-align:left;line-height:1.3}
+.who b{display:block;font-size:14.5px}
+.who small{color:var(--mut);font-size:12.5px}
+.out{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px}
+.out:hover{background:var(--ice)}
+.lay{max-width:1180px;margin:0 auto;padding:20px 16px 100px;display:grid;gap:20px}
+@media (min-width:960px){.lay{grid-template-columns:240px 1fr;padding-bottom:40px}}
+.side{display:none}
+@media (min-width:960px){.side{display:block;position:sticky;top:84px;align-self:start}}
+.side nav,.tabs{display:flex;flex-direction:column;gap:4px}
+.tab{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:11px 14px;border-radius:14px;border:0;background:transparent;font-weight:700;font-size:15px;color:var(--ink2)}
+.tab svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:#fff}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+.dock{position:fixed;inset-inline:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+@media (min-width:960px){.dock{display:none}}
+.dock .tab{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 2px;justify-content:center;text-align:center;border-radius:12px}
+.dock .tab[aria-selected="true"]{background:var(--ice);color:var(--navy)}
+
+.pane{display:none;animation:up .3s var(--ease)}.pane.on{display:block}
+.h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.lead{color:var(--mut);font-size:14.5px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.grid{display:grid;gap:14px}
+@media (min-width:700px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.hello{background:linear-gradient(135deg,#0B2A42,#1D6A90);color:#fff;border:0;position:relative;overflow:hidden}
+.hello::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:linear-gradient(90deg,#8CD9F4 0 33.3%,#5DABC6 0 66.6%,#60A146 0)}
+.hello h2{font-size:22px;font-weight:800}
+.hello p{color:#CFE6F2;font-size:14.5px}
+.stat{display:flex;gap:14px;align-items:center}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--ice);color:var(--pet);flex:none}
+.ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stat b{display:block;font-size:15.5px}
+.stat small{color:var(--mut);font-size:13px}
+.more{background:none;border:0;color:var(--pet);font-weight:800;font-size:14px;margin-top:10px;padding:4px 0}
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.sec-t h3{font-size:17px;font-weight:800}
+
+/* visits */
+.tl{list-style:none;display:grid;gap:12px}
+.vis{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.date{width:62px;text-align:center;border-radius:14px;background:var(--ice);padding:8px 4px;line-height:1.15}
+.date b{display:block;font-size:22px;font-weight:800}
+.date small{font-size:12px;color:var(--ink2)}
+.vis h4{font-size:16px;font-weight:800}
+.vis .meta{color:var(--mut);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#F1F5F8;color:var(--ink2)}
+.chip.lab{background:#EEF4FF;color:#2B4C9A}.chip.rad{background:#F3EEFF;color:#5B3FA0}.chip.rx{background:var(--grnb);color:var(--grn)}
+
+/* labs */
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fb{height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px}
+.fb[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lab-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.lab-h h4{font-size:16.5px;font-weight:800}
+.lab-h .meta{color:var(--mut);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:start;font-size:12.5px;color:var(--mut);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid #EEF3F7;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.val{font-weight:800}
+.flag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px}
+.flag.ok{background:var(--grnb);color:var(--grn)}.flag.hi{background:var(--ambb);color:var(--amb)}.flag.lo{background:#EEF4FF;color:#2B4C9A}
+.bar{position:relative;height:6px;border-radius:999px;background:#EEF3F7;margin-top:6px;min-width:90px;direction:ltr}
+.bar i{position:absolute;top:0;bottom:0;background:#CFE9D2;border-radius:999px}
+.bar b{position:absolute;top:-3px;width:12px;height:12px;border-radius:50%;background:var(--navy);border:2px solid #fff;box-shadow:0 0 0 1px var(--navy);transform:translateX(-50%)}
+.pdf{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:13.5px}
+.pdf:hover{background:var(--ice)}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;background:#F6F9FB;color:var(--ink2);font-size:13.5px}
+@media (max-width:620px){.hide-s{display:none}}
+
+/* radiology */
+.rad{display:grid;gap:16px}
+@media (min-width:760px){.rad{grid-template-columns:260px 1fr}}
+.xr{aspect-ratio:4/5;border-radius:14px;background:#06121C;display:grid;place-items:center;position:relative;overflow:hidden}
+.xr svg{width:80%;height:auto}
+.xr span{position:absolute;bottom:8px;inset-inline:8px;text-align:center;color:#9FB6C6;font-size:12px}
+.rep h5{font-size:14px;font-weight:800;margin:10px 0 4px;color:var(--ink2)}
+.rep p{font-size:14.5px}
+
+/* rx */
+.rx{list-style:none;display:grid;gap:10px}
+.rx li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;padding:12px;border:1px solid #EEF3F7;border-radius:14px}
+.rx b{font-size:15.5px}
+.rx small{display:block;color:var(--mut);font-size:13.5px}
+
+/* log */
+.log{list-style:none}
+.log li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #EEF3F7;font-size:14px}
+.log li:last-child{border:0}
+.log small{color:var(--mut)}
+
+/* modal */
+.mod{position:fixed;inset:0;z-index:40;background:rgba(6,18,28,.5);display:none;place-items:center;padding:16px}
+.mod.on{display:grid}
+.mod .card{width:min(460px,100%);animation:up .25s var(--ease)}
+.mod h3{font-size:18px;font-weight:800;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="demo" role="note">نسخة تجريبية للعرض الداخلي فقط. كل الأسماء والنتائج فيها وهمية، ولا ترتبط بأي نظام.</div>
+
+<!-- sign in -->
+<main class="auth" id="auth">
+  <section class="box" id="s1" aria-labelledby="t1">
+    <img class="lg" src="/assets/logo.svg" alt="مجمع الشفاء الطبي">
+    <h1 id="t1">بوابة المريض</h1>
+    <p class="sub">زياراتك ونتائجك الطبية في مكان واحد.</p>
+    <form id="f1" novalidate>
+      <label class="fld"><span>رقم الهوية أو الإقامة</span>
+        <input id="nid" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="10 أرقام" required></label>
+      <p class="err" id="e1" role="alert"></p>
+      <button class="btn w" type="submit">إرسال رمز التحقق</button>
+    </form>
+    <p class="hint">للتجربة: اكتب <b class="n">1000000001</b> أو اضغط <button class="link" type="button" id="fill1">املأ تلقائيًا</button></p>
+    <p class="fine">أول مرة؟ يتم تفعيل حسابك من الاستقبال في المجمع بعد توقيع الموافقة.</p>
+  </section>
+
+  <section class="box" id="s2" aria-labelledby="t2" hidden>
+    <img class="lg" src="/assets/logo.svg" alt="">
+    <h1 id="t2">رمز التحقق</h1>
+    <p class="sub">أرسلنا رمزًا من 4 أرقام إلى الجوال المسجل لدينا المنتهي بـ <b class="n">••47</b></p>
+    <form id="f2" novalidate>
+      <div class="otp" role="group" aria-label="رمز التحقق">
+        <input inputmode="numeric" maxlength="1" aria-label="الرقم 1"><input inputmode="numeric" maxlength="1" aria-label="الرقم 2"><input inputmode="numeric" maxlength="1" aria-label="الرقم 3"><input inputmode="numeric" maxlength="1" aria-label="الرقم 4">
+      </div>
+      <p class="err" id="e2" role="alert"></p>
+      <button class="btn w" type="submit">دخول</button>
+    </form>
+    <p class="hint">للتجربة: الرمز <b class="n">1234</b> <button class="link" type="button" id="fill2">املأ تلقائيًا</button></p>
+    <p class="fine"><button class="link" type="button" id="back">تغيير رقم الهوية</button></p>
+  </section>
+</main>
+
+<!-- app -->
+<div class="app" id="app">
+  <header class="top"><div class="in">
+    <img src="/assets/logo.svg" alt="مجمع الشفاء الطبي">
+    <div class="who"><b id="pname"></b><small>رقم الملف <span class="n" id="pfile"></span></small></div>
+    <button class="out" id="logout" type="button">خروج</button>
+  </div></header>
+
+  <div class="lay">
+    <aside class="side"><nav class="tabs" role="tablist" aria-label="أقسام البوابة" id="side"></nav></aside>
+    <main id="main">
+
+      <section class="pane on" id="p-home" role="tabpanel" aria-labelledby="tab-home">
+        <div class="card hello"><h2 id="hi"></h2><p>آخر تحديث للبيانات: اليوم <span class="n">08:30</span></p></div>
+        <div class="grid g3" style="margin-top:14px">
+          <div class="card stat"><span class="ic" data-i="cal"></span><div><small>آخر زيارة</small><b id="sv"></b></div></div>
+          <div class="card stat"><span class="ic" data-i="lab"></span><div><small>آخر تحليل</small><b id="sl"></b></div></div>
+          <div class="card stat"><span class="ic" data-i="rx"></span><div><small>آخر روشتة</small><b id="sr"></b></div></div>
+        </div>
+        <div class="sec-t"><h3>نتائج جديدة</h3><button class="more" data-go="labs">كل النتائج ←</button></div>
+        <div class="card" id="newlab"></div>
+        <div class="sec-t"><h3>آخر الزيارات</h3><button class="more" data-go="visits">كل الزيارات ←</button></div>
+        <ul class="tl" id="vis-short"></ul>
+      </section>
+
+      <section class="pane" id="p-visits" role="tabpanel" aria-labelledby="tab-visits">
+        <h2 class="h2">زياراتي</h2><p class="lead">كل زياراتك للمجمع، مع الطبيب والخدمات التي تمت.</p>
+        <ul class="tl" id="vis-all"></ul>
+      </section>
+
+      <section class="pane" id="p-labs" role="tabpanel" aria-labelledby="tab-labs">
+        <h2 class="h2">نتائج المختبر</h2><p class="lead">تظهر النتيجة هنا بعد اعتمادها من المختبر.</p>
+        <div class="filter" id="lf"></div>
+        <div class="grid" id="labs"></div>
+      </section>
+
+      <section class="pane" id="p-rad" role="tabpanel" aria-labelledby="tab-rad">
+        <h2 class="h2">الأشعة</h2><p class="lead">تقرير أخصائي الأشعة، مع صورة للعرض.</p>
+        <div class="grid" id="rads"></div>
+      </section>
+
+      <section class="pane" id="p-rx" role="tabpanel" aria-labelledby="tab-rx">
+        <h2 class="h2">الأدوية</h2><p class="lead">آخر روشتة كتبها طبيبك. استشر طبيبك قبل إيقاف أي دواء أو تغييره.</p>
+        <div class="grid" id="rxs"></div>
+      </section>
+
+      <section class="pane" id="p-acc" role="tabpanel" aria-labelledby="tab-acc">
+        <h2 class="h2">حسابي</h2><p class="lead">بياناتك الأساسية وسجل الدخول إلى حسابك.</p>
+        <div class="grid g2">
+          <div class="card"><h3 style="font-size:16px;font-weight:800;margin-bottom:8px">بياناتي</h3>
+            <table><tbody id="me"></tbody></table>
+            <p class="note">لتعديل بياناتك، تواصل مع الاستقبال على <a href="tel:0143225499" class="n">014 322 5499</a>.</p></div>
+          <div class="card"><h3 style="font-size:16px;font-weight:800;margin-bottom:8px">سجل الدخول</h3>
+            <ul class="log" id="log"></ul>
+            <p class="note">لاحظت دخولًا لا تعرفه؟ اتصل بنا فورًا.</p></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <nav class="dock" role="tablist" aria-label="أقسام البوابة" id="dock"></nav>
+</div>
+
+<div class="mod" id="mod" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+  <h3 id="mt">نسخة تجريبية</h3>
+  <p id="mb" style="color:var(--ink2);font-size:14.5px"></p>
+  <div style="margin-top:16px;text-align:left"><button class="btn" id="mclose" type="button">حسنًا</button></div>
+</div></div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- fake data (no real patient) ---------- */
+var P={name:'عبدالله التجريبي',file:'D-000123',nid:'1000000001',sex:'ذكر',age:'41 سنة',phone:'05•• ••• •47',ins:'تأمين تجريبي (فئة B)'};
+var V=[
+ {d:'2026-11-28',doc:'د. يحيى زكريا',dep:'الباطنة',type:'متابعة',items:[['lab','سكر تراكمي'],['lab','دهون كاملة'],['rx','روشتة']]},
+ {d:'2026-10-14',doc:'د. مجدي السيد',dep:'العظام',type:'كشف',items:[['rad','أشعة ركبة يمنى'],['rx','روشتة']]},
+ {d:'2026-08-03',doc:'د. يحيى زكريا',dep:'الباطنة',type:'كشف',items:[['lab','صورة دم كاملة'],['lab','سكر تراكمي'],['lab','وظائف كلى']]},
+ {d:'2026-05-19',doc:'د. محمد أمين',dep:'الأنف والأذن والحنجرة',type:'كشف',items:[['rx','روشتة']]},
+ {d:'2026-02-07',doc:'د. محمود عمر',dep:'الطب العام',type:'كشف',items:[['lab','صورة دم كاملة']]}
+];
+// value, low, high
+var L=[
+ {id:'a',d:'2026-11-29',name:'سكر تراكمي ودهون',doc:'د. يحيى زكريا',isNew:true,rows:[
+  ['السكر التراكمي (HbA1c)','6.4','%',4,5.6],['الكوليسترول الكلي','212','mg/dL',0,200],['الدهون الضارة (LDL)','138','mg/dL',0,130],
+  ['الدهون النافعة (HDL)','46','mg/dL',40,80],['الدهون الثلاثية','148','mg/dL',0,150]]},
+ {id:'b',d:'2026-08-04',name:'صورة دم ووظائف كلى',doc:'د. يحيى زكريا',rows:[
+  ['الهيموجلوبين','14.6','g/dL',13.5,17.5],['كريات الدم البيضاء','6.8','×10³/µL',4,11],['الصفائح الدموية','255','×10³/µL',150,400],
+  ['الكرياتينين','0.9','mg/dL',0.7,1.3],['السكر التراكمي (HbA1c)','6.9','%',4,5.6]]},
+ {id:'c',d:'2026-02-08',name:'صورة دم كاملة',doc:'د. محمود عمر',rows:[
+  ['الهيموجلوبين','13.2','g/dL',13.5,17.5],['كريات الدم البيضاء','7.4','×10³/µL',4,11],['الصفائح الدموية','231','×10³/µL',150,400]]}
+];
+var R=[{d:'2026-10-14',name:'أشعة سينية على الركبة اليمنى (وضعيتان)',by:'قسم الأشعة',doc:'د. مجدي السيد',
+ find:'لا يوجد كسر أو خلع. تضيق بسيط في المسافة المفصلية الداخلية، مع نتوءات عظمية صغيرة على الحواف.',
+ imp:'تغيرات تآكل بسيطة في مفصل الركبة. المتابعة مع طبيب العظام.'}];
+var X=[{d:'2026-11-28',doc:'د. يحيى زكريا',dep:'الباطنة',meds:[
+  ['ميتفورمين 500 ملغ','قرص مرتين يوميًا بعد الأكل','3 أشهر'],['أتورفاستاتين 10 ملغ','قرص واحد مساءً','3 أشهر']]},
+ {d:'2026-10-14',doc:'د. مجدي السيد',dep:'العظام',meds:[['باراسيتامول 500 ملغ','قرص عند الألم، بحد أقصى 4 أقراص يوميًا','أسبوعان'],['جل موضعي مسكن','دهان على الركبة 3 مرات يوميًا','أسبوعان']]}];
+var LOG=[['اليوم','08:31','آيفون · ينبع'],['2026-11-29','19:02','آيفون · ينبع'],['2026-11-28','12:47','كمبيوتر · ينبع']];
+
+/* ---------- helpers ---------- */
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function dt(s){var p=s.split('-');return {d:+p[2],m:M[+p[1]-1],y:p[0]}}
+function full(s){var x=dt(s);return x.d+' '+x.m+' '+x.y}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var I={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ lab:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
+ rad:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 7v10M9 9h6M9 12h6M9 15h6"/>',
+ rx:'<rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-45 12 12.5)"/><path d="M9.5 10l4.5 4.5"/>',
+ acc:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9.5 15.5L12 18l2.5-2.5"/>'};
+function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[k]+'</svg>'}
+$$('[data-i]').forEach(function(e){e.innerHTML=svg(e.getAttribute('data-i'))});
+
+/* ---------- sign in ---------- */
+var root=document.documentElement,s1=$('#s1'),s2=$('#s2'),otp=$$('.otp input');
+$('#fill1').onclick=function(){$('#nid').value=P.nid;$('#nid').focus()};
+$('#f1').onsubmit=function(e){e.preventDefault();var v=$('#nid').value.replace(/\D/g,'');
+ if(v.length!==10){$('#e1').textContent='رقم الهوية أو الإقامة يتكون من 10 أرقام.';return}
+ if(v!==P.nid){$('#e1').textContent='هذا الرقم غير مفعّل في البوابة. للتجربة استخدم 1000000001.';return}
+ $('#e1').textContent='';s1.hidden=true;s2.hidden=false;otp[0].focus()};
+$('#back').onclick=function(){s2.hidden=true;s1.hidden=false;$('#nid').focus()};
+otp.forEach(function(inp,i){
+ inp.addEventListener('input',function(){inp.value=inp.value.replace(/\D/g,'').slice(-1);if(inp.value&&otp[i+1])otp[i+1].focus()});
+ inp.addEventListener('keydown',function(e){if(e.key==='Backspace'&&!inp.value&&otp[i-1])otp[i-1].focus()});
+ inp.addEventListener('paste',function(e){var t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,4);if(t.length){e.preventDefault();otp.forEach(function(o,j){o.value=t[j]||''});(otp[t.length]||otp[3]).focus()}});
+});
+$('#fill2').onclick=function(){'1234'.split('').forEach(function(c,j){otp[j].value=c});otp[3].focus()};
+$('#f2').onsubmit=function(e){e.preventDefault();var v=otp.map(function(o){return o.value}).join('');
+ if(v!=='1234'){$('#e2').textContent='الرمز غير صحيح. للتجربة الرمز 1234.';return}
+ $('#e2').textContent='';enter()};
+$('#logout').onclick=function(){root.classList.remove('on');otp.forEach(function(o){o.value=''});$('#nid').value='';s2.hidden=true;s1.hidden=false;window.scrollTo(0,0);$('#nid').focus()};
+
+/* ---------- tabs ---------- */
+var TABS=[['home','الرئيسية'],['visits','زياراتي'],['labs','المختبر'],['rad','الأشعة'],['rx','الأدوية'],['acc','حسابي']];
+var IC={home:'home',visits:'cal',labs:'lab',rad:'rad',rx:'rx',acc:'acc'};
+function tabBtn(k,l,pref){return '<button class="tab" role="tab" type="button" id="'+pref+k+'" data-go="'+k+'" aria-controls="p-'+k+'" aria-selected="false">'+svg(IC[k])+'<span>'+l+'</span></button>'}
+$('#side').innerHTML=TABS.map(function(t){return tabBtn(t[0],t[1],'tab-')}).join('');
+$('#dock').innerHTML=TABS.filter(function(t){return t[0]!=='acc'}).map(function(t){return tabBtn(t[0],t[1],'dk-')}).join('');
+function go(k){
+ $$('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+k)});
+ $$('.tab').forEach(function(b){b.setAttribute('aria-selected',b.getAttribute('data-go')===k?'true':'false')});
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){go(b.getAttribute('data-go'))}
+ var d=e.target.closest('[data-pdf]');if(d)modal('في النسخة الفعلية يفتح هنا تقرير PDF المعتمد من المختبر أو قسم الأشعة، بختم المجمع وتوقيع الأخصائي.')});
+// make the "حسابي" reachable on phones from the header name
+$('.who').style.cursor='pointer';$('.who').onclick=function(){go('acc')};
+
+/* ---------- modal ---------- */
+var mod=$('#mod'),last;
+function modal(t){last=document.activeElement;$('#mb').textContent=t;mod.classList.add('on');$('#mclose').focus()}
+function shut(){mod.classList.remove('on');if(last)last.focus()}
+$('#mclose').onclick=shut;mod.onclick=function(e){if(e.target===mod)shut()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mod.classList.contains('on'))shut()});
+
+/* ---------- render ---------- */
+function visit(v){var x=dt(v.d);
+ return '<li class="card vis"><div class="date"><b class="n">'+x.d+'</b><small>'+x.m+'</small><small class="n">'+x.y+'</small></div><div><h4>'+esc(v.dep)+' · '+esc(v.type)+'</h4><p class="meta">'+esc(v.doc)+'</p><div class="chips">'+
+ v.items.map(function(i){return '<span class="chip '+i[0]+'">'+esc(i[1])+'</span>'}).join('')+'</div></div></li>'}
+function flag(v,lo,hi){v=parseFloat(v);if(v>hi)return '<span class="flag hi">أعلى من الطبيعي</span>';if(v<lo)return '<span class="flag lo">أقل من الطبيعي</span>';return '<span class="flag ok">طبيعي</span>'}
+function bar(v,lo,hi){v=parseFloat(v);var span=(hi-lo)||hi,min=Math.max(0,lo-span*.5),max=hi+span*.5,p=function(n){return Math.max(0,Math.min(100,(n-min)/(max-min)*100))};
+ return '<div class="bar" aria-hidden="true"><i style="left:'+p(lo)+'%;width:'+(p(hi)-p(lo))+'%"></i><b style="left:'+p(v)+'%"></b></div>'}
+function lab(l){
+ return '<article class="card"><div class="lab-h"><div><h4>'+esc(l.name)+'</h4><p class="meta">'+full(l.d)+' · طلب '+esc(l.doc)+' · <span style="color:var(--grn);font-weight:700">معتمدة</span></p></div>'+
+ '<button class="pdf" type="button" data-pdf>'+svg('pdf')+'تقرير PDF</button></div>'+
+ '<table><thead><tr><th>التحليل</th><th>النتيجة</th><th class="hide-s">المعدل الطبيعي</th><th>الحالة</th></tr></thead><tbody>'+
+ l.rows.map(function(r){return '<tr><td>'+esc(r[0])+bar(r[1],r[3],r[4])+'</td><td><span class="val n">'+r[1]+'</span> <small class="n" style="color:var(--mut)">'+r[2]+'</small></td><td class="hide-s" style="color:var(--mut)"><bdi dir="ltr" class="n">'+r[3]+' – '+r[4]+'</bdi></td><td>'+flag(r[1],r[3],r[4])+'</td></tr>'}).join('')+
+ '</tbody></table><p class="note">النتائج للاطلاع فقط. ناقشها مع طبيبك، فالمعدل الطبيعي قد يختلف حسب العمر والحالة.</p></article>'}
+function rad(r){
+ return '<article class="card"><div class="lab-h"><div><h4>'+esc(r.name)+'</h4><p class="meta">'+full(r.d)+' · طلب '+esc(r.doc)+' · <span style="color:var(--grn);font-weight:700">التقرير معتمد</span></p></div><button class="pdf" type="button" data-pdf>'+svg('pdf')+'تقرير PDF</button></div>'+
+ '<div class="rad"><div class="xr" role="img" aria-label="صورة توضيحية للأشعة"><svg viewBox="0 0 100 130" fill="none" stroke="#D8E6EE" stroke-width="2.2" opacity=".85"><path d="M38 0c-2 20 0 38 4 50 2 6-6 8-6 14 0 5 6 8 14 8s14-3 14-8c0-6-8-8-6-14 4-12 6-30 4-50" fill="rgba(216,230,238,.12)"/><path d="M36 74c-4 4-4 10 0 14 4 4 4 18 2 42M64 74c4 4 4 10 0 14-4 4-4 18-2 42" fill="rgba(216,230,238,.12)"/><ellipse cx="50" cy="70" rx="10" ry="5" opacity=".6"/></svg><span>صورة توضيحية في النسخة التجريبية</span></div>'+
+ '<div class="rep"><h5>النتيجة</h5><p>'+esc(r.find)+'</p><h5>الخلاصة</h5><p>'+esc(r.imp)+'</p><h5>أعدّ التقرير</h5><p>'+esc(r.by)+'</p></div></div></article>'}
+function rx(x){
+ return '<article class="card"><div class="lab-h"><div><h4>روشتة '+full(x.d)+'</h4><p class="meta">'+esc(x.doc)+' · '+esc(x.dep)+'</p></div></div><ul class="rx">'+
+ x.meds.map(function(m){return '<li><span class="ic">'+svg('rx')+'</span><div><b>'+esc(m[0])+'</b><small>'+esc(m[1])+'</small><small>المدة: '+esc(m[2])+'</small></div></li>'}).join('')+'</ul></article>'}
+
+function enter(){
+ root.classList.add('on');window.scrollTo(0,0);
+ $('#pname').textContent=P.name;$('#pfile').textContent=P.file;
+ $('#hi').textContent='أهلًا '+P.name.split(' ')[0];
+ $('#sv').textContent=full(V[0].d)+' · '+V[0].dep;$('#sl').textContent=full(L[0].d);$('#sr').textContent=full(X[0].d);
+ var nl=L.filter(function(l){return l.isNew})[0];
+ $('#newlab').innerHTML='<div class="stat"><span class="ic">'+svg('lab')+'</span><div><b>'+esc(nl.name)+'</b><small>'+full(nl.d)+' · '+nl.rows.filter(function(r){return parseFloat(r[1])>r[4]||parseFloat(r[1])<r[3]}).length+' نتائج خارج المعدل الطبيعي</small></div></div><button class="more" data-go="labs">عرض النتيجة ←</button>';
+ $('#vis-short').innerHTML=V.slice(0,2).map(visit).join('');
+ $('#vis-all').innerHTML=V.map(visit).join('');
+ var F=[['all','الكل'],['off','خارج المعدل فقط']],fsel='all';
+ function drawLabs(){$('#labs').innerHTML=L.map(function(l){if(fsel==='all')return lab(l);var c={id:l.id,d:l.d,name:l.name,doc:l.doc,rows:l.rows.filter(function(r){return parseFloat(r[1])>r[4]||parseFloat(r[1])<r[3]})};return c.rows.length?lab(c):''}).join('')}
+ $('#lf').innerHTML=F.map(function(f){return '<button class="fb" type="button" data-f="'+f[0]+'" aria-pressed="'+(f[0]===fsel)+'">'+f[1]+'</button>'}).join('');
+ $$('#lf .fb').forEach(function(b){b.onclick=function(){fsel=b.getAttribute('data-f');$$('#lf .fb').forEach(function(x){x.setAttribute('aria-pressed',x===b)});drawLabs()}});
+ drawLabs();
+ $('#rads').innerHTML=R.map(rad).join('');
+ $('#rxs').innerHTML=X.map(rx).join('');
+ $('#me').innerHTML=[['الاسم',P.name],['رقم الملف',P.file],['الجنس',P.sex],['العمر',P.age],['الجوال',P.phone],['التأمين',P.ins]].map(function(r){return '<tr><td style="color:var(--mut)">'+r[0]+'</td><td><b>'+esc(r[1])+'</b></td></tr>'}).join('');
+ $('#log').innerHTML=LOG.map(function(l){return '<li><span>'+(l[0]==='اليوم'?'اليوم':full(l[0]))+' · <span class="n">'+l[1]+'</span></span><small>'+esc(l[2])+'</small></li>'}).join('');
+ go('home');
+}
+})();
+</script>
+</body>
+</html>
