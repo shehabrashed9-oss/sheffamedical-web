@@ -27,6 +27,52 @@ document.addEventListener('click',function(e){
   dl.push({event:(c==='whatsapp'||c==='phone')?'contact_click':'social_click',channel:c,link_url:a.href,page_section:a.dataset.sec||''});
 });
 
+/* RTL-safe horizontal position (browsers report negative scrollLeft in RTL) */
+function pos(el){return Math.abs(el.scrollLeft);}
+function goX(el,x,smooth){el.scrollTo({left:-x,behavior:smooth===false?'auto':'smooth'});}
+var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* carousel rows */
+document.querySelectorAll('[data-rail]').forEach(function(r){
+  var tr=r.querySelector('.rail-tr'),pv=r.querySelector('.prev'),nx=r.querySelector('.next');
+  function upd(){var x=pos(tr);pv.disabled=x<4;nx.disabled=x+tr.clientWidth>=tr.scrollWidth-4;r.querySelector('.rail-nav').hidden=tr.scrollWidth<=tr.clientWidth+4;}
+  [pv,nx].forEach(function(b){b.addEventListener('click',function(){goX(tr,Math.max(0,pos(tr)+(+b.dataset.dir)*tr.clientWidth*.85));});});
+  tr.addEventListener('scroll',function(){window.requestAnimationFrame(upd);},{passive:true});
+  window.addEventListener('resize',upd);upd();
+});
+
+/* hero slider */
+var sd=document.querySelector('[data-slider]');
+if(sd){
+  var st=sd.querySelector('.sl-tr'),dts=[].slice.call(sd.querySelectorAll('.dots button')),n=dts.length,cur=0,timer=null,seen=true,hold=false;
+  function idx(){return Math.round(pos(st)/st.clientWidth);}
+  function show(i){cur=(i+n)%n;goX(st,cur*st.clientWidth);}
+  function mark(){var i=idx();cur=i;dts.forEach(function(d,k){if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});}
+  dts.forEach(function(d,k){d.addEventListener('click',function(){show(k);});});
+  sd.querySelectorAll('.sl-ctl .rb').forEach(function(b){b.addEventListener('click',function(){show(cur+(+b.dataset.dir));});});
+  st.addEventListener('scroll',function(){window.requestAnimationFrame(mark);},{passive:true});
+  st.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){show(cur+1);e.preventDefault();}if(e.key==='ArrowRight'){show(cur-1);e.preventDefault();}});
+  st.tabIndex=0;
+  ['mouseenter','focusin','touchstart'].forEach(function(ev){sd.addEventListener(ev,function(){hold=true;},{passive:true});});
+  ['mouseleave','focusout'].forEach(function(ev){sd.addEventListener(ev,function(){hold=false;});});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting;}).observe(sd);}
+  if(!still&&n>1){timer=setInterval(function(){if(seen&&!hold&&!document.hidden)show(cur+1);},6500);}
+  window.addEventListener('resize',function(){goX(st,cur*st.clientWidth,false);});
+}
+
+/* floating WhatsApp menu */
+var fp=document.getElementById('fab-panel'),fbs=[].slice.call(document.querySelectorAll('[data-fab]'));
+if(fp){
+  var opener=null;
+  function fab(o,src){fp.hidden=!o;fbs.forEach(function(b){b.setAttribute('aria-expanded',o?'true':'false');});
+    if(o){opener=src||null;var a=fp.querySelector('a');if(a)a.focus();}else if(opener){opener.focus();opener=null;}}
+  fbs.forEach(function(b){b.addEventListener('click',function(){fab(fp.hidden,b);});});
+  fp.querySelector('[data-fab-close]').addEventListener('click',function(){fab(false);});
+  fp.addEventListener('click',function(e){if(e.target.closest('a'))setTimeout(function(){fab(false);},50);});
+  document.addEventListener('click',function(e){if(!fp.hidden&&!e.target.closest('.fab,[data-fab]'))fab(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fp.hidden)fab(false);});
+}
+
 /* booking form -> WhatsApp message (nothing is stored on the site) */
 var f=document.querySelector('form.bf');
 if(f){
