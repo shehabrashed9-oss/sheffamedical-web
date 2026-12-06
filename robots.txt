@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /book/admin/
+Disallow: /idara/
+
+Sitemap: https://sheffamedical.com/sitemap.xml
