@@ -116,7 +116,8 @@ def header(cur):
         on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
     nav = ''.join(a(*n) for n in NAV[1:])
-    menu = ''.join(a(*n, menu=True) for n in NAV)
+    menu = ''.join(a(*n, menu=True) for n in NAV + [('/insurance/', 'التأمين والتقسيط', 'shield'), ('/faq/', 'الأسئلة الشائعة', 'info'),
+                                                    ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')])
     return f'''<header class="hd">{topbar()}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
@@ -226,7 +227,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 {header(url)}
 <main id="main" tabindex="-1">
-{crumb_html(crumbs) if crumbs else ''}{body}
+{place_crumbs(body, crumbs)}
 </main>
 {footer()}
 <script src="/assets/site.js?v={V}" defer></script>
@@ -240,6 +241,17 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
     out.write_text(re.sub(r'\n{2,}', '\n', doc), encoding='utf-8')
     if not robots:
         PAGES.append((url, prio))
+
+
+def place_crumbs(body, crumbs):
+    """Breadcrumbs go inside the dark page banner when the page has one, else above the content."""
+    if not crumbs:
+        return body.replace('<!--crumbs-->', '')
+    items = ''.join((f'<li><a href="{u}">{E(n)}</a></li>' if i < len(crumbs) - 1 else f'<li aria-current="page">{E(n)}</li>') for i, (u, n) in enumerate(crumbs))
+    nav = f'<nav aria-label="مسار التنقل"><ol class="crumbs">{items}</ol></nav>'
+    if '<!--crumbs-->' in body:
+        return body.replace('<!--crumbs-->', nav, 1).replace('<!--crumbs-->', '')
+    return crumb_html(crumbs) + body
 
 
 def crumb_html(crumbs):
@@ -271,7 +283,9 @@ def pkg_card(k):
         cls = 'card pc'
     else:
         img, cls = ic('ear'), 'card pc noimg'
-    return f'<a class="{cls}" href="/packages/{k}/">{img}<span class="t"><b>{E(title)}</b><small>{E(cnt)}{price}</small></span></a>'
+    badge = f'<span class="from">يبدأ من <bdi class="n">{mn}</bdi> {sar()}</span>' if mn else ''
+    return (f'<a class="{cls}" href="/packages/{k}/"><span class="im">{img}{badge}</span>'
+            f'<span class="t"><b>{E(title)}</b><small>{E(cnt)}</small><span class="go">شاهد الباقات {ic("left")}</span></span></a>')
 
 
 def pkg_grid(keys):
@@ -279,8 +293,16 @@ def pkg_grid(keys):
 
 
 def doc_card(d):
-    return (f'<a class="card drc" href="/doctors/{d["slug"]}/"><span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
-            f'<span><b>{E(d["name"])}</b><span>{E(d["title"])}</span><small>{ic("cal")}{E(d["days"])}</small></span></a>')
+    """Al-Wasj style doctor card: tinted top with avatar and department badge, name, title, days, two actions."""
+    dep = DEPTS[d['dept']]['name']
+    wa = wa_link(f'السلام عليكم، أرغب في حجز موعد مع {d["name"]} ({dep}) في مجمع الشفاء.')
+    return (f'<article class="card drc"><a class="top" href="/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
+            f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(d["name"])}</span></a>'
+            f'<span class="dep">{E(dep)}</span>'
+            f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(d["title"])}</p>'
+            f'<p class="dy">{ic("cal")}<span>{E(d["days"])}</span></p></div>'
+            f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}احجز موعد</a>'
+            f'<a class="btn wa" href="/doctors/{d["slug"]}/">الملف</a></div></article>')
 
 
 def doc_grid(docs):
@@ -394,8 +416,13 @@ def page_head(h1, lead, chips='', visual='', btns=True, kick=None):
     b = (f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}احجز موعدك</a>'
          f'<a class="btn wa" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div>') if btns else ''
     k = f'<span class="kick">{E(kick)}</span>' if kick else ''
-    return f'''<section class="ph"><div class="wrap"><div class="in"><div>{k}<h1>{E(h1)}</h1><p class="lead">{E(lead)}</p>
-<div class="chips">{chips}</div>{b}</div>{visual}</div></div></section>'''
+    # Al-Wasj page banner: dark band, the section photo faded behind the text (or a large faint icon)
+    m = re.search(r'<img src="([^"]+)"', visual or '')
+    bg = f'<img class="bg" src="{m.group(1)}" alt="" width="900" height="1612" fetchpriority="high">' if m else ''
+    mi = re.search(r'<i class="si"[^>]*>(.*?)</i>', visual or '') if not m else None
+    deco = f'<i class="si deco" aria-hidden="true">{mi.group(1)}</i>' if mi else ''
+    return f'''<section class="ph{" has-bg" if bg else ""}">{bg}<div class="wrap"><!--crumbs--><div class="in"><div>{k}<h1>{E(h1)}</h1><p class="lead">{E(lead)}</p>
+<div class="chips">{chips}</div>{b}</div>{deco}</div></div></section>'''
 
 
 def visual(photo=None, icon=None):
@@ -576,7 +603,7 @@ def build_doctors():
     for d in DOC.values():
         dep = DEPTS[d['dept']]
         avx = f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
-        head = f'''<section class="ph"><div class="wrap"><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
+        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(d["title"])}</p></div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></div></section>'''
