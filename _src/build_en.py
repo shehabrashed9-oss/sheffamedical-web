@@ -37,7 +37,7 @@ def initials(name):
 # ---------------------------------------------------------------- layout
 NAV = [('/en/', 'Home', 'home'), ('/en/about/', 'About us', 'info'), ('/en/departments/', 'Departments', 'hosp'),
        ('/en/doctors/', 'Doctors', 'doc'), ('/packages/', 'Packages & prices (Arabic)', 'file'), ('/en/contact/', 'Contact us', 'phone')]
-MORE = [('/en/insurance/', 'Insurance & instalments', 'shield'), ('/en/faq/', 'FAQ', 'info')]
+MORE = [('/en/e-services/', 'E-services', 'cal'), ('/en/insurance/', 'Insurance & instalments', 'shield'), ('/en/faq/', 'FAQ', 'info')]
 
 WA_MENU = [
     ('Book an appointment', 'cal', BOOK_MSG),
@@ -74,23 +74,22 @@ def header(url):
 <div class="bar"><a class="logo" href="/en/" aria-label="{en.NAME} — home"><img src="/assets/logo.svg" alt="{en.NAME}" width="111" height="74"></a>
 <nav class="nav" aria-label="Main menu">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="Call us {PHONE}">{ic("phone")}</a>
-<a class="btn pri cta" href="#book">{ic("cal")}Book now</a>
+<a class="btn pri cta" href="/en/e-services/">{ic("cal")}Book now</a>
 <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
 <nav class="menu" id="menu" aria-label="Menu">{menu}<a class="btn pri" href="#book" style="margin-top:6px;justify-content:center">{ic("cal")}Book an appointment</a></nav>
 </div></header>'''
 
 
 def footer():
-    deps = ''.join(f'<li><a href="/en/{s}/">{E(D[s]["name"])}</a></li>' for s in DEPT_ORDER)
+    deps = [f'<li><a href="/en/{s}/">{E(D[s]["name"])}</a></li>' for s in DEPT_ORDER]
     hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in en.HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:] + MORE)
+    links = [f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:] + MORE]
     return f'''<footer class="ft"><div class="wrap"><div class="g">
-<div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="{en.NAME}" width="87" height="58" loading="lazy"></span>
-<p>{en.NAME}, {E(en.ADDRESS)}: general practice, emergency, laboratory and radiology around the clock, and specialist clinics for adults and children.</p>
-<div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="134" height="45" loading="lazy"></div></div>
-<div><h2>Departments</h2><ul>{deps}</ul></div>
-<div><h2>Quick links</h2><ul>{links}</ul></div>
+<div class="ab"><div class="ft-brand"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="{en.NAME}" width="87" height="58" loading="lazy"></span><div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="134" height="45" loading="lazy"></div></div>
+<p>{en.NAME}, {E(en.ADDRESS)}: general practice, emergency, laboratory and radiology around the clock, and specialist clinics for adults and children.</p></div>
+<div><h2>Departments</h2>{build.ft_fold(deps, 'Show more', 'Show less')}</div>
+<div><h2>Quick links</h2>{build.ft_fold(links, 'Show more', 'Show less')}</div>
 <div><h2>Contact</h2><ul class="cl">
 <li>{ic("phone")}<span><small>Phone</small><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{WA_ICON}<span><small>WhatsApp</small><a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><bdi class="n">{WA_TXT}</bdi></a></span></li>
@@ -178,6 +177,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <link rel="preload" href="/fonts/tajawal-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-la-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
+<link rel="stylesheet" href="/assets/chat.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="ar_SA">
@@ -199,6 +199,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 </main>
 {footer()}
 <script src="/assets/site.js?v={V}" defer></script>
+<script src="/assets/chat.js?v={V}" defer></script>
 
 </body>
 </html>
@@ -373,7 +374,7 @@ def build_home():
                f'<a class="btn glass" href="{s["b2"][0]}">{E(s["b2"][1])}</a></div></div></div>')
     dots = ''.join(f'<button type="button" aria-label="Slide {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(len(slides)))
     hero = f'''<section class="wh" aria-label="{en.NAME}" data-slider>{sl}
-<div class="wrap wh-dots"><div class="dots">{dots}</div></div></section>
+<div class="wrap wh-dots"><div class="dots">{dots}</div><button type="button" class="sl-pause" aria-pressed="false" aria-label="Pause slideshow"><i class="fi" aria-hidden="true"></i></button></div></section>
 <div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>hours</small></b><span>Emergency, lab and radiology</span></div>
 <div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>Departments and clinics</span></div>
 <div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>Doctors</span></div></div>
@@ -407,7 +408,7 @@ def build_home():
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span class="av">{E(n[0])}</span><span><b><bdi>{E(n)}</bdi></b><small>{E(en.REVIEW_WHEN.get(w, ""))} · Google</small></span><span class="gg" aria-hidden="true">G</span></div>'
                  f'<span class="stars" role="img" aria-label="5 out of 5">★★★★★</span><blockquote>{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
-    revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("What patients say", "Google reviews", "Extracts from 5-star patient reviews on Google Maps, as written by their authors.", (MAPS, "All reviews on Google"))}'
+    revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("What patients say", "Google reviews", "", (MAPS, "All reviews on Google"))}'
             f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>from 941 reviews on Google</small></a>{rail(rv, "Google reviews")}</div></section>')
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in en.HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="home_contact" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
@@ -533,6 +534,29 @@ def build_contact():
          body, crumbs=[('/en/', 'Home'), ('/en/contact/', 'Contact us')], clinic=True)
 
 
+
+def build_portal():
+    from content import ADDRESS as _A, MAPS as _M, WA_TXT as _W
+    ext = ' target="_blank" rel="noopener"'
+    items = [
+        ('cal', 'Book an appointment', 'Choose the department, doctor and day that suit you, and your request reaches us on WhatsApp for confirmation.', 'Start booking', '#book', ''),
+        ('info', 'Instant assistant', 'Quick answers about opening hours, departments, doctors and insurance, around the clock.', 'Open the assistant', None, ''),
+        ('shield', 'Check your insurance cover', 'We work with 21 insurance companies. Send us your company and the service, and we confirm your cover before your visit.', 'Ask on WhatsApp',
+         wa_link('Hello, I would like to check my insurance cover. Insurance company: '), ext + ' data-ch="whatsapp" data-sec="e_services"'),
+        ('file', 'Packages & prices', 'Approved package prices with the code of each package, and instalments with Tabby and Tamara. (Arabic)', 'See packages', '/packages/', ' hreflang="ar"'),
+        ('users', 'Find a doctor', 'Meet our doctors, their specialties and working days, and book with the doctor you prefer.', 'All doctors', '/en/doctors/', ''),
+        ('mail', 'Complaints & suggestions', 'Your feedback goes straight to our customer service management as a WhatsApp message. (Arabic)', 'Send feedback', '/feedback/', ' hreflang="ar"'),
+        ('pin', 'Location & directions', f'{E(en.ADDRESS)}. Open the location in Google Maps.', 'Open the map', _M, ext),
+        ('phone', 'Call us', f'Customer service on <bdi class="n">{PHONE}</bdi>, WhatsApp <bdi class="n">{_W}</bdi>.', 'Call now', f'tel:{PHONE_TEL}', ' data-ch="phone" data-sec="e_services"'),
+    ]
+    body = page_head('E-services', "All of Al Shifa's digital services in one place: book your appointment, ask the assistant and check your cover before your visit.",
+                     vis=visual(icon='cal'), kick='No waiting')
+    body += f'<section class="sec" style="padding-top:8px"><div class="wrap"><h2 class="sr-only">E-services</h2>{build.portal_tiles(items).replace(ic("left"), fwd())}</div></section>'
+    body += booking()
+    page('/en/e-services/', 'E-services – Al Shifa Medical Complex in Yanbu',
+         'Book your appointment at Al Shifa in Yanbu, check your insurance cover, browse packages and doctors, and ask the instant assistant, all from one page.',
+         body, crumbs=[('/en/', 'Home'), ('/en/e-services/', 'E-services')])
+
 def build_insurance():
     body = page_head('Medical insurance and instalments', 'We accept medical insurance, and you can split the cost of your services into instalments with Tabby and Tamara. Check your cover before your visit with a single message.',
                      vis=visual(icon='shield'), btns=False, kick='Payment and cover')
@@ -582,6 +606,7 @@ def main():
     build_about()
     build_contact()
     build_insurance()
+    build_portal()
     build_faq()
     missing = [u for u in en.EN_URLS if '/en' + u not in WRITTEN]
     assert not missing, f'EN_URLS without an English page: {missing}'

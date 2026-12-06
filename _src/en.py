@@ -429,6 +429,6 @@ REVIEW_WHEN = {'قبل 4 أشهر': '4 months ago', 'قبل 5 أشهر': '5 mont
                'قبل 11 شهرًا': '11 months ago', 'قبل سنة': 'a year ago'}
 
 # ---------------------------------------------------------------- Arabic paths that have an English page (/en + path)
-EN_URLS = (['/', '/about/', '/contact/', '/insurance/', '/faq/', '/departments/', '/doctors/']
+EN_URLS = (['/', '/about/', '/contact/', '/insurance/', '/faq/', '/departments/', '/doctors/', '/e-services/']
            + [f'/{s}/' for s in DEPT_ORDER]
            + [f'/doctors/{d[0]}/' for d in DOCTORS])

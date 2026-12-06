@@ -1,22 +1,32 @@
 (function(){
 var dl=window.dataLayer=window.dataLayer||[];
 var WA='966545580231';
+var root=document.documentElement,RTL=root.dir==='rtl',EN=root.lang==='en';
+var still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var raf=window.requestAnimationFrame?function(f){return requestAnimationFrame(f);}:function(f){return setTimeout(f,16);};
 
 /* menu */
 var hd=document.querySelector('.hd'),bg=document.querySelector('.burger');
 if(hd&&bg){
-  function set(o){hd.dataset.open=o?'true':'false';bg.setAttribute('aria-expanded',o?'true':'false');var EN=document.documentElement.lang==='en';bg.setAttribute('aria-label',o?(EN?'Close menu':'إغلاق القائمة'):(EN?'Open menu':'فتح القائمة'));bg.firstElementChild.innerHTML=o?'&#xf4f6;':'&#xf925;';document.body.style.overflow=o&&innerWidth<900?'hidden':'';}
+  function set(o){hd.dataset.open=o?'true':'false';bg.setAttribute('aria-expanded',o?'true':'false');bg.setAttribute('aria-label',o?(EN?'Close menu':'إغلاق القائمة'):(EN?'Open menu':'فتح القائمة'));bg.firstElementChild.innerHTML=o?'&#xf4f6;':'&#xf925;';document.body.style.overflow=o&&innerWidth<900?'hidden':'';
+    /* an open menu always gets the full header back */
+    if(o)root.classList.remove('hd-hide','hd-compact');root.classList.toggle('menu-open',!!o);}
   set(false);
   bg.addEventListener('click',function(){set(hd.dataset.open!=='true');});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&hd.dataset.open==='true'){set(false);bg.focus();}});
   hd.querySelector('.menu').addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
   hd.addEventListener('focusout',function(e){if(hd.dataset.open==='true'&&e.relatedTarget&&!hd.contains(e.relatedTarget))set(false);});
+  /* the menu is display:none from 1080px; close it there so the scroll lock and aria-expanded never get stuck */
+  var mqD=window.matchMedia&&matchMedia('(min-width:1080px)');
+  if(mqD){var mqF=function(e){if(e.matches&&hd.dataset.open==='true')set(false);};if(mqD.addEventListener)mqD.addEventListener('change',mqF);else if(mqD.addListener)mqD.addListener(mqF);}
 }
 
-/* dark mode toggle (remembered on this device) */
-var root=document.documentElement;
-function th(){var d=root.dataset.theme==='dark';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',document.documentElement.lang==='en'?(d?'Light mode':'Dark mode'):(d?'الوضع النهاري':'الوضع الليلي'));});}
-document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.addEventListener('click',function(){var d=root.dataset.theme!=='dark';if(d)root.dataset.theme='dark';else delete root.dataset.theme;try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}th();});});th();
+/* dark mode toggle (remembered on this device), with a short colour-only crossfade while switching */
+var thx;
+function th(){var d=root.dataset.theme==='dark';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',EN?(d?'Light mode':'Dark mode'):(d?'الوضع النهاري':'الوضع الليلي'));});}
+document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.addEventListener('click',function(){
+  if(!still){root.classList.add('theme-x');clearTimeout(thx);thx=setTimeout(function(){root.classList.remove('theme-x');},320);}
+  var d=root.dataset.theme!=='dark';if(d)root.dataset.theme='dark';else delete root.dataset.theme;try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}th();});});th();
 
 /* open now (Yanbu time, UTC+3): Sat–Thu 24h, Fri 16:00–24:00 */
 var now=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);
@@ -32,62 +42,202 @@ document.addEventListener('click',function(e){
   var c=a.dataset.ch;
   dl.push({event:(c==='whatsapp'||c==='phone')?'contact_click':'social_click',channel:c,link_url:a.href,page_section:a.dataset.sec||'',package_name:a.dataset.pk||''});
 });
-/* package tabs: bring the current tab into view */
-(function(){var l=document.querySelector('.pktabs a.on');if(!l)return;var w=l.parentNode;w.scrollLeft=l.offsetLeft-w.clientWidth/2+l.clientWidth/2;})();
+
+/* package tabs: bring the current tab into view (physical delta, so it works in RTL and LTR) */
+(function(){var l=document.querySelector('.pktabs a.on');if(!l)return;var w=l.parentNode,a=l.getBoundingClientRect(),b=w.getBoundingClientRect();w.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2);})();
 
 /* RTL-safe horizontal position (browsers report negative scrollLeft in RTL) */
-var RTL=document.documentElement.dir==='rtl';
 function pos(el){return Math.abs(el.scrollLeft);}
-function goX(el,x,smooth){el.scrollTo({left:RTL?-x:x,behavior:smooth===false?'auto':'smooth'});}
-var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function goX(el,x,smooth){el.scrollTo({left:RTL?-x:x,behavior:(smooth===false||still)?'auto':'smooth'});}
+
+/* horizontal scrollers (rails + package tabs): edge fades on the side that still has more,
+   mouse drag with momentum, Home/End on a focused rail. Updates are rAF-throttled. */
+function scroller(tr,snap,extra){
+  var t=false;
+  function upd(){t=false;var x=pos(tr),max=tr.scrollWidth-tr.clientWidth;
+    /* physical classes: in RTL the start edge is on the right */
+    tr.classList.toggle(RTL?'ss-fr':'ss-fl',x>4);
+    tr.classList.toggle(RTL?'ss-fl':'ss-fr',max>4&&x<max-4);
+    if(extra)extra(x,max);}
+  function q(){if(!t){t=true;raf(upd);}}
+  tr.addEventListener('scroll',q,{passive:true});
+  if('ResizeObserver' in window)new ResizeObserver(q).observe(tr);else window.addEventListener('resize',q,{passive:true});
+  upd();
+
+  /* drag with the mouse (touch already scrolls natively) */
+  var dn=null,moved=false;
+  tr.addEventListener('pointerdown',function(e){
+    moved=false;
+    if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('button,input,select,textarea'))return;
+    dn={x:e.clientX,sl:tr.scrollLeft,lx:e.clientX,lt:performance.now(),vx:0};});
+  tr.addEventListener('pointermove',function(e){
+    if(!dn)return;var dx=e.clientX-dn.x;
+    if(!moved){if(Math.abs(dx)<6)return;moved=true;tr.classList.add('ss-drag');try{tr.setPointerCapture(e.pointerId);}catch(_){}}
+    var n=performance.now(),dt=n-dn.lt;if(dt>0)dn.vx=.8*((e.clientX-dn.lx)/dt)+.2*dn.vx;dn.lx=e.clientX;dn.lt=n;
+    tr.scrollLeft=dn.sl-dx;});
+  function end(){
+    if(!dn)return;var v=dn.vx;dn=null;if(!moved)return;
+    var fling=still?0:-v*260,beh=still?'auto':'smooth';
+    if(!snap){tr.classList.remove('ss-drag');if(fling)tr.scrollBy({left:fling,behavior:beh});return;}
+    /* momentum: settle on the card whose start edge is nearest to where the flick would land */
+    var r=tr.getBoundingClientRect(),best=null,bd=1e9;
+    [].forEach.call(tr.children,function(c){var cr=c.getBoundingClientRect(),d=RTL?cr.right-r.right:cr.left-r.left,k=Math.abs(d-fling);if(k<bd){bd=k;best=c;}});
+    tr.classList.remove('ss-drag');
+    if(best){var cr=best.getBoundingClientRect();tr.scrollBy({left:RTL?cr.right-r.right:cr.left-r.left,behavior:beh});}
+  }
+  tr.addEventListener('pointerup',end);tr.addEventListener('pointercancel',end);tr.addEventListener('lostpointercapture',end);
+  /* a drag must not open the card it started on */
+  tr.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+  tr.addEventListener('dragstart',function(e){e.preventDefault();});
+
+  /* Home / End when the rail itself has focus (arrow keys already scroll natively) */
+  if(snap)tr.addEventListener('keydown',function(e){
+    if(e.target!==tr||(e.key!=='Home'&&e.key!=='End'))return;e.preventDefault();
+    goX(tr,e.key==='Home'?0:tr.scrollWidth-tr.clientWidth);});
+}
 
 /* carousel rows */
 document.querySelectorAll('[data-rail]').forEach(function(r){
-  var tr=r.querySelector('.rail-tr'),pv=r.querySelector('.prev'),nx=r.querySelector('.next');
-  function upd(){var x=pos(tr);pv.disabled=x<4;nx.disabled=x+tr.clientWidth>=tr.scrollWidth-4;r.querySelector('.rail-nav').hidden=tr.scrollWidth<=tr.clientWidth+4;}
-  [pv,nx].forEach(function(b){b.addEventListener('click',function(){goX(tr,Math.max(0,pos(tr)+(+b.dataset.dir)*tr.clientWidth*.85));});});
-  tr.addEventListener('scroll',function(){window.requestAnimationFrame(upd);},{passive:true});
-  window.addEventListener('resize',upd);upd();
+  var tr=r.querySelector('.rail-tr'),pv=r.querySelector('.prev'),nx=r.querySelector('.next'),nav=r.querySelector('.rail-nav');
+  if(!tr)return;
+  if(pv&&nx)[pv,nx].forEach(function(b){b.addEventListener('click',function(){goX(tr,Math.max(0,pos(tr)+(+b.dataset.dir)*tr.clientWidth*.85));});});
+  scroller(tr,true,function(x,max){if(pv)pv.disabled=x<4;if(nx)nx.disabled=x>=max-4;if(nav)nav.hidden=max<=4;});
 });
+document.querySelectorAll('.pktabs .in').forEach(function(tr){scroller(tr,false);});
 
-/* hero slider */
+/* hero slider: the active dot's fill (CSS animation "whp", 6.5s) is the autoplay clock, so the dot and the slide change always match.
+   Hover (mouse), keyboard focus, a finger on the slide, the pause button, scrolling off screen or a hidden tab all pause it (.held). */
 var sd=document.querySelector('[data-slider]');
 if(sd){
-  var sls=[].slice.call(sd.querySelectorAll('.sl')),dts=[].slice.call(sd.querySelectorAll('.dots button')),n=sls.length,cur=0,seen=true,hold=false,paused=false,pz=sd.querySelector('.sl-pause');
-  function show(i){cur=(i+n)%n;sls.forEach(function(s,k){var on=k===cur;s.classList.toggle('on',on);if(on)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');
+  var sls=[].slice.call(sd.querySelectorAll('.sl')),dts=[].slice.call(sd.querySelectorAll('.dots button')),sn=sls.length,cur=0,pz=sd.querySelector('.sl-pause'),
+      auto=!still&&sn>1&&('onanimationend' in window),
+      hov=false,foc=false,tch=false,paused=false,seen=true,x0=0,y0=0;
+  function sync(){sd.classList.toggle('held',hov||foc||tch||paused||!seen||document.hidden);}
+  function show(i){cur=(i+sn)%sn;sls.forEach(function(s,k){var on=k===cur;s.classList.toggle('on',on);if(on)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');
     s.querySelectorAll('a').forEach(function(a){a.tabIndex=on?0:-1;});});
     dts.forEach(function(d,k){if(k===cur)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});}
   show(0);
   dts.forEach(function(d,k){d.addEventListener('click',function(){show(k);});});
-  ['mouseenter','focusin','touchstart'].forEach(function(ev){sd.addEventListener(ev,function(){hold=true;},{passive:true});});
-  ['mouseleave','focusout'].forEach(function(ev){sd.addEventListener(ev,function(){hold=false;});});
-  if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting;}).observe(sd);}
-  if(pz){if(still||n<2)pz.hidden=true;pz.addEventListener('click',function(){paused=!paused;pz.setAttribute('aria-pressed',paused?'true':'false');pz.setAttribute('aria-label',paused?'تشغيل العرض التلقائي':'إيقاف العرض التلقائي');});}
-  if(!still&&n>1){setInterval(function(){if(seen&&!hold&&!paused&&!document.hidden)show(cur+1);},6500);}
+  var dw=sd.querySelector('.dots');
+  if(dw)dw.addEventListener('keydown',function(e){var s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;if(RTL)s=-s;e.preventDefault();show(cur+s);dts[cur].focus();});
+  sd.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){hov=true;sync();}});
+  sd.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'){hov=false;sync();}});
+  sd.addEventListener('focusin',function(e){var v=true;try{v=e.target.matches(':focus-visible');}catch(x){}foc=v;sync();});
+  sd.addEventListener('focusout',function(e){if(!e.relatedTarget||!sd.contains(e.relatedTarget)){foc=false;sync();}});
+  /* swipe: finger toward the reading end goes to the next slide (left in English, right in Arabic) */
+  sd.addEventListener('touchstart',function(e){var t=e.changedTouches[0];x0=t.clientX;y0=t.clientY;tch=true;sync();},{passive:true});
+  sd.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;tch=false;
+    if(sn>1&&Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+((dx<0)!==RTL?1:-1));sync();},{passive:true});
+  sd.addEventListener('touchcancel',function(){tch=false;sync();},{passive:true});
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting;sync();}).observe(sd);}
+  document.addEventListener('visibilitychange',sync);
+  if(pz){if(!auto)pz.hidden=true;pz.addEventListener('click',function(){paused=!paused;pz.setAttribute('aria-pressed',paused?'true':'false');
+    pz.setAttribute('aria-label',paused?(EN?'Play slideshow':'تشغيل العرض التلقائي'):(EN?'Pause slideshow':'إيقاف العرض التلقائي'));sync();});}
+  if(auto){sd.classList.add('auto');sync();
+    sd.addEventListener('animationend',function(e){if(e.animationName==='whp'&&e.target===dts[cur])show(cur+1);});}
 }
 
-/* motion: reveal on scroll, staggered, plus counting stats */
+/* motion: scroll reveal with batch stagger, plus counting stats.
+   - Items that enter together cascade (70ms apart, max 5 steps); an item scrolled in on its own has no delay.
+   - Items already above the viewport (reload / back mid-page) are revealed on the first callback.
+   - The delay lives in --rv-d (reveal transition only) and data-rv is removed after the reveal,
+     so cards get their own hover transitions back with no lag.
+   - Safety net at 3s: reveal everything in or above the viewport, or everything if the observer never fired. */
 if(!still&&'IntersectionObserver' in window){
   root.classList.add('js-rv');
-  var tg=document.querySelectorAll('.sec .st,.sec .about>*,.ab-cards>.card,.rail,.ins>.card,.cnt-l>.card,.map,.ws,.trust>*,.grid>.card,.faq details,.book');
+  var RV_STEP=70,RV_MAX=5,RV_DUR=650,rvFired=false;
+  var tg=document.querySelectorAll('.sec .st,.sec .about>*,.ab-cards>.card,.rail,.ins>.card,.cnt-l>.card,.map,.ws,.trust>*,.grid>.card,.dg>.card,.drg>.card,.ig>.card,.faq details,.book');
   tg.forEach(function(el){if(!el.hasAttribute('data-rv'))el.setAttribute('data-rv','');});
-  [].forEach.call(document.querySelectorAll('[data-rv]'),function(el){var p=el.parentNode,k=[].indexOf.call(p.children,el)%6;el.style.transitionDelay=(k*0.07)+'s';});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+  var rvShow=function(el,k){
+    if(el.classList.contains('in'))return;
+    el.style.setProperty('--rv-d',(k*RV_STEP)+'ms');el.classList.add('in');
+    setTimeout(function(){el.removeAttribute('data-rv');el.style.removeProperty('--rv-d');},RV_DUR+k*RV_STEP+450);
+  };
+  var io=new IntersectionObserver(function(es){rvFired=true;var k=0;
+    es.forEach(function(e){if(!e.isIntersecting&&e.boundingClientRect.bottom>0)return;io.unobserve(e.target);rvShow(e.target,e.isIntersecting?Math.min(k++,RV_MAX):0);});
+  },{rootMargin:'0px 0px -8% 0px',threshold:.08});
   document.querySelectorAll('[data-rv]').forEach(function(el){io.observe(el);});
-  setTimeout(function(){document.querySelectorAll('[data-rv]:not(.in)').forEach(function(e){if(e.getBoundingClientRect().top<innerHeight)e.classList.add('in');});},3000);
-  var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);var el=e.target,to=+el.textContent,t0=null;
-    function f(t){t0=t0||t;var k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);}
-    el.textContent='0';requestAnimationFrame(f);});},{threshold:.6});
-  document.querySelectorAll('.ws bdi.n').forEach(function(el){if(/^\d+$/.test(el.textContent)){var w=el.closest('.ws');if(w&&!w.hasAttribute('aria-label'))w.setAttribute('aria-label',w.textContent.replace(/\s+/g,' ').trim());co.observe(el);}});
+  setTimeout(function(){document.querySelectorAll('[data-rv]:not(.in)').forEach(function(el){
+    if(!rvFired||el.getBoundingClientRect().top<innerHeight){io.unobserve(el);rvShow(el,0);}});},3000);
+  /* counters: width reserved up front so the label never shifts; start just after the fade-in begins */
+  var co=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;co.unobserve(e.target);
+    var el=e.target,fin=el.getAttribute('data-to'),to=+fin,t0=null,D=1200;
+    function f(t){t0=t0||t;var k=Math.min(1,(t-t0)/D);el.textContent=k<1?Math.round(to*(1-Math.pow(1-k,3))):fin;if(k<1)requestAnimationFrame(f);}
+    setTimeout(function(){el.textContent='0';requestAnimationFrame(f);},180);});},{threshold:.6});
+  document.querySelectorAll('.ws bdi.n').forEach(function(el){var v=el.textContent.trim();if(/^\d+$/.test(v)){
+    var w=el.closest('.ws');if(w&&!w.hasAttribute('aria-label'))w.setAttribute('aria-label',w.textContent.replace(/\s+/g,' ').trim());
+    el.setAttribute('data-to',v);el.style.display='inline-block';el.style.minWidth=v.length+'ch';co.observe(el);}});
 }
 
-/* header shadow on scroll + back-to-top ring */
-var tt=document.querySelector('.totop'),pg=tt&&tt.querySelector('.pg'),L=2*Math.PI*21;
+/* ONE shared scroll loop for the whole site.
+   A single passive listener schedules at most one rAF per frame. Subscribers get (y, dy, maxScroll, viewportH)
+   and only WRITE (classes, transform, opacity). Page height is re-measured only after resize / content resize.
+   Other scripts: window.SHIFA.onScroll(function(y,dy,max,vh){...}); window.SHIFA.still = reduced motion. */
+var SH=window.SHIFA=window.SHIFA||{},sSubs=[],sLastY=window.scrollY||0,sMax=0,sVh=innerHeight,sTick=false,sDirty=true;
+function sFrame(){sTick=false;if(sDirty){sDirty=false;sVh=innerHeight;sMax=Math.max(0,root.scrollHeight-sVh);}
+  var y=window.scrollY||0,dy=y-sLastY;sLastY=y;for(var i=0;i<sSubs.length;i++){try{sSubs[i](y,dy,sMax,sVh);}catch(err){if(window.console)console.error(err);}}}
+function sReq(){if(!sTick){sTick=true;raf(sFrame);}}
+function sRemeasure(){sDirty=true;sReq();}
+SH.still=still;SH.request=sReq;SH.onScroll=function(fn){if(typeof fn==='function'){sSubs.push(fn);sRemeasure();}};
+window.addEventListener('scroll',sReq,{passive:true});
+window.addEventListener('resize',sRemeasure,{passive:true});
+window.addEventListener('load',sRemeasure);
+if('ResizeObserver' in window)new ResizeObserver(sRemeasure).observe(document.body);
+
+/* header shadow + back-to-top ring */
+var tt=document.querySelector('.totop'),pg=tt&&tt.querySelector('.pg'),L=2*Math.PI*21,hdSc=null,ttOn=null;
 if(pg)pg.style.strokeDasharray=L;
-function onScroll(){var y=window.scrollY;if(hd)hd.classList.toggle('sc',y>40);
-  if(tt){tt.classList.toggle('on',y>300);var m=document.documentElement.scrollHeight-innerHeight;pg.style.strokeDashoffset=L*(1-(m>0?y/m:0));}}
-window.addEventListener('scroll',onScroll,{passive:true});onScroll();
-if(tt)tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:still?'auto':'smooth'});});
+SH.onScroll(function(y,dy,m){var a=y>40;if(hd&&a!==hdSc){hdSc=a;hd.classList.toggle('sc',a);}
+  if(tt){var b=y>300;if(b!==ttOn){ttOn=b;tt.classList.toggle('on',b);}if(pg&&b)pg.style.strokeDashoffset=(L*(1-(m>0?Math.min(1,y/m):0))).toFixed(2);}});
+if(tt)tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:still?'auto':'smooth'});
+  /* the button hides at the top; move keyboard focus to the start of the content instead of leaving it on a hidden control */
+  var mn=document.getElementById('main');if(mn&&mn.focus)mn.focus({preventScroll:true});});
+
+/* smart header: past the hero, phones/tablets (<900) tuck the whole header away on scroll down and bring it back on scroll up;
+   desktop (>=900) only tucks the top bar away, nav + book button stay. The header never moves at the top, inside the hero,
+   at the page bottom (phones), while the menu is open, with keyboard focus in it, or during an in-page anchor jump.
+   Off under reduced motion. Header height goes to --hdh (scroll-padding, sticky bars, progress line). */
+if(hd){
+  var tb=hd.querySelector('.tb'),H=hd.offsetHeight,mqW=window.matchMedia?matchMedia('(min-width:900px)'):{matches:true},
+      main=document.querySelector('main'),hero=main&&main.firstElementChild,hasIO='IntersectionObserver' in window,
+      past=!hero,acc=0,lock=0,pinEnd=0;
+  var measure=function(){if(hd.dataset.open==='true')return;H=hd.offsetHeight;root.style.setProperty('--hdh',H+'px');root.style.setProperty('--hd-tb',(tb?tb.offsetHeight:0)+'px');};
+  measure();
+  if('ResizeObserver' in window)new ResizeObserver(measure).observe(hd);else window.addEventListener('resize',measure);
+  if(hero&&hasIO)new IntersectionObserver(function(es){past=!es[0].isIntersecting;sReq();},{rootMargin:'-120px 0px 0px 0px'}).observe(hero);
+  var hState=function(s){var c=s===1,h=s===2,cl=root.classList;if(cl.contains('hd-compact')!==c)cl.toggle('hd-compact',c);if(cl.contains('hd-hide')!==h)cl.toggle('hd-hide',h);};
+  var busy=function(){
+    if(hd.dataset.open==='true'||Date.now()<lock)return true;
+    try{return !!hd.querySelector(':focus-visible');}catch(e){return hd.contains(document.activeElement);}
+  };
+  if(!still)SH.onScroll(function(y,dy,m){
+    var nw=Date.now();if(nw<lock&&nw<pinEnd)lock=Math.max(lock,Math.min(pinEnd,nw+300));
+    if(hero&&!hasIO)past=hero.getBoundingClientRect().bottom<H;
+    if(y<=H||!past||busy()){acc=0;hState(0);return;}
+    if(mqW.matches){acc=0;hState(1);return;}
+    if(y>=m-4){acc=0;hState(0);return;}
+    if(dy&&(dy>0)!==(acc>0))acc=0;acc+=dy;if(acc>24)hState(2);else if(acc<-10)hState(0);
+  });
+  /* keyboard focus inside the header always brings it back */
+  hd.addEventListener('focusin',function(){acc=0;hState(0);});
+  /* in-page anchors (#book, #main): keep the full header while the page scrolls there, so scroll-padding lands the target just under it */
+  var pin=function(){lock=Date.now()+1200;pinEnd=Date.now()+3000;hState(0);};
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href*="#"]');
+    if(a&&a.hash&&a.hash.length>1&&a.pathname===location.pathname)pin();
+  },true);
+  window.addEventListener('hashchange',pin);
+
+  /* reading progress on the tri-colour edge (created by JS only, so nothing is left behind if JS fails) */
+  var bar=document.createElement('div'),sfill;
+  bar.className='sprog';bar.setAttribute('aria-hidden','true');bar.innerHTML='<i></i>';
+  hd.parentNode.insertBefore(bar,hd.nextSibling);sfill=bar.firstChild;
+  var rd=null,lg=null;
+  SH.onScroll(function(y,dy,m,vh){
+    sfill.style.transform='scaleX('+(m>0?Math.min(1,Math.max(0,y/m)):0).toFixed(4)+')';
+    var a=y>8,b=m>vh*.8;if(a!==rd){rd=a;root.classList.toggle('ss-read',a);}if(b!==lg){lg=b;root.classList.toggle('ss-long',b);}
+  });
+}
 
 /* floating WhatsApp menu */
 var fp=document.getElementById('fab-panel'),fbs=[].slice.call(document.querySelectorAll('[data-fab]'));
@@ -100,6 +250,8 @@ if(fp){
   fp.addEventListener('click',function(e){if(e.target.closest('a'))setTimeout(function(){fab(false);},50);});
   document.addEventListener('click',function(e){if(!fp.hidden&&!e.target.closest('.fab,[data-fab]'))fab(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fp.hidden)fab(false);});
+  /* non-modal panel: close it when keyboard focus moves elsewhere (without pulling focus back) */
+  fp.addEventListener('focusout',function(e){var t=e.relatedTarget;if(!fp.hidden&&t&&!fp.contains(t)&&!(t.closest&&t.closest('[data-fab]'))){opener=null;fab(false);}});
 }
 
 /* feedback form -> WhatsApp message */
@@ -149,4 +301,17 @@ if(f){
     window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
   });
 }
+
+/* forms: clear a field's error state as soon as the user fixes it */
+document.querySelectorAll('form.bf,form.wf').forEach(function(fm){
+  function fix(e){
+    var el=e.target;
+    if(!el||!el.getAttribute||el.getAttribute('aria-invalid')!=='true')return;
+    if(String(el.value||'').trim()==='')return;
+    el.setAttribute('aria-invalid','false');
+    if(!fm.querySelector('[aria-invalid="true"]')){var er=fm.querySelector('.err');if(er)er.classList.remove('on');}
+  }
+  fm.addEventListener('input',fix);
+  fm.addEventListener('change',fix);
+});
 })();

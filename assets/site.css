@@ -1209,3 +1209,314 @@ html[data-theme="dark"] .m-tools .tb-lang{color:#0B2A42;background:#fff;border-c
 .insnote a{color:var(--skyt,#1D6A90);font-weight:700}
 html[data-theme="dark"] .insg li{background:#F4FAFD;border-color:#1E3B52}
 @media(max-width:480px){.insg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.insg li{height:64px;padding:8px}.insg img{max-height:38px}.insn{font-size:12px}}
+
+/* footer: CBAHI next to the Shifa logo */
+.ft-brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ft-brand .lg{margin:0}
+.ft-brand .ft-cb{margin:0;padding:6px 10px}
+.ft-brand .ft-cb img{height:40px}
+.ft-brand+p{margin-top:14px}
+
+/* footer lists: 3 links, the rest behind an arrow */
+.ft-more{margin-top:2px}
+.ft-more summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;color:#8CD9F4;font-weight:700;font-size:14px;user-select:none}
+.ft-more summary::-webkit-details-marker{display:none}
+.ft-more summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.ft-more[open] summary svg{transform:rotate(180deg)}
+.ft-more .c,.ft-more[open] .o{display:none}
+.ft-more[open] .c{display:inline}
+.ft-more summary:hover{color:#fff}
+.ft-more summary:focus-visible{outline:2px solid #8CD9F4;outline-offset:3px;border-radius:6px}
+.ft-more[open] ul{animation:ftm .25s ease-out}
+@keyframes ftm{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ft-more[open] ul{animation:none}.ft-more summary svg{transition:none}}
+
+/* =====================================================================
+   SMART-SCROLL INTEGRATION (20261206o)
+   Order: js-quality, motion tokens, smart header + scroll, hero, micro,
+   header-nav, layout-responsive, cards, typography, dark mode.
+   ===================================================================== */
+
+/* ---- js-quality ---- */
+/* back-to-top: not focusable / not announced while faded out; visibility flips after the fade */
+.totop{transition:opacity .3s,transform .3s,color .2s,visibility 0s linear .3s}
+.totop:not(.on){visibility:hidden}
+.totop.on{visibility:visible;transition:opacity .3s,transform .3s,color .2s,visibility 0s}
+/* programmatic focus target after back-to-top / skip link: no focus ring on the whole page */
+main[tabindex="-1"]:focus{outline:none}
+
+/* ---- motion-system: one set of motion tokens + scroll-reveal choreography (overrides earlier reveal rules) ---- */
+:root{--ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);--ease-hd:cubic-bezier(.22,.61,.36,1);--dur-xs:.15s;--dur-s:.25s;--dur-m:.4s;--dur-l:.65s;--rv-y:14px}
+@media (prefers-reduced-motion:no-preference){
+.js-rv [data-rv]{opacity:0;transform:translate3d(0,var(--rv-y),0);filter:none!important;
+  transition:opacity var(--dur-l) var(--ease-out) var(--rv-d,0ms),transform var(--dur-l) var(--ease-out) var(--rv-d,0ms)}
+.js-rv [data-rv].in{opacity:1;transform:none}
+/* section headings: the block stays still and its lines arrive in reading order, then the accent bar draws from the start edge */
+.js-rv .st[data-rv]{opacity:1;transform:none;transition:none}
+.js-rv .st[data-rv] :is(.kick,h2,p),.js-rv .st[data-rv]>a{opacity:0;transform:translate3d(0,10px,0);
+  transition:opacity var(--dur-l) var(--ease-out),transform var(--dur-l) var(--ease-out);transition-delay:var(--rv-d,0ms)}
+.js-rv .st[data-rv] h2{transition-delay:calc(var(--rv-d,0ms) + 70ms)}
+.js-rv .st[data-rv] p{transition-delay:calc(var(--rv-d,0ms) + 140ms)}
+.js-rv .st[data-rv]>a{transition-delay:calc(var(--rv-d,0ms) + 210ms)}
+.js-rv .st[data-rv].in :is(.kick,h2,p),.js-rv .st[data-rv].in>a{opacity:1;transform:none}
+.js-rv .st[data-rv] .kick::before{transform:scaleX(0);transform-origin:right;transition:transform var(--dur-l) var(--ease-out) calc(var(--rv-d,0ms) + 160ms)}
+.js-rv[dir="ltr"] .st[data-rv] .kick::before{transform-origin:left}
+.js-rv .st[data-rv].in .kick::before{transform:none}
+}
+
+/* ---- smart header + scroll (smart-scroll and header-nav lanes, merged) ----
+   --hdh = measured header height, --hd-tb = top bar height (set by site.js; fallbacks below).
+   html.hd-hide = header tucked away (phones/tablets, scrolling down past the hero).
+   html.hd-compact = desktop, past the hero: only the top bar tucks away.
+   html.ss-read = page scrolled; .sprog = reading progress on the tri-colour edge. */
+html{scroll-padding-top:calc(var(--hdh,116px) + 12px)}
+.hd{transition:transform .34s var(--ease-hd),box-shadow .3s,border-color .3s}
+html.hd-hide .hd{transform:translate3d(0,calc(-100% - 6px),0);box-shadow:none!important}
+@media (min-width:900px){html.hd-compact .hd{transform:translate3d(0,calc(-1 * var(--hd-tb,44px)),0)}}
+/* sticky sub-bars follow the real header height and slide with it */
+.pktabs{top:var(--hdh,110px);transition:transform .34s var(--ease-hd)}
+html.hd-hide .pktabs{transform:translate3d(0,calc(-1 * var(--hdh,110px)),0)}
+@media (min-width:900px){html.hd-compact .pktabs{transform:translate3d(0,calc(-1 * var(--hd-tb,44px)),0)}}
+.art-doc{top:calc(var(--hdh,110px) + 12px)}
+/* reading progress: rides on the header's bottom edge, stays at the top when the header hides */
+.sprog{position:fixed;top:0;inset-inline:0;z-index:31;height:3px;pointer-events:none;opacity:0;
+ transform:translate3d(0,calc(var(--hdh,112px) - 2px),0);transition:transform .34s var(--ease-hd),opacity .2s}
+.sprog i{display:block;height:100%;background:var(--tri);transform:scaleX(0);transform-origin:100% 0}
+html[dir="ltr"] .sprog i{transform-origin:0 0}
+html.ss-read.ss-long .sprog{opacity:1}
+@media (min-width:900px){html.hd-compact .sprog{transform:translate3d(0,calc(var(--hdh,112px) - var(--hd-tb,44px) - 2px),0)}}
+html.hd-hide .sprog{transform:none}
+.hd[data-open="true"]~.sprog{opacity:0}
+/* while reading, the static brand line under the header becomes the progress track */
+html.ss-read.ss-long .hd::after{background:var(--n-100,#E3EEF4);opacity:1}
+/* rails + package tabs: fade only the edge that still has more to scroll */
+.rail-tr,.pktabs .in{--fl:0px;--fr:0px}
+.rail-tr.ss-fl,.pktabs .in.ss-fl{--fl:36px}
+.rail-tr.ss-fr,.pktabs .in.ss-fr{--fr:36px}
+.rail-tr.ss-fl,.rail-tr.ss-fr,.pktabs .in.ss-fl,.pktabs .in.ss-fr{
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);
+ mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+@media (hover:hover) and (pointer:fine){.rail-tr,.pktabs .in{cursor:grab}}
+.rail-tr.ss-drag,.pktabs .in.ss-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){.rail-tr,.sl-tr{scroll-behavior:auto}.hd,.pktabs,.sprog{transition:none}}
+@media print{.sprog{display:none!important}}
+
+/* ---- hero: slider transitions, dot progress, stats ---- */
+/* dots + pause sit above the stats panel's overlap instead of underneath it */
+.wh-dots{bottom:56px}
+.wh .tx{padding-bottom:100px}
+@media (max-width:599px){.wh .tx{padding-bottom:92px}}
+/* fixed-width digits so the count-up does not shift the label */
+.ws bdi.n{font-variant-numeric:tabular-nums}
+/* each slide is its own layer, so a fading-out slide never sits over the new one's buttons */
+.wh .sl{z-index:0}
+/* the active dot fills over the 6.5s autoplay; JS adds .auto (autoplay on) and .held (paused) */
+.wh .dots button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sky);transform:scaleX(0);transform-origin:right center;opacity:0;pointer-events:none}
+[dir="ltr"] .wh .dots button::after{transform-origin:left center}
+.wh.auto .dots button[aria-current]{background:rgba(255,255,255,.3)}
+.wh.auto .dots button[aria-current]::after{opacity:1;animation:whp 6.5s linear forwards}
+.wh.auto.held .dots button[aria-current]::after{animation-play-state:paused}
+@keyframes whp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:no-preference){
+/* crossfade without a dip: the incoming slide fades in on top, the outgoing one stays solid underneath and is dropped once covered */
+.wh .sl{transition:opacity 0s .9s,visibility 0s .9s}
+.wh .sl.on{z-index:1;transition:opacity .9s cubic-bezier(.4,0,.2,1),visibility 0s}
+/* photo: very slow settle from 1.06 while it is the active slide; reset only after it is hidden */
+.wh .sl .bg{transform:scale(1.06);transition:transform 0s .9s}
+.wh .sl.on .bg{transform:scale(1);transition:transform 7.5s var(--ease-hd)}
+/* text: old copy clears quickly, new copy rises in after the photo has started */
+.wh .sl .tx>*{transition:opacity .25s ease-out,transform 0s .9s}
+.wh .sl.on .tx>*{transition:opacity .7s var(--ease-out) .3s,transform .9s var(--ease-out) .3s}
+.wh .sl.on .tx>:nth-child(2){transition-delay:.38s}.wh .sl.on .tx>:nth-child(3){transition-delay:.46s}.wh .sl.on .tx>:nth-child(4){transition-delay:.54s}.wh .sl.on .tx>:nth-child(5){transition-delay:.62s}
+}
+@media (prefers-reduced-motion:reduce){.wh .dots button::after{display:none}}
+
+/* ---- micro: press states, hover-only lifts, icon nudges, floating buttons, form fields ---- */
+:root{--nx:-3px}
+html[lang="en"]{--nx:3px}
+@media (hover:none){.btn.pri:hover,.btn.wht:hover,.fab-btn:hover,.fab-call:hover{transform:none}}
+.btn:active,.btn.pri:active,.btn.wht:active{transform:translateY(0) scale(.97);transition-duration:.08s}
+.btn,.dock a,.dock button,.fab-btn,.fab-call,.totop,.fab-list a,.fab-x,.seg span{-webkit-tap-highlight-color:transparent}
+.btn.gh i.si:last-child,.btn.lnk i.si:last-child,.fab-list a i.go{transition:translate .25s var(--ease)}
+@media (hover:hover){.btn.gh:hover i.si:last-child,.btn.lnk:hover i.si:last-child,.fab-list a:hover i.go{translate:var(--nx) 0}}
+.btn.gh:focus-visible i.si:last-child,.btn.lnk:focus-visible i.si:last-child,.fab-list a:focus-visible i.go{translate:var(--nx) 0}
+.fab-btn,.fab-call{transition:transform .3s var(--ease),box-shadow .3s}
+.fab-btn:active,.fab-call:active{transform:scale(.94);transition-duration:.08s}
+.fab-btn[aria-expanded="true"]{box-shadow:0 0 0 4px rgba(37,211,102,.28),0 10px 24px -8px rgba(11,42,66,.45)}
+.totop i{transition:translate .25s var(--ease)}
+@media (hover:hover){.totop:hover i{translate:0 -2px}}
+.totop.on:active{transform:scale(.92);transition-duration:.08s}
+@keyframes fabIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.fab-panel{transform-origin:100% 100%}
+.fab-panel:not([hidden]){animation:fabIn .22s var(--ease) both}
+.fab-list a{transition:background .15s}
+.fab-list a:active{background:var(--ice)}
+.fab-x{transition:background .15s,transform .15s}
+.fab-x:hover{background:rgba(255,255,255,.3)}
+.fab-x:active{transform:scale(.92)}
+.fab-hd :focus-visible{outline-color:#fff}
+.dock .w2,.dock .call2{transition:transform .15s var(--ease),background .15s;touch-action:manipulation}
+.dock .w2:active,.dock .call2:active{transform:scale(.97)}
+.dock .w2:active{background:#1FBF5B}
+.dock .call2:active{background:#D3ECF7}
+html[data-theme="dark"] .dock .call2:active{background:#123049}
+.dock .w2[aria-expanded="true"]{box-shadow:inset 0 0 0 2px rgba(7,59,29,.35)}
+.fld input:hover:not(:focus):not([aria-invalid="true"]),.fld select:hover:not(:focus):not([aria-invalid="true"]),.fld textarea:hover:not(:focus):not([aria-invalid="true"]){border-color:rgba(11,42,66,.32)}
+html[data-theme="dark"] .fld input:hover:not(:focus):not([aria-invalid="true"]),html[data-theme="dark"] .fld select:hover:not(:focus):not([aria-invalid="true"]),html[data-theme="dark"] .fld textarea:hover:not(:focus):not([aria-invalid="true"]){border-color:#3C5262}
+.seg span{transition:background .2s,border-color .2s,color .2s,transform .12s}
+@media (hover:hover){.seg input:not(:checked)+span:hover{border-color:rgba(11,42,66,.32);background:#F4FAFD}}
+html[data-theme="dark"] .seg input:not(:checked)+span:hover{background:#111C24;border-color:#3C5262}
+.seg label:active span{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){
+.fab-panel:not([hidden]){animation:none}
+.btn:active,.btn.pri:active,.btn.wht:active,.fab-btn:active,.fab-call:active,.totop.on:active,.dock .w2:active,.dock .call2:active,.fab-x:active,.seg label:active span{transform:none}
+.btn.gh i.si:last-child,.btn.lnk i.si:last-child,.fab-list a i.go,.totop i{translate:none!important}
+}
+
+/* ---- header-nav: menu open animation, current-page markers, dark-mode state fixes ---- */
+.hd[data-open="true"] .menu{animation:hdMenuIn .24s var(--ease-hd)}
+@keyframes hdMenuIn{from{opacity:0;transform:translateY(-8px)}}
+.menu a[aria-current="page"]{box-shadow:inset -3px 0 0 var(--deep,#1D6A90)}
+html[dir="ltr"] .menu a[aria-current="page"]{box-shadow:inset 3px 0 0 var(--deep,#1D6A90)}
+@media (min-width:1080px){
+.nav a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:3px;border-radius:2px;background:var(--brand);opacity:.55;transform:scaleX(0);transform-origin:right;transition:transform .25s var(--ease-hd)}
+html[dir="ltr"] .nav a::after{transform-origin:left}
+.nav a:hover::after,.nav a:focus-visible::after{transform:scaleX(1)}
+.nav a[aria-current="page"]::after{transform:none;opacity:1}
+}
+html[data-theme="dark"] .hd .bar .nav a:hover,html[data-theme="dark"] .hd .bar .nav a[aria-current="page"]{color:#1D6A90}
+html[data-theme="dark"] .hd[data-open="true"] .bar .burger{background:#1D6A90;border-color:#1D6A90;color:#fff}
+@media (prefers-reduced-motion:reduce){.hd[data-open="true"] .menu{animation:none}}
+
+/* ---- layout-responsive: tablet widths (560-1099) ---- */
+.ft .g ul{columns:auto}
+@media (max-width:1099px){
+ .ft .g>:nth-child(2) ul,.ft .g>:nth-child(3) ul{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));column-gap:24px;row-gap:2px}
+ .ft .g>:nth-child(2) li,.ft .g>:nth-child(3) li{line-height:1.6}
+ .ft .g>:nth-child(2) li a,.ft .g>:nth-child(3) li a{white-space:normal}
+}
+@media (min-width:560px) and (max-width:1099px){
+ .ft .g{grid-template-columns:repeat(6,minmax(0,1fr));gap:32px 28px}
+ .ft .g>*{grid-column:span 3;min-width:0}
+ .ft .g>:first-child,.ft .g>:nth-child(2),.ft .g>:nth-child(5){grid-column:1/-1;max-width:none}
+ .ft .g>:nth-child(2) ul{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+}
+@media (min-width:700px) and (max-width:1099px){
+ .ft .ab{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+ .ft .ab .ft-brand+p{margin-top:0}
+}
+@media (min-width:800px) and (max-width:1099px){.ft .g>:nth-child(n+3){grid-column:span 2}}
+@media (min-width:1100px){.ft .g>.ab{align-self:start}}
+@media (min-width:720px) and (max-width:959px){
+ .about{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 28px;align-items:stretch}
+ .about>.ab-tx{align-self:center}
+ .ab-side{display:contents}
+ .ab-ph{aspect-ratio:auto;height:100%;min-height:320px}
+ .ab-cards{grid-column:1/-1}
+}
+@media (min-width:560px) and (max-width:1099px){
+ .insg{display:flex;flex-wrap:wrap;justify-content:center;--n:3}
+ .insg li{flex:0 0 calc((100% - (var(--n) - 1) * 10px) / var(--n));min-width:0}
+}
+@media (min-width:760px) and (max-width:1099px){.insg{--n:6}}
+@media (min-width:960px) and (max-width:1099px){.insg{--n:7}}
+@media (min-width:600px) and (max-width:759px){.rail-tr>.rc,.rail-tr>.pc,.rail-tr>.drc{flex-basis:calc((100% - 24px)/3)}}
+@media (min-width:560px) and (max-width:699px){.wrap{padding-inline:24px}}
+
+/* ---- cards: one radius, aligned CTAs, no clipped icons ---- */
+.rc,.pc,.drc,.rv,.art,.pkm .pk,.pkm .panel,.insg li{border-radius:var(--r-md)}
+.rc .top .ic{bottom:12px;z-index:1;background:#fff;box-shadow:0 6px 16px -8px rgba(11,42,66,.45)}
+.rail .rc .top .ic{bottom:10px}
+.rc .bd{padding-top:16px}
+.rail .rc .bd{padding-top:12px}
+html[data-theme="dark"] .rc .top .ic{background:#0C2538;color:var(--sky)}
+@media (min-width:960px){.rail-tr>.pc{flex-basis:calc((100% - 60px)/6)}}
+.pc .t{flex:1;display:flex;flex-direction:column}
+.pc .t .go{margin-top:auto;padding-top:8px}
+.pc b{text-wrap:balance}
+.drc .top{place-items:end center;padding-bottom:14px;box-sizing:border-box}
+.rail .drc .top{height:108px;padding-bottom:8px}
+.drc h3{text-wrap:balance}
+.drc .dy{display:block;text-align:center;text-wrap:balance}
+.drc .dy i{display:inline-block;vertical-align:-.1em;margin-inline-end:5px}
+.drc .dy span{display:inline;font-size:inherit;color:inherit;font-weight:inherit}
+.drc{transition:border-color .25s,box-shadow .25s}
+.drc:hover,.drc:focus-within{border-color:rgba(29,106,144,.3);box-shadow:var(--e2)}
+html[data-theme="dark"] .drc:hover,html[data-theme="dark"] .drc:focus-within{border-color:#2A5C7C !important}
+.rv{position:relative;overflow:hidden;border-image:none;border-top:1px solid var(--n-100)}
+.rv::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--tri)}
+.arts{display:grid;gap:16px}
+@media (prefers-reduced-motion:reduce){a.card:hover,.insg li:hover,.pkm .pk:hover,.pkm .wa:hover{transform:none}}
+
+/* ---- typography: Arabic-first rhythm, English overrides, measure, numerals ---- */
+html:not([lang="en"]) :is(h1,h2,h3,.h,.h1n,.st h2,.sec h2,.hero h1,.prose h2,.prose h3,.kick,.lead,p){letter-spacing:0}
+.wh .h,.h1n,.ph h1,.sl h1{text-wrap:balance}
+h2,.st h2,.ab-tx h2,.book h2{line-height:1.32}
+h3{line-height:1.45}
+.st h2{margin-top:6px}
+.st p{margin-top:8px}
+.kick{font-size:14.5px;font-weight:700;line-height:1.5}
+.prose h2,.artw .prose h2{font-size:clamp(21px,1.2rem + .8vw,25px);line-height:1.45}
+.artw .prose h2{margin:30px 0 8px}
+.artw .prose h2:first-child{margin-top:0}
+.prose h3{font-size:clamp(18px,1rem + .4vw,20px);line-height:1.5;margin:18px 0 4px}
+p,.lead,.prose li,.st p{text-wrap:pretty}
+.prose p,.prose li{max-width:68ch}
+.n,bdi.n,.ws b,.pkm .now b,.pkm .rp b,.pt .pr b,.strip .st-ph{font-variant-numeric:lining-nums tabular-nums}
+.n:not(bdi){unicode-bidi:isolate}
+html[lang="en"] body{line-height:1.65}
+html[lang="en"] .lead,html[lang="en"] .prose p,html[lang="en"] .artw .prose p,html[lang="en"] .artw .prose li{line-height:1.7}
+html[lang="en"] :is(.wh .h,.h1n,.ph h1,.sl h1){line-height:1.1;letter-spacing:-.02em}
+html[lang="en"] :is(h2,.st h2,.sec h2,.ab-tx h2,.book h2){line-height:1.2;letter-spacing:-.015em}
+html[lang="en"] :is(.prose h2,.artw .prose h2){line-height:1.3;letter-spacing:-.01em}
+html[lang="en"] h3{line-height:1.35}
+html[lang="en"] .kick{letter-spacing:.02em}
+html[lang="en"] .prose p,html[lang="en"] .prose li{max-width:66ch}
+
+/* ---- dark mode: consistency pass ---- */
+html[data-theme="dark"]{--deep:#8CD9F4;--skyt:#7CC3E0;--pet:#8CD9F4;--ice:#12384F;--tint:#0F3048;--n-500:#9FB3C3;--n-100:#163A52;--n-300:#2E5670}
+/* the header and the footer logo box are light panels: hand them the light tokens back */
+html[data-theme="dark"] .hd,html[data-theme="dark"] .ft .ab{color-scheme:light;--ink:#0B2A42;--ink2:#3A5A72;--mut:#5A7186;--line:rgba(11,42,66,.10);--pr:#1D6A90;--prh:#0B2A42;--g1:#E3EEF4;--deep:#1D6A90;--skyt:#1F6E96;--pet:#15607A;--ice:#D9F0F6;--tint:#EAF6FB;--n-500:#5F7A8E;--n-100:#E3EEF4;--n-300:#A9BDCB}
+html[data-theme="dark"] .rc small.h24,html[data-theme="dark"] .dc small.h24,html[data-theme="dark"] .card small.h24{color:#8BCB6F}
+html[data-theme="dark"] .ft .cl small{color:#9AABBD}
+html[data-theme="dark"] .art .mt{color:#8CD9F4}
+html[data-theme="dark"] .cl .ic.wa i.br,html[data-theme="dark"] .card .ic.wa i.br,html[data-theme="dark"] .ic-card .ic i.br{color:#5BD07A}
+html[data-theme="dark"] .cl .soc a{background:#0F3048;border-color:#1E4A66}
+html[data-theme="dark"] .cl .soc i.br{color:#E6EEF4}
+html[data-theme="dark"] .drc .top .av.lf{background:#8CD9F4;color:#0B2A42}
+html[data-theme="dark"] .drc .top .av.lf.f{background:#8BCB6F;color:#0B2A42}
+html[data-theme="dark"] .pkm .bdg:not(.ltd):not(.best){background:#1F6E96}
+html[data-theme="dark"] .seg input:checked+span{background:#1D6A90;border-color:#1D6A90;color:#fff}
+html[data-theme="dark"] .fld input::placeholder,html[data-theme="dark"] .fld textarea::placeholder{color:#7F97A8;opacity:1}
+html[data-theme="dark"] .fld input:focus:not([aria-invalid="true"]),html[data-theme="dark"] .fld select:focus:not([aria-invalid="true"]),html[data-theme="dark"] .fld textarea:focus:not([aria-invalid="true"]){border-color:#8CD9F4;box-shadow:0 0 0 4px rgba(140,217,244,.18)}
+html[data-theme="dark"] .insg li{border-color:#163A52}
+html[data-theme="dark"] .insg li:hover{border-color:#5DABC6;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+/* theme switch: colour-only crossfade, only while switching (class set by site.js), never under reduced motion */
+@media (prefers-reduced-motion:no-preference){
+html.theme-x,html.theme-x *,html.theme-x *::before,html.theme-x *::after{transition:background-color .25s ease,color .25s ease,border-color .25s ease,fill .25s ease,stroke .25s ease !important}
+}
+/* /en/ phones: the floating chat button sits bottom-left, so keep the dots + pause on the other side */
+@media (max-width:899px){html[dir="ltr"] .wh-dots{justify-content:flex-end}}
+
+/* digital portal */
+.ptg{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ptg li{display:flex}
+.ptl{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:22px;text-align:start;font:inherit;color:inherit;cursor:pointer;text-decoration:none;
+  border:1px solid var(--n-100,#DCE6EE);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.ptl::before{content:"";position:absolute;inset-inline:0;top:0;height:3px;background:var(--tri);opacity:0;transition:opacity .25s}
+.ptl:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,42,66,.1);border-color:#BFD9E6}
+.ptl:hover::before,.ptl:focus-visible::before{opacity:1}
+.ptl .pt-t{font-size:18px;font-weight:800;color:var(--ink,#0B2A42)}
+.ptl .pt-d{font-size:14.5px;line-height:1.7;color:var(--ink2,#475569);flex:1}
+.ptl .more{margin-top:4px;font-weight:700;color:var(--skyt,#1D6A90);display:inline-flex;align-items:center;gap:6px}
+.ptg li:first-child .ptl{background:#0B2A42;border-color:#0B2A42}
+.ptg li:first-child .ptl .pt-t,.ptg li:first-child .ptl .more{color:#fff}
+.ptg li:first-child .ptl .pt-d{color:#B8D4E3}
+@media (min-width:900px){.ptg li:first-child{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){.ptl,.ptl::before{transition:none}.ptl:hover{transform:none}}
+html[data-theme="dark"] .ptl{border-color:#163A52}
+html[data-theme="dark"] .ptg li:first-child .ptl{background:#1D6A90;border-color:#1D6A90}
+
+/* review fixes */
+html.menu-open,html.menu-open body{overflow-anchor:none}
+@media (min-width:900px){.sxt .vat,.pkm~.vat,main .vat:last-child{margin-inline-end:84px}}

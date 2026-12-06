@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206n'  # cache-buster for site.css / site.js
+V = '20261206p'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -128,30 +128,38 @@ def header(cur):
         on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
     nav = ''.join(a(*n) for n in NAV[1:])
-    menu = ''.join(a(*n, menu=True) for n in NAV + [('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
+    menu = ''.join(a(*n, menu=True) for n in NAV + [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
                                                     ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')])
     return f'''<header class="hd">{topbar(cur if cur in EN_URLS else "/")}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="اتصل بنا {PHONE}">{ic("phone")}</a>
-<a class="btn pri cta" href="#book">{ic("cal")}احجز الآن</a>
+<a class="btn pri cta" href="/e-services/">{ic("cal")}احجز الآن</a>
 <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="فتح القائمة"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
 <nav class="menu" id="menu" aria-label="القائمة">{menu}<div class="m-tools"><button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button>{f'<a class="tb-lang" href="/en{cur if cur in EN_URLS else "/"}" hreflang="en" lang="en">English</a>' if EN_URLS else ""}</div><a class="btn pri" href="#book" style="margin-top:6px;justify-content:center">{ic("cal")}احجز موعدك</a></nav>
 </div></header>'''
 
 
+def ft_fold(items, more='عرض المزيد', less='عرض أقل', keep=3):
+    """Footer list: first `keep` links, the rest behind an arrow (native <details>, works without JS)."""
+    head, rest = ''.join(items[:keep]), ''.join(items[keep:])
+    if not rest:
+        return f'<ul>{head}</ul>'
+    return (f'<ul>{head}</ul><details class="ft-more"><summary><span class="o">{more}</span><span class="c">{less}</span>'
+            f'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul>{rest}</ul></details>')
+
+
 def footer():
-    deps = ''.join(f'<li><a href="/{s}/">{E(DEPTS[s]["name"])}</a></li>' for s in DEPT_ORDER)
+    deps = [f'<li><a href="/{s}/">{E(DEPTS[s]["name"])}</a></li>' for s in DEPT_ORDER]
     hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]) + ''.join(
-        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')])
+    links = [f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]] + [
+        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/e-services/', 'الخدمات الإلكترونية'), ('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')]]
     return f'''<footer class="ft"><div class="wrap"><div class="g">
-<div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span>
-<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p>
-<div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"></div></div>
-<div><h2>الأقسام</h2><ul>{deps}</ul></div>
-<div><h2>روابط سريعة</h2><ul>{links}</ul></div>
+<div class="ab"><div class="ft-brand"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span><div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"></div></div>
+<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p></div>
+<div><h2>الأقسام</h2>{ft_fold(deps)}</div>
+<div><h2>روابط سريعة</h2>{ft_fold(links)}</div>
 <div><h2>اتصال مباشر</h2><ul class="cl">
 <li>{ic("phone")}<span><small>الهاتف</small><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li><i class="br" aria-hidden="true">&#xf1d2;</i><span><small>واتساب</small><a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><bdi class="n">{WA_TXT}</bdi></a></span></li>
@@ -225,6 +233,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
+<link rel="stylesheet" href="/assets/chat.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="مجمع الشفاء الكامل الطبي العام">
@@ -246,6 +255,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 </main>
 {footer()}
 <script src="/assets/site.js?v={V}" defer></script>
+<script src="/assets/chat.js?v={V}" defer></script>
 </body>
 </html>
 '''
@@ -524,7 +534,7 @@ def build_home():
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span><b><bdi>{E(n)}</bdi></b><small>{E(w)} · خرائط جوجل</small></span></div>'
                  f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote dir="auto" lang="en">{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
-    revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("آراء المراجعين", "تقييمات جوجل", "مقتطفات من تقييمات المراجعين الحاصلة على 5 نجوم في خرائط جوجل، كما كتبها أصحابها.", (MAPS, "كل التقييمات على جوجل"))}'
+    revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("آراء المراجعين", "تقييمات جوجل", "", (MAPS, "كل التقييمات على جوجل"))}'
             f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>من 941 تقييمًا على جوجل</small></a>{rail(rv, "تقييمات جوجل")}</div></section>')
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="home_contact" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
@@ -785,6 +795,41 @@ def build_insurance():
          body, ld=fld, crumbs=[('/', 'الرئيسية'), ('/insurance/', 'التأمين والتقسيط')], prio='0.6')
 
 
+def portal_tiles(items):
+    """E-services tiles: (icon, title, text, action label, href or None for the assistant, extra attrs)."""
+    out = ''
+    for icon, t, d, act, href, attrs in items:
+        tag = f'a href="{href}"' if href else 'button type="button" data-chat-open'
+        end = 'a' if href else 'button'
+        out += (f'<li><{tag} class="card ptl"{attrs}><span class="ic">{ic(icon)}</span><span class="pt-t">{t}</span>'
+                f'<span class="pt-d">{d}</span><span class="more">{act} {ic("left")}</span></{end}></li>')
+    return f'<ul class="ptg" role="list">{out}</ul>'
+
+
+def build_portal():  # /e-services/ (the real patient portal is a later phase)
+    ext = ' target="_blank" rel="noopener"'
+    items = [
+        ('cal', 'احجز موعدًا', 'اختر القسم والطبيب واليوم المناسب، وتصلنا رسالتك على واتساب لتأكيد الموعد.', 'ابدأ الحجز', '#book', ''),
+        ('info', 'المساعد الفوري', 'إجابات سريعة عن مواعيد العمل والأقسام والأطباء والتأمين، على مدار الساعة.', 'افتح المساعد', None, ''),
+        ('shield', 'تأكد من تغطية التأمين', 'نتعاقد مع 21 شركة تأمين. أرسل اسم شركتك والخدمة، ونؤكد لك التغطية قبل الزيارة.', 'اسأل على واتساب',
+         wa_link('السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: '), ext + ' data-ch="whatsapp" data-sec="e_services"'),
+        ('file', 'الباقات والأسعار', 'أسعار الباقات المعتمدة بكود كل باقة، مع إمكانية التقسيط عبر تابي وتمارا.', 'عرض الباقات', '/packages/', ''),
+        ('users', 'ابحث عن طبيب', 'تعرّف على أطباء المجمع وتخصصاتهم وأيام عملهم، واحجز مع الطبيب الذي تريده.', 'كل الأطباء', '/doctors/', ''),
+        ('mail', 'الشكاوى والاقتراحات', 'رأيك يصل مباشرة إلى إدارة خدمة العملاء في رسالة واتساب.', 'أرسل ملاحظتك', '/feedback/', ''),
+        ('doc', 'مقالات طبية', 'مقالات توعوية مبسّطة في تخصصات أطباء المجمع، من مراجع طبية موثوقة.', 'اقرأ المقالات', '/articles/', ''),
+        ('case', 'خدمات الشركات', 'فحوصات العمالة والرخص وعقود الرعاية الصحية للشركات والمؤسسات.', 'تفاصيل الخدمة', '/corporate/', ''),
+        ('pin', 'الموقع والاتجاهات', f'{E(ADDRESS)}. افتح الموقع على خرائط جوجل للوصول بسهولة.', 'افتح الخريطة', MAPS, ext),
+        ('phone', 'اتصل بنا', f'خدمة العملاء على <bdi class="n">{PHONE}</bdi>، وواتساب <bdi class="n">{WA_TXT}</bdi>.', 'اتصل الآن', f'tel:{PHONE_TEL}', ' data-ch="phone" data-sec="e_services"'),
+    ]
+    body = page_head('الخدمات الإلكترونية', 'كل خدمات مجمع الشفاء الرقمية في مكان واحد: احجز موعدك، واسأل المساعد، وتأكد من تغطيتك قبل الزيارة.',
+                     visual=visual(icon='cal'), kick='خدمات بدون انتظار')
+    body += f'<section class="sec" style="padding-top:8px"><div class="wrap"><h2 class="sr-only">الخدمات الإلكترونية</h2>{portal_tiles(items)}</div></section>'
+    body += booking()
+    page('/e-services/', 'الخدمات الإلكترونية – مجمع الشفاء الكامل الطبي في ينبع',
+         'احجز موعدك في مجمع الشفاء بينبع، وتأكد من تغطية التأمين، وتصفّح الباقات والأطباء، واسأل المساعد الفوري، كلها من صفحة واحدة.',
+         body, crumbs=[('/', 'الرئيسية'), ('/e-services/', 'الخدمات الإلكترونية')], prio='0.8')
+
+
 def build_feedback():
     body = page_head('الشكاوى والاقتراحات', 'رأيك يساعدنا على تحسين خدماتنا. اكتب ملاحظتك وتصلنا مباشرة في رسالة واتساب إلى إدارة خدمة العملاء.', btns=False, visual=visual(icon='info'), kick='رأيك يهمنا')
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="card book">
@@ -877,6 +922,11 @@ def build_sitemap():
 
 
 if __name__ == '__main__':
+    try:
+        from build_chat import build_chat
+        build_chat(DOC)
+    except ImportError:
+        pass
     build_home()
     build_departments_hub()
     for s in DEPT_ORDER:
@@ -890,6 +940,7 @@ if __name__ == '__main__':
     build_careers()
     build_insurance()
     build_feedback()
+    build_portal()
     build_faq()
     build_articles()
     build_packages()
