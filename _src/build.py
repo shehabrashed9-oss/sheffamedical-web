@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261207z'  # cache-buster for site.css / site.js
+V = '20261208b'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -557,8 +557,8 @@ def build_home():
     dr = (f'<section class="sec"><div class="wrap">{sec_head("فريقنا الطبي", "أطباء المجمع", "", ("/doctors/", "كل الأطباء"))}'
           f'{rail("".join(doc_card(d) for d in docs), "أطباء المجمع")}</div></section>')
 
-    arts = (f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "اقرأ قبل زيارتك", "مقالات توعوية مبسّطة في تخصصات أطباء المجمع.", ("/articles/", "كل المقالات"))}'
-            f'<ol class="artl">{art_list(ARTICLES[:8])}</ol></div></section>') if ARTICLES else ''
+    arts = (f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "اقرأ قبل زيارتك", "", ("/articles/", "كل المقالات"))}'
+            f'<ol class="artl">{art_list(ARTICLES[:4])}</ol></div></section>') if ARTICLES else ''
     call = (f'<section class="strip"><div class="wrap"><div class="st-tx"><p>احجز موعدك في دقيقة</p><small>واتساب أو اتصال مباشر · مفتوح 24 ساعة</small></div>'
             f'<a class="st-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="strip"><bdi class="n">{PHONE}</bdi></a>'
             f'<a class="btn wht" href="{wa_book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="strip"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></section>')
