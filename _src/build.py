@@ -14,7 +14,7 @@ sys.path.insert(0, str(SRC))
 from content import *  # noqa
 
 SITE = 'https://sheffamedical.com'
-V = '20261206h'  # cache-buster for site.css / site.js
+V = '20261206i'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -476,16 +476,13 @@ def build_home():
 <div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>ساعة</small></b><span>طوارئ ومختبر وأشعة</span></div>
 <div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة</span></div>
 <div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>طبيبًا وطبيبة</span></div></div>
-<div class="wrap trust" data-rv><a class="tr-cb" href="/about/"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></a>
-<div class="tr-pay"><span>قسّط مع</span><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>
-<a class="tr-g" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>{"941"} تقييمًا على جوجل</small></a></div>
 <section class="strip"><div class="wrap"><p>هل ترغب في حجز موعدك الآن؟</p>
 <a class="btn wht" href="#book">{ic("cal")}احجز الآن</a></div></section>'''
 
     about = f'''<section class="sec"><div class="wrap"><div class="about">
 <div class="ab-tx"><span class="kick">عن مجمع الشفاء</span><h2>مجمع طبي عام في قلب ينبع</h2>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}. يستقبل المراجعين على مدار 24 ساعة في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال، فتجد الكشف والتحليل والأشعة والعلاج في زيارة واحدة.</p>
-<a class="btn gh" href="/about/">اعرف المزيد عنا {ic("left")}</a></div>
+<div class="cbahi"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></div><a class="btn gh" href="/about/">اعرف المزيد عنا {ic("left")}</a></div>
 <div class="ab-cards">
 <div class="card abc"><span class="ic">{ic("clock")}</span><b>على مدار الساعة</b><p>الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والجمعة من 4 مساءً.</p></div>
 <div class="card abc"><span class="ic">{ic("users")}</span><b>فريق طبي متعدد التخصصات</b><p>{len(docs)} طبيبًا وطبيبة في الباطنة والأطفال والنساء والعيون والأنف والأذن والعظام والجلدية والأسنان.</p></div>
@@ -513,7 +510,7 @@ def build_home():
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span class="av">{E(n[0])}</span><span><b><bdi>{E(n)}</bdi></b><small>{E(w)} · Google</small></span><span class="gg" aria-hidden="true">G</span></div>'
                  f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote dir="ltr" lang="en">{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
     revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("آراء المراجعين", "تقييمات جوجل", "مقتطفات من تقييمات المراجعين الحاصلة على 5 نجوم في خرائط جوجل، كما كتبها أصحابها.", (MAPS, "كل التقييمات على جوجل"))}'
-            f'{rail(rv, "تقييمات جوجل")}</div></section>')
+            f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>من 941 تقييمًا على جوجل</small></a>{rail(rv, "تقييمات جوجل")}</div></section>')
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="home_contact" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     cnt = f'''<section class="sec"><div class="wrap">{sec_head("تواصل معنا", "تواصل معنا مباشرة", "يسعدنا الرد على استفساراتكم وترتيب مواعيدكم.")}
@@ -529,7 +526,7 @@ def build_home():
                           FAQ_INS, FAQ_TABBY, FAQ_WHERE])
     page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف في ينبع مفتوح 24 ساعة',
          'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، وعيادات الأسنان والجلدية والليزر والنساء والعيون. للحجز 014 322 5499.',
-         hero + about + svc + pk + dr + revs + ins + cnt + booking() + faq, ld=fld, prio='1.0')
+         hero + about + svc + pk + dr + ins + revs + cnt + booking() + faq, ld=fld, prio='1.0')
 
 
 def build_departments_hub():
@@ -650,7 +647,7 @@ def build_about():
 <h2>ساعات العمل</h2><ul>{hrs}<li>{E(HOURS_CLINICS)}.</li></ul>
 <h2>التأمين والدفع</h2>
 <p>نقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا. وأسعار الباقات منشورة في <a href="/packages/" style="color:var(--skyt);font-weight:600">صفحة الباقات والأسعار</a>.</p>
-<h2>الموقع</h2><p>{E(ADDRESS)}. <a href="{MAPS}" target="_blank" rel="noopener" style="color:var(--skyt);font-weight:600">افتح الخريطة</a>.</p>
+<h2>الاعتماد</h2><div class="cbahi"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></div><h2>الموقع</h2><p>{E(ADDRESS)}. <a href="{MAPS}" target="_blank" rel="noopener" style="color:var(--skyt);font-weight:600">افتح الخريطة</a>.</p>
 </div></div></section>
 <section class="sec"><div class="wrap"><div class="st"><div><span class="kick">الأقسام</span><h2>أقسام المجمع</h2></div></div>{dept_grid()}</div></section>'''
     body += booking()
