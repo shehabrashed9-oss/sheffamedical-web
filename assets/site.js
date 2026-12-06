@@ -44,21 +44,25 @@ document.querySelectorAll('[data-rail]').forEach(function(r){
 /* hero slider */
 var sd=document.querySelector('[data-slider]');
 if(sd){
-  var st=sd.querySelector('.sl-tr'),dts=[].slice.call(sd.querySelectorAll('.dots button')),n=dts.length,cur=0,timer=null,seen=true,hold=false;
-  function idx(){return Math.round(pos(st)/st.clientWidth);}
-  function show(i){cur=(i+n)%n;goX(st,cur*st.clientWidth);}
-  function mark(){var i=idx();cur=i;dts.forEach(function(d,k){if(k===i)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});}
+  var sls=[].slice.call(sd.querySelectorAll('.sl')),dts=[].slice.call(sd.querySelectorAll('.dots button')),n=sls.length,cur=0,seen=true,hold=false;
+  function show(i){cur=(i+n)%n;sls.forEach(function(s,k){var on=k===cur;s.classList.toggle('on',on);if(on)s.removeAttribute('aria-hidden');else s.setAttribute('aria-hidden','true');
+    s.querySelectorAll('a').forEach(function(a){a.tabIndex=on?0:-1;});});
+    dts.forEach(function(d,k){if(k===cur)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current');});}
+  show(0);
   dts.forEach(function(d,k){d.addEventListener('click',function(){show(k);});});
-  sd.querySelectorAll('.sl-ctl .rb').forEach(function(b){b.addEventListener('click',function(){show(cur+(+b.dataset.dir));});});
-  st.addEventListener('scroll',function(){window.requestAnimationFrame(mark);},{passive:true});
-  st.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){show(cur+1);e.preventDefault();}if(e.key==='ArrowRight'){show(cur-1);e.preventDefault();}});
-  st.tabIndex=0;
   ['mouseenter','focusin','touchstart'].forEach(function(ev){sd.addEventListener(ev,function(){hold=true;},{passive:true});});
   ['mouseleave','focusout'].forEach(function(ev){sd.addEventListener(ev,function(){hold=false;});});
   if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting;}).observe(sd);}
-  if(!still&&n>1){timer=setInterval(function(){if(seen&&!hold&&!document.hidden)show(cur+1);},6500);}
-  window.addEventListener('resize',function(){goX(st,cur*st.clientWidth,false);});
+  if(!still&&n>1){setInterval(function(){if(seen&&!hold&&!document.hidden)show(cur+1);},6500);}
 }
+
+/* header shadow on scroll + back-to-top ring */
+var tt=document.querySelector('.totop'),pg=tt&&tt.querySelector('.pg'),L=2*Math.PI*21;
+if(pg)pg.style.strokeDasharray=L;
+function onScroll(){var y=window.scrollY;if(hd)hd.classList.toggle('sc',y>40);
+  if(tt){tt.classList.toggle('on',y>300);var m=document.documentElement.scrollHeight-innerHeight;pg.style.strokeDashoffset=L*(1-(m>0?y/m:0));}}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+if(tt)tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:still?'auto':'smooth'});});
 
 /* floating WhatsApp menu */
 var fp=document.getElementById('fab-panel'),fbs=[].slice.call(document.querySelectorAll('[data-fab]'));

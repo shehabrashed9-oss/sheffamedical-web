@@ -14,7 +14,7 @@ sys.path.insert(0, str(SRC))
 from content import *  # noqa
 
 SITE = 'https://sheffamedical.com'
-V = '20261206b'  # cache-buster for site.css / site.js
+V = '20261206c'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -106,9 +106,8 @@ def topbar():
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="topbar" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     return f'''<div class="tb"><div class="wrap"><div class="in">
 <span class="tb-live" data-live><span>مفتوح على مدار 24 ساعة</span></span>
-<a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<span>اتصل بنا: <bdi class="n">{PHONE}</bdi></span></a>
-<a class="tb-wa" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="topbar"><i class="br" aria-hidden="true">&#xf1d2;</i><span>واتساب <bdi class="n">{WA_TXT}</bdi></span></a>
-<span class="tb-ad">{ic("pin")}{E(ADDRESS)}</span>
+<a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<bdi class="n">{PHONE}</bdi></a>
+<a class="tb-cta" href="{wa_link("السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="topbar">احجز موعدك عبر واتساب الآن</a>
 <span class="tb-soc">{soc}</span></div></div></div>'''
 
 
@@ -118,10 +117,11 @@ def header(cur):
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
     nav = ''.join(a(*n) for n in NAV[1:])
     menu = ''.join(a(*n, menu=True) for n in NAV)
-    return f'''<header class="hd"><div class="wrap">
+    return f'''<header class="hd">{topbar()}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
-<a class="btn pri cta" href="#book">{ic("cal")}احجز موعدك</a>
+<a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="اتصل بنا {PHONE}">{ic("phone")}</a>
+<a class="btn pri cta" href="#book">{ic("cal")}احجز الآن</a>
 <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="فتح القائمة"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
 <nav class="menu" id="menu" aria-label="القائمة">{menu}<a class="btn pri" href="#book" style="margin-top:6px;justify-content:center">{ic("cal")}احجز موعدك</a></nav>
 </div></header>'''
@@ -133,20 +133,20 @@ def footer():
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[2:]) + '<li><a href="/careers/">الوظائف</a></li>'
     return f'''<footer class="ft"><div class="wrap"><div class="g">
-<div><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy">
-<p>مجمع الشفاء الكامل الطبي العام — {E(ADDRESS)}.</p>
-<div class="cl"><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer">{ic("phone")}<span>هاتف <bdi class="n">{PHONE}</bdi></span></a>
-<a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><i class="br" aria-hidden="true">&#xf1d2;</i><span>واتساب <bdi class="n">{WA_TXT}</bdi></span></a>
-<a href="mailto:{EMAIL}">{ic("mail")}<span>{EMAIL}</span></a>
-<a href="{MAPS}" target="_blank" rel="noopener">{ic("pin")}<span>افتح الموقع على الخريطة</span></a></div>
-<div class="soc">{soc}</div></div>
+<div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span>
+<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p></div>
 <div><h2>الأقسام</h2><ul>{deps}</ul></div>
-<div><h2>روابط</h2><ul>{links}</ul></div>
-<div><h2>ساعات العمل</h2><ul>{hrs}<li>{E(HOURS_CLINICS)}</li></ul></div>
+<div><h2>روابط سريعة</h2><ul>{links}</ul></div>
+<div><h2>اتصال مباشر</h2><ul class="cl">
+<li>{ic("phone")}<span><small>الهاتف</small><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a></span></li>
+<li><i class="br" aria-hidden="true">&#xf1d2;</i><span><small>واتساب</small><a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><bdi class="n">{WA_TXT}</bdi></a></span></li>
+<li>{ic("pin")}<span><small>الموقع</small><a href="{MAPS}" target="_blank" rel="noopener">{E(ADDRESS)}</a></span></li>
+<li>{ic("mail")}<span><small>البريد الإلكتروني</small><a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
+<div><h2>ساعات العمل</h2><ul class="hr">{hrs}<li>{E(HOURS_CLINICS)}</li></ul>
+<h2 style="margin-top:22px">تابعنا</h2><div class="soc">{soc}</div></div>
 </div><div class="bt"><span>© <span class="n">{date.today().year}</span> مجمع الشفاء الكامل الطبي العام، ينبع</span><span>أسعار الباقات غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span></div></div></footer>
-<nav class="dock" aria-label="تواصل سريع"><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock">{ic("phone")}اتصال</a>
-<button type="button" data-fab aria-controls="fab-panel" aria-expanded="false"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</button>
-<a class="p" href="#book">{ic("cal")}احجز موعدك</a></nav>
+<nav class="dock" aria-label="تواصل سريع"><a class="call" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock">{ic("phone")}<span>اتصل بنا: <bdi class="n">{PHONE}</bdi></span></a>
+<button type="button" class="w" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="تواصل معنا على واتساب"><i class="br" aria-hidden="true">&#xf1d2;</i></button></nav>
 {wa_fab()}'''
 
 
@@ -159,7 +159,9 @@ def wa_fab():
 <button type="button" class="fab-x" data-fab-close aria-label="إغلاق">{ic("close")}</button></div>
 <div class="fab-list">{opts}</div>
 <p class="fab-ft"><span class="n">{E(HOURS[0][0])}: {E(HOURS[0][1])} · {E(HOURS[1][0])}: {E(HOURS[1][1])}</span></p></div>
-<button type="button" class="fab-btn" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="تواصل معنا على واتساب"><i class="br" aria-hidden="true">&#xf1d2;</i></button></div>'''
+<div class="fab-stack"><button type="button" class="totop" aria-label="العودة إلى الأعلى"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="pg" cx="24" cy="24" r="21"/></svg>{ic("left")}</button>
+<a class="fab-call" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="floating" aria-label="اتصل بنا {PHONE}"><span class="ping"></span>{ic("phone")}</a>
+<button type="button" class="fab-btn" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="تواصل معنا على واتساب"><span class="ping"></span><i class="br" aria-hidden="true">&#xf1d2;</i></button></div></div>'''
 
 
 GTM = "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WC9KP74G');</script>"
@@ -221,7 +223,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
-{topbar()}
 {header(url)}
 <main id="main" tabindex="-1">
 {crumb_html(crumbs) if crumbs else ''}{body}
@@ -426,24 +427,23 @@ def build_home():
              p='صورة الدم والسكر ووظائف الكلى والكبد والغدة الدرقية والفيتامينات، في مختبر يعمل على مدار الساعة.',
              img='lab', cap='المختبر', b2=('/lab/packages/', 'باقات التحاليل', 'lab')),
     ]
+    # Al-Wasj hero: full-bleed dark photo slides that cross-fade, text at the bottom, glass stat cards under it
     sl = ''
     for i, s in enumerate(slides):
         pri = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
-        sl += (f'<div class="sl" role="group" aria-roledescription="شريحة" aria-label="{i + 1} من {len(slides)}">'
-               f'<div class="tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
-               f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}احجز موعدك</a>'
-               f'<a class="btn wa" href="{s["b2"][0]}">{ic(s["b2"][2])}{E(s["b2"][1])}</a></div></div>'
-               f'<figure><img src="/packages/img/{s["img"]}.webp" alt="" width="800" height="1000"{pri}><figcaption>{E(s["cap"])}</figcaption></figure></div>')
+        sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="شريحة" aria-label="{i + 1} من {len(slides)}"{"" if i == 0 else " aria-hidden=\"true\""}>'
+               f'<img class="bg" src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}>'
+               f'<div class="wrap tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
+               f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}احجز الآن</a>'
+               f'<a class="btn glass" href="{s["b2"][0]}">{E(s["b2"][1])}</a></div></div></div>')
     dots = ''.join(f'<button type="button" aria-label="الشريحة {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(len(slides)))
-    hero = f'''<section class="hero2" aria-label="مجمع الشفاء"><div class="wrap"><div class="card slider" data-slider>
-<div class="sl-tr">{sl}</div>
-<div class="sl-ctl"><button type="button" class="rb prev" data-dir="-1" aria-label="الشريحة السابقة">{ic("left")}</button><div class="dots">{dots}</div>
-<button type="button" class="rb next" data-dir="1" aria-label="الشريحة التالية">{ic("left")}</button></div></div>
-<div class="badges"><div class="bdg">{ic("clock")}<span><b><bdi class="n">24</bdi> ساعة</b>طب عام وطوارئ ومختبر وأشعة</span></div>
-<div class="bdg">{ic("hosp")}<span><b><bdi class="n">{len(DEPT_ORDER)}</bdi> قسمًا وعيادة</b>تحت سقف واحد</span></div>
-<div class="bdg">{ic("doc")}<span><b><bdi class="n">{len(docs)}</bdi> طبيبًا وطبيبة</b>في التخصصات المختلفة</span></div>
-<div class="bdg">{ic("shield")}<span><b>تأمين وتقسيط</b>نقبل التأمين الطبي، وتابي وتمارا</span></div></div>
-</div></section>'''
+    hero = f'''<section class="wh" aria-label="مجمع الشفاء" data-slider>{sl}
+<div class="wrap wh-dots"><div class="dots">{dots}</div></div></section>
+<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi> ساعة</b><span>طب عام وطوارئ ومختبر وأشعة</span></div>
+<div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة تحت سقف واحد</span></div>
+<div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>طبيبًا وطبيبة</span></div></div>
+<section class="strip"><div class="wrap"><p>هل ترغب في حجز موعدك الآن؟</p>
+<a class="btn wht" href="#book">{ic("cal")}احجز الآن</a></div></section>'''
 
     about = f'''<section class="sec"><div class="wrap"><div class="about">
 <div class="ab-tx"><span class="kick">عن مجمع الشفاء</span><h2>مجمع طبي عام في قلب ينبع</h2>
