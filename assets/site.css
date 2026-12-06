@@ -1621,3 +1621,97 @@ html[dir="rtl"] .insm.paused .insm-p span{border-inline-start:0;border-inline-en
 html[data-theme="dark"] .insq li{background:#F4FAFD;border-color:#163A52}
 html[data-theme="dark"] .insm-p{background:#0C2538;border-color:#163A52}
 html[data-theme="dark"] .insm-p span{border-color:#E6EEF4}
+
+/* scroll motion pass
+   Driven by assets/motion.js. Every rule needs a class that only JS adds (html.hx, .hx-sdt, .js-tint, .ft-fx, .sv)
+   or sits on the existing .js-rv reveal, and all of it is inside prefers-reduced-motion:no-preference.
+   Only translate / scale / rotate / opacity / clip-path move. */
+@property --ftp{syntax:'<number>';inherits:true;initial-value:1}
+@media (prefers-reduced-motion:no-preference){
+
+/* ---- hero depth: photo drifts at ~0.3x and dims to dusk, copy lifts away in layers, stats panel rises over it ---- */
+html.hx .wh .sl.on .bg,html.hx .ph.has-bg .bg{will-change:translate,opacity}
+html.hx .wh-stats{-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Path A: compositor scroll timeline over 0..hero height */
+html.hx-sdt :is(.wh .sl .bg,.wh .sl .tx,.wh .sl .tx>*,.wh-dots,.wh+.wh-stats,.ph.has-bg .bg,.ph>.wrap,.ph .crumbs,.ph .deco){
+  animation-timing-function:linear;animation-fill-mode:both;animation-duration:auto;animation-timeline:scroll(root block);animation-range:0 var(--hx-h,700px)}
+html.hx-sdt .wh .sl .bg{animation-name:hx-bg}
+html.hx-sdt .wh .sl .tx{animation-name:hx-fade}
+html.hx-sdt .wh .sl .tx>.kick{animation-name:hx-l1}
+html.hx-sdt .wh .sl .tx>.h{animation-name:hx-l2}
+html.hx-sdt .wh .sl .tx>.lead{animation-name:hx-l3}
+html.hx-sdt .wh .sl .tx>.btns{animation-name:hx-l4}
+html.hx-sdt .wh-dots{animation-name:hx-dots}
+html.hx-sdt .wh+.wh-stats{animation-name:hx-stats}
+html.hx-sdt .ph.has-bg .bg{animation-name:hx-pbg}
+html.hx-sdt .ph>.wrap{animation-name:hx-pw}
+html.hx-sdt .ph .crumbs{animation-name:hx-cr}
+html.hx-sdt .ph .deco{animation-name:hx-deco}
+@keyframes hx-bg{to{translate:0 30%;scale:1.06;opacity:.55}}
+@keyframes hx-fade{0%,35%{opacity:1}85%,100%{opacity:0}}
+@keyframes hx-l1{to{translate:0 -64px}}
+@keyframes hx-l2{to{translate:0 -52px}}
+@keyframes hx-l3{to{translate:0 -40px}}
+@keyframes hx-l4{to{translate:0 -28px}}
+@keyframes hx-dots{0%,35%{opacity:1}70%,100%{opacity:0}}
+@keyframes hx-stats{to{translate:0 var(--hx-st,-28px)}}
+@keyframes hx-pbg{to{translate:0 24%;scale:1.08;opacity:.2}}
+@keyframes hx-pw{0%,30%{opacity:1;translate:0 0}90%,100%{opacity:0;translate:0 -36px}}
+@keyframes hx-cr{0%{opacity:1;translate:0 0}45%,100%{opacity:0;translate:0 -16px}}
+@keyframes hx-deco{to{translate:0 -40%;rotate:var(--hx-rot,-10deg);opacity:0}}
+/* Path B: same numbers from --hp (0..1) written by motion.js */
+html.hx:not(.hx-sdt) .wh .sl .bg{translate:0 calc(var(--hp,0)*30%);scale:calc(1 + var(--hp,0)*.06);opacity:calc(1 - var(--hp,0)*.45)}
+html.hx:not(.hx-sdt) .wh .sl .tx{opacity:clamp(0,calc((.85 - var(--hp,0))*2),1)}
+html.hx:not(.hx-sdt) .wh .sl .tx>.kick{translate:0 calc(var(--hp,0)*-64px)}
+html.hx:not(.hx-sdt) .wh .sl .tx>.h{translate:0 calc(var(--hp,0)*-52px)}
+html.hx:not(.hx-sdt) .wh .sl .tx>.lead{translate:0 calc(var(--hp,0)*-40px)}
+html.hx:not(.hx-sdt) .wh .sl .tx>.btns{translate:0 calc(var(--hp,0)*-28px)}
+html.hx:not(.hx-sdt) .wh-dots{opacity:clamp(0,calc((.7 - var(--hp,0))/.35),1)}
+html.hx:not(.hx-sdt) .wh+.wh-stats{translate:0 calc(var(--hp,0)*var(--hx-st,-28px))}
+html.hx:not(.hx-sdt) .ph.has-bg .bg{translate:0 calc(var(--hp,0)*24%);scale:calc(1 + var(--hp,0)*.08);opacity:calc(.42 - var(--hp,0)*.22)}
+html.hx:not(.hx-sdt) .ph>.wrap{opacity:clamp(0,calc((.9 - var(--hp,0))/.6),1);translate:0 calc(clamp(0,(var(--hp,0) - .3)/.6,1)*-36px)}
+html.hx:not(.hx-sdt) .ph .crumbs{opacity:clamp(0,calc(1 - var(--hp,0)/.45),1);translate:0 calc(clamp(0,var(--hp,0)/.45,1)*-16px)}
+html.hx:not(.hx-sdt) .ph .deco{translate:0 calc(var(--hp,0)*-40%);rotate:calc(var(--hp,0)*var(--hx-rot,-10deg));opacity:calc(1 - var(--hp,0))}
+html[dir="ltr"]{--hx-rot:10deg}
+@media (max-width:599px){html{--hx-st:-18px}}
+/* keyboard users never tab into faded copy */
+html.hx .wh:focus-within :is(.sl .tx,.sl .tx>*,.wh-dots),html.hx .ph:focus-within :is(.wrap,.crumbs){opacity:1!important;translate:none!important;animation:none!important}
+
+/* ---- section headings: the h2 wipes in from the reading edge (right in Arabic, left in English) ---- */
+.js-rv .st[data-rv] h2{clip-path:inset(-.4em -.2em -.4em 100%);
+  transition-property:opacity,transform,clip-path;transition-duration:var(--dur-l,.65s),var(--dur-l,.65s),.95s;
+  transition-timing-function:var(--ease-out),var(--ease-out),cubic-bezier(.77,0,.18,1);transition-delay:calc(var(--rv-d,0ms) + 70ms)}
+.js-rv[dir="ltr"] .st[data-rv] h2{clip-path:inset(-.4em 100% -.4em -.2em)}
+.js-rv .st[data-rv].in h2{clip-path:inset(-.4em -.2em -.4em -.2em)}
+
+/* ---- card grids: lift with a soft settle, in the diagonal wave timed by site.js ---- */
+.js-rv :is(.dg,.drg,.grid,.pg,.ptg,.ig)>[data-rv]{transform:translate3d(0,24px,0) scale(.975);
+  transition:opacity .7s var(--ease-out) var(--rv-d,0ms),transform .9s var(--ease-out) var(--rv-d,0ms)}
+.js-rv :is(.dg,.drg,.grid,.pg,.ptg,.ig)>[data-rv].in{transform:none}
+
+/* ---- package photos drift inside their frame (scroll timeline browsers only; others keep the still photo) ---- */
+@supports (animation-timeline:view()){
+.pg>.pc .im img{scale:1.1;animation:pcPar linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+@keyframes pcPar{from{translate:0 -4%}to{translate:0 4%}}
+}
+
+/* ---- rails lean with scroll speed (transform set by motion.js only while moving) ---- */
+.rail-tr{transform-origin:50% 50%}
+html.sv .rail-tr{will-change:transform}
+
+/* ---- tinted sections: the tint moves to a panel that opens from a rounded card to full width ---- */
+html.js-tint main>.sec.sx{background:transparent;position:relative;isolation:isolate}
+html.js-tint .sbg{position:absolute;inset:0;z-index:-1;background:var(--tint);pointer-events:none}
+html[data-theme="dark"].js-tint .sbg{background:#0A2133}
+
+/* ---- footer: content settles into place, brand line draws from the centre ---- */
+html.ft-fx .ft::before{transform:translateX(-50%) scaleX(var(--ftp,1))}
+
+/* ---- back-to-top: ring completes in green at the bottom ---- */
+.totop circle.pg{transition:stroke-dashoffset .1s,stroke .4s}
+.totop.done circle.pg{stroke:#60A146}
+html[data-theme="dark"] .totop.done circle.pg{stroke:#7CC35F}
+}
+/* reduced motion: nothing moved by JS may stay moved */
+@media (prefers-reduced-motion:reduce){.btn{translate:none!important}.rail-tr{transform:none!important}.ft>.wrap{transform:none!important;opacity:1!important}.sbg{clip-path:none!important}}
+@media print{.ft>.wrap{transform:none!important;opacity:1!important}.sbg{clip-path:none!important}}

@@ -129,7 +129,8 @@ if(sd){
   sd.addEventListener('touchend',function(e){var t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;tch=false;
     if(sn>1&&Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+((dx<0)!==RTL?1:-1));sync();},{passive:true});
   sd.addEventListener('touchcancel',function(){tch=false;sync();},{passive:true});
-  if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].isIntersecting;sync();}).observe(sd);}
+  /* hold autoplay once the hero is mostly scrolled away, so a new slide never fades in under copy that is leaving */
+  if('IntersectionObserver' in window){new IntersectionObserver(function(es){seen=es[0].intersectionRatio>=.4;sync();},{threshold:[0,.4]}).observe(sd);}
   document.addEventListener('visibilitychange',sync);
   if(pz){if(!auto)pz.hidden=true;pz.addEventListener('click',function(){paused=!paused;pz.setAttribute('aria-pressed',paused?'true':'false');
     pz.setAttribute('aria-label',paused?(EN?'Play slideshow':'تشغيل العرض التلقائي'):(EN?'Pause slideshow':'إيقاف العرض التلقائي'));sync();});}
@@ -146,15 +147,30 @@ if(sd){
 if(!still&&'IntersectionObserver' in window){
   root.classList.add('js-rv');
   var RV_STEP=70,RV_MAX=5,RV_DUR=650,rvFired=false;
-  var tg=document.querySelectorAll('.sec .st,.sec .about>*,.ab-cards>.card,.rail,.ins>.card,.cnt-l>.card,.map,.ws,.trust>*,.grid>.card,.dg>.card,.drg>.card,.ig>.card,.faq details,.book');
+  var tg=document.querySelectorAll('.sec .st,.sec .about>*,.ab-cards>.card,.rail,.ins>.card,.cnt-l>.card,.map,.ws,.trust>*,.grid>.card,.dg>.card,.drg>.card,.ig>.card,.pg>.pc,.ptg>li,.faq details,.book');
   tg.forEach(function(el){if(!el.hasAttribute('data-rv'))el.setAttribute('data-rv','');});
-  var rvShow=function(el,k){
+  var rvShow=function(el,k,ms){
     if(el.classList.contains('in'))return;
-    el.style.setProperty('--rv-d',(k*RV_STEP)+'ms');el.classList.add('in');
-    setTimeout(function(){el.removeAttribute('data-rv');el.style.removeProperty('--rv-d');},RV_DUR+k*RV_STEP+450);
+    var d=ms==null?k*RV_STEP:ms;
+    el.style.setProperty('--rv-d',d+'ms');el.classList.add('in');
+    setTimeout(function(){el.removeAttribute('data-rv');el.style.removeProperty('--rv-d');},RV_DUR+d+450);
   };
-  var io=new IntersectionObserver(function(es){rvFired=true;var k=0;
-    es.forEach(function(e){if(!e.isIntersecting&&e.boundingClientRect.bottom>0)return;io.unobserve(e.target);rvShow(e.target,e.isIntersecting?Math.min(k++,RV_MAX):0);});
+  /* card grids that enter together open as a diagonal wave from the reading-start corner: delay = (row + column) x 55ms, max 330ms.
+     Rows and columns come from the observer's own boundingClientRect, so nothing forces a layout. */
+  var GRID='.dg,.drg,.grid,.pg,.ptg,.ig';
+  var io=new IntersectionObserver(function(es){rvFired=true;var k=0,gr=[];
+    es.forEach(function(e){if(!e.isIntersecting&&e.boundingClientRect.bottom>0)return;io.unobserve(e.target);
+      var p=e.target.parentNode;
+      if(e.isIntersecting&&p&&p.matches&&p.matches(GRID))gr.push(e);else rvShow(e.target,e.isIntersecting?Math.min(k++,RV_MAX):0);});
+    while(gr.length){
+      var p=gr[0].target.parentNode,g=gr.filter(function(e){return e.target.parentNode===p;}),rows=[],cols=[];
+      gr=gr.filter(function(e){return e.target.parentNode!==p;});
+      if(g.length<2){rvShow(g[0].target,0);continue;}
+      g.forEach(function(e){var b=e.boundingClientRect;e._r=Math.round(b.top/8);e._c=Math.round((RTL?-b.right:b.left)/8);
+        if(rows.indexOf(e._r)<0)rows.push(e._r);if(cols.indexOf(e._c)<0)cols.push(e._c);});
+      var num=function(a,b){return a-b;};rows.sort(num);cols.sort(num);
+      g.forEach(function(e){rvShow(e.target,0,Math.min(6,rows.indexOf(e._r)+cols.indexOf(e._c))*55);});
+    }
   },{rootMargin:'0px 0px -8% 0px',threshold:.08});
   document.querySelectorAll('[data-rv]').forEach(function(el){io.observe(el);});
   setTimeout(function(){document.querySelectorAll('[data-rv]:not(.in)').forEach(function(el){

@@ -199,6 +199,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 </main>
 {footer()}
 <script src="/assets/site.js?v={V}" defer></script>
+<script src="/assets/motion.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 
 </body>
