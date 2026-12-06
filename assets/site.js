@@ -77,6 +77,23 @@ if(fp){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fp.hidden)fab(false);});
 }
 
+/* feedback form -> WhatsApp message */
+document.querySelectorAll('form.wf').forEach(function(w){
+  w.addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=w.querySelector('.err'),msg=w.elements.msg,ok=msg.value.trim()!=='';
+    msg.setAttribute('aria-invalid',ok?'false':'true');
+    if(!ok){err.classList.add('on');msg.focus();return;}
+    err.classList.remove('on');
+    var L=[w.dataset.waIntro];
+    [].forEach.call(w.querySelectorAll('[data-l]'),function(el){
+      if((el.type==='radio'&&!el.checked)||!el.value.trim())return;
+      L.push(el.dataset.l+': '+el.value.trim());});
+    dl.push({event:'contact_click',channel:'whatsapp',form:'feedback',page_section:'feedback_form'});
+    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+  });
+});
+
 /* booking form -> WhatsApp message (nothing is stored on the site) */
 var f=document.querySelector('form.bf');
 if(f){

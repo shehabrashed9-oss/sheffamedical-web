@@ -131,7 +131,8 @@ def footer():
     deps = ''.join(f'<li><a href="/{s}/">{E(DEPTS[s]["name"])}</a></li>' for s in DEPT_ORDER)
     hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[2:]) + '<li><a href="/careers/">الوظائف</a></li>'
+    links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]) + ''.join(
+        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/insurance/', 'التأمين والتقسيط'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')])
     return f'''<footer class="ft"><div class="wrap"><div class="g">
 <div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p></div>
@@ -661,6 +662,62 @@ def build_careers():
          body, crumbs=[('/', 'الرئيسية'), ('/careers/', 'الوظائف')], prio='0.4')
 
 
+def build_insurance():
+    body = page_head('التأمين الطبي والتقسيط', 'نقبل التأمين الطبي، ويمكنك تقسيط قيمة خدماتك على دفعات عبر تابي وتمارا. تأكد من تغطيتك قبل الزيارة برسالة واحدة.',
+                     visual=visual(icon='shield'), btns=False, kick='الدفع والتغطية')
+    body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
+<div class="card ic-card"><span class="ic">{ic("shield")}</span><h3>التأمين الطبي</h3><p>نقبل التأمين الطبي. أرسل لنا اسم شركة التأمين والخدمة التي تحتاجها، ويؤكد لك فريق خدمة العملاء التغطية قبل زيارتك.</p>
+<a class="btn wa" style="margin-top:12px" href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance"><i class="br" aria-hidden="true">&#xf1d2;</i>اسأل عن تغطيتك</a></div>
+<div class="card ic-card"><span class="ic">{ic("check")}</span><h3>التقسيط عبر تابي وتمارا</h3><p>قسّط قيمة خدماتك على دفعات عبر تابي وتمارا. اسألنا عن الخدمات المتاحة للتقسيط.</p>
+<a class="btn wa" style="margin-top:12px" href="{wa_link("السلام عليكم، أرغب في الاستفسار عن التقسيط عبر تابي أو تمارا.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments"><i class="br" aria-hidden="true">&#xf1d2;</i>استفسر عن التقسيط</a></div>
+<div class="card ic-card"><span class="ic">{ic("file")}</span><h3>أسعار واضحة</h3><p>أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، وهي غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi>.</p>
+<a class="btn wa" style="margin-top:12px" href="/packages/">الباقات والأسعار {ic("left")}</a></div>
+</div></div></section>'''
+    faq, fld = faq_block([FAQ_INS, FAQ_TABBY, FAQ_VAT])
+    body += faq + booking()
+    page('/insurance/', 'التأمين الطبي والتقسيط – مجمع الشفاء الكامل الطبي في ينبع', 'مجمع الشفاء الكامل الطبي في ينبع يقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا. تأكد من تغطيتك على واتساب 054 558 0231.',
+         body, ld=fld, crumbs=[('/', 'الرئيسية'), ('/insurance/', 'التأمين والتقسيط')], prio='0.6')
+
+
+def build_feedback():
+    body = page_head('الشكاوى والاقتراحات', 'رأيك يساعدنا على تحسين خدماتنا. اكتب ملاحظتك وتصلنا مباشرة في رسالة واتساب إلى إدارة خدمة العملاء.', btns=False, visual=visual(icon='info'), kick='رأيك يهمنا')
+    body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="card book">
+<div class="side"><span class="kick">أرسل ملاحظتك</span><h2>شكوى أو اقتراح أو شكر</h2>
+<p>اختر نوع الرسالة واكتب ملاحظتك، ثم اضغط إرسال. تفتح لك رسالة واتساب جاهزة، ويتابعها فريق خدمة العملاء.</p>
+<ul><li>{ic("phone")}<span>أو اتصل: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="feedback"><bdi class="n">{PHONE}</bdi></a></span></li>
+<li>{ic("mail")}<span>البريد: <a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
+<form class="wf" novalidate data-wa-intro="السلام عليكم، لدي ملاحظة لمجمع الشفاء:">
+<div class="fld"><span style="font-size:14px;font-weight:600">نوع الرسالة</span>
+<div class="seg" role="radiogroup" aria-label="نوع الرسالة"><label><input type="radio" name="kind" value="شكوى" data-l="النوع" checked><span>شكوى</span></label><label><input type="radio" name="kind" value="اقتراح" data-l="النوع"><span>اقتراح</span></label><label><input type="radio" name="kind" value="شكر" data-l="النوع"><span>شكر</span></label></div></div>
+<div class="fld half"><label for="wf-name">الاسم <em>(اختياري)</em></label><input id="wf-name" name="name" data-l="الاسم" autocomplete="name"></div>
+<div class="fld half"><label for="wf-dept">القسم <em>(اختياري)</em></label><select id="wf-dept" name="dept" data-l="القسم"><option value="">—</option>{"".join(f"<option>{E(DEPTS[s]['name'])}</option>" for s in DEPT_ORDER)}</select></div>
+<div class="fld"><label for="wf-msg">ملاحظتك</label><textarea id="wf-msg" name="msg" rows="5" data-l="الملاحظة" required></textarea></div>
+<p class="err" role="alert">اكتب ملاحظتك لإكمال الإرسال.</p>
+<div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>إرسال على واتساب</button></div>
+<p class="note">لا تُحفظ بياناتك في الموقع؛ تُرسل مباشرة في رسالة واتساب.</p></form></div></div></section>'''
+    page('/feedback/', 'الشكاوى والاقتراحات – مجمع الشفاء الكامل الطبي في ينبع', 'أرسل شكوى أو اقتراحًا أو شكرًا إلى مجمع الشفاء الكامل الطبي في ينبع، تصل مباشرة إلى خدمة العملاء على واتساب.',
+         body, crumbs=[('/', 'الرئيسية'), ('/feedback/', 'الشكاوى والاقتراحات')], prio='0.4')
+
+
+def build_faq():
+    general = [FAQ_BOOK, ('هل المجمع مفتوح على مدار الساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل على مدار 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
+               FAQ_INS, FAQ_TABBY, FAQ_VAT, FAQ_WHERE]
+    allq = list(general)
+    body = page_head('الأسئلة الشائعة', 'إجابات عن الحجز وساعات العمل والتأمين والتقسيط، وأسئلة كل قسم.', btns=False, visual=visual(icon='info'), kick='أسئلة')
+    sec = lambda t, items: (f'<section class="sec" style="padding-top:8px"><div class="wrap"><div class="st"><div><h2>{E(t)}</h2></div></div><div class="faq">'
+                            + ''.join(f'<details class="card"><summary>{E(q)}</summary><p>{E(a)}</p></details>' for q, a in items) + '</div></div></section>')
+    body += sec('أسئلة عامة', general)
+    for s in DEPT_ORDER:
+        f = [x for x in DEPTS[s].get('faq', []) if x not in allq]
+        if f:
+            allq += f
+            body += sec(DEPTS[s]['name'], f)
+    ld = [{'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in allq]}]
+    body += booking()
+    page('/faq/', 'الأسئلة الشائعة – مجمع الشفاء الكامل الطبي في ينبع', 'الأسئلة الشائعة عن مجمع الشفاء الكامل الطبي في ينبع: الحجز، ساعات العمل، التأمين، التقسيط عبر تابي وتمارا، وأسئلة الأقسام.',
+         body, ld=ld, crumbs=[('/', 'الرئيسية'), ('/faq/', 'الأسئلة الشائعة')], prio='0.5')
+
+
 def build_404():
     body = page_head('الصفحة غير موجودة', 'ربما تغيّر رابط الصفحة. يمكنك الرجوع إلى الرئيسية أو اختيار القسم الذي تبحث عنه.', btns=False)
     body += f'<section class="sec" style="padding-top:0"><div class="wrap"><div class="btns" style="margin-bottom:18px"><a class="btn pri" href="/">{ic("home")}الرئيسية</a></div>{dept_grid()}</div></section>' + booking()
@@ -688,6 +745,9 @@ if __name__ == '__main__':
     build_contact()
     build_corporate()
     build_careers()
+    build_insurance()
+    build_feedback()
+    build_faq()
     build_404()
     build_sitemap()
     print(len(PAGES), 'pages + 404, sitemap, robots')
