@@ -271,7 +271,8 @@ def doc_card(d):
     dep = D[d['dept']]['name']
     wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} ({dep}) at Al Shifa Medical Complex.')
     return (f'<article class="card drc"><a class="top" href="/en/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
-            f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(e["name"])}</span></a>'
+            + (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
+               else f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(e["name"])}</span>') + '</a>'
             f'<span class="dep">{E(dep)}</span>'
             f'<div class="bd"><h3><a href="/en/doctors/{d["slug"]}/">{E(e["name"])}</a></h3><p class="tt">{E(e["title"])}</p>'
             + (f'<p class="yr">{ic("check")}<span>{E(e["years"])} experience</span></p>' if e.get('years') else '') +
@@ -474,7 +475,8 @@ def build_doctors():
     for d in DOC.values():
         e, dep = DE[d['slug']], D[d['dept']]
         yrs = f'<p class="dyr"><b class="n">{E(e["years"])}</b> of experience</p>' if e.get('years') else ''
-        avx = f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>'
+        avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="320" height="320">' if d['x'].get('photo')
+               else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(e["title"])}</p>{yrs}</div></div>

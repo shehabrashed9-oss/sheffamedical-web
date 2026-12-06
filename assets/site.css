@@ -1791,3 +1791,7 @@ main .card,.pk,.book>*{min-width:0;overflow-wrap:anywhere}
 .drc .yr .si{font-size:13px}
 [data-theme="dark"] .dyr{background:rgba(140,217,244,.12);color:#8CD9F4}
 [data-theme="dark"] .drc .yr{color:#8CD9F4}
+/* doctor's own photo in place of the icon */
+.drc .top img.dph{width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:50% 30%;border:4px solid #fff;box-shadow:0 10px 24px -12px rgba(11,42,66,.4);background:#fff}
+.rail .drc .top img.dph{width:62px;height:62px;border-width:3px}
+.ph img.avx.dph{object-fit:cover;object-position:50% 30%;border:3px solid rgba(255,255,255,.85);padding:0}

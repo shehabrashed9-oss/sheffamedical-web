@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261208c'  # cache-buster for site.css / site.js
+V = '20261208d'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -339,12 +339,20 @@ def pkg_grid(keys):
     return '<div class="pg">' + ''.join(pkg_card(k) for k in keys) + '</div>'
 
 
+def doc_av(d, cls='av lf'):
+    """The doctor's own photo when one was sent, otherwise the department icon."""
+    p = d['x'].get('photo')
+    if p:
+        return f'<img class="av dph" src="/assets/doctors/{p}.webp" alt="" width="320" height="320" loading="lazy">'
+    return f'<span class="{cls}">{ic(DEPTS[d["dept"]]["icon"])}</span>'
+
+
 def doc_card(d):
     """Al-Wasj style doctor card: tinted top with avatar and department badge, name, title, days, two actions."""
     dep = DEPTS[d['dept']]['name']
     wa = wa_link(f'السلام عليكم، أرغب في حجز موعد مع {d["name"]} ({dep}) في مجمع الشفاء.')
     return (f'<article class="card drc"><a class="top" href="/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
-            f'<span class="av lf">{ic(DEPTS[d["dept"]]["icon"])}</span></a>'
+            + doc_av(d) + '</a>'
             f'<span class="dep">{E(dep)}</span>'
             f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(d["title"])}</p>'
             + (f'<p class="yr">{ic("check")}<span>خبرة {E(d["x"]["years"])}</span></p>' if d['x'].get('years') else '') +
@@ -691,7 +699,8 @@ def build_doctors():
         dep = DEPTS[d['dept']]
         x = d['x']
         yrs = f'<p class="dyr"><b class="n">{E(x["years"])}</b> خبرة</p>' if x.get('years') else ''
-        avx = f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
+        avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="320" height="320">' if x.get('photo')
+               else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(d["title"])}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
