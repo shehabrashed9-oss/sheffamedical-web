@@ -12,6 +12,14 @@ SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 from content import *  # noqa
+try:
+    from articles import ARTICLES
+except ImportError:
+    ARTICLES = []
+try:
+    from en import EN_URLS
+except ImportError:
+    EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
 V = '20261206i'  # cache-buster for site.css / site.js
@@ -105,13 +113,13 @@ def wa_link(text=None):
     return f'https://wa.me/{WA}' + (f'?text={quote(text)}' if text else '')
 
 
-def topbar():
+def topbar(cur='/'):
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="topbar" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     return f'''<div class="tb"><div class="wrap"><div class="in">
 <span class="tb-live" data-live><span>مفتوح على مدار 24 ساعة</span></span>
 <a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<bdi class="n">{PHONE}</bdi></a>
-<a class="tb-cta" href="{wa_link("السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="topbar">احجز موعدك عبر واتساب الآن</a>
 <span class="tb-soc">{soc}</span>
+{f'<a class="tb-lang" href="/en{cur}" hreflang="en" lang="en">EN</a>' if EN_URLS else ""}
 <button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button></div></div></div>'''
 
 
@@ -120,9 +128,9 @@ def header(cur):
         on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
     nav = ''.join(a(*n) for n in NAV[1:])
-    menu = ''.join(a(*n, menu=True) for n in NAV + [('/insurance/', 'التأمين والتقسيط', 'shield'), ('/faq/', 'الأسئلة الشائعة', 'info'),
+    menu = ''.join(a(*n, menu=True) for n in NAV + [('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
                                                     ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')])
-    return f'''<header class="hd">{topbar()}<div class="wrap">
+    return f'''<header class="hd">{topbar(cur if cur in EN_URLS else "/")}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="اتصل بنا {PHONE}">{ic("phone")}</a>
@@ -137,7 +145,7 @@ def footer():
     hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     links = ''.join(f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]) + ''.join(
-        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/insurance/', 'التأمين والتقسيط'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')])
+        f'<li><a href="{u}">{t}</a></li>' for u, t in [('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')])
     return f'''<footer class="ft"><div class="wrap"><div class="g">
 <div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p>
@@ -210,6 +218,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <meta name="description" content="{E(desc)}">
 {f'<meta name="robots" content="{robots}">' if robots else ''}
 <link rel="canonical" href="{SITE}{url}">
+{f'<link rel="alternate" hreflang="ar" href="{SITE}{url}"><link rel="alternate" hreflang="en" href="{SITE}/en{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{url}">' if url in EN_URLS else ''}
 <meta name="theme-color" content="#F4FAFD">
 <script>try{{var t=localStorage.getItem('theme');if(t=='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
@@ -497,6 +506,8 @@ def build_home():
     dr = (f'<section class="sec"><div class="wrap">{sec_head("فريقنا الطبي", "أطباء المجمع", "", ("/doctors/", "كل الأطباء"))}'
           f'{rail("".join(doc_card(d) for d in docs), "أطباء المجمع")}</div></section>')
 
+    arts = (f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "اقرأ قبل زيارتك", "مقالات توعوية مبسّطة في تخصصات أطباء المجمع.", ("/articles/", "كل المقالات"))}'
+            f'{rail("".join(art_card(a) for a in ARTICLES), "مقالات طبية")}</div></section>') if ARTICLES else ''
     ins = f'''<section class="sec"><div class="wrap"><div class="ins">
 <div class="card insc"><span class="ic">{ic("shield")}</span><div><span class="kick">التأمين الطبي</span><h2>نقبل التأمين الطبي</h2>
 <p>للتأكد من تغطية شركة التأمين للخدمة التي تحتاجها، أرسل لنا اسم الشركة والخدمة قبل الزيارة.</p>
@@ -526,7 +537,7 @@ def build_home():
                           FAQ_INS, FAQ_TABBY, FAQ_WHERE])
     page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف في ينبع مفتوح 24 ساعة',
          'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، وعيادات الأسنان والجلدية والليزر والنساء والعيون. للحجز 014 322 5499.',
-         hero + about + svc + pk + dr + ins + revs + cnt + booking() + faq, ld=fld, prio='1.0')
+         hero + about + svc + pk + dr + arts + ins + revs + cnt + booking() + faq, ld=fld, prio='1.0')
 
 
 def build_departments_hub():
@@ -628,11 +639,45 @@ def build_doctors():
 <p style="font-size:14px;margin-top:12px">المواعيد قابلة للتغيير؛ تواصل معنا لتأكيد الموعد قبل الحضور.</p></div></div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>أطباء آخرون في القسم</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
+        mine = [a for a in ARTICLES if a['doc'] == d['slug']]
+        if mine:
+            more = f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "مقالات في التخصص", "", ("/articles/", "كل المقالات"))}<div class="grid arts">{"".join(art_card(a) for a in mine)}</div></div></section>' + more
         ld = [{'@type': 'Physician', 'name': d['name'], 'description': d['bio'], 'url': f'{SITE}/doctors/{d["slug"]}/', 'telephone': PHONE_TEL,
                'jobTitle': d['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': d['hl']}]
         title = f'{d["short"]} – {d["title"]} في ينبع | مجمع الشفاء الكامل الطبي'
         page(f'/doctors/{d["slug"]}/', title, d['bio'][:155], head + prof + more + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
              crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء'), (f'/doctors/{d["slug"]}/', d['short'])], prio='0.7')
+
+
+def art_card(a):
+    d = DOC[a['doc']]
+    return (f'<a class="card art" href="/articles/{a["slug"]}/"><span class="kick">{E(DEPTS[d["dept"]]["name"])}</span>'
+            f'<b>{E(a["title"])}</b><p>{E(a["desc"])}</p><span class="mt">{ic("clock")}<bdi class="n">{a["read"]}</bdi> دقائق قراءة · {E(d["short"])}</span></a>')
+
+
+def build_articles():
+    if not ARTICLES:
+        return
+    body = page_head('مقالات طبية', 'مقالات توعوية مبسّطة في تخصصات أطباء المجمع، مبنية على مصادر طبية موثوقة من مستشفيات وجهات صحية كبرى.',
+                     chips=f'<span class="chip">{ic("file")}<bdi class="n">{len(ARTICLES)}</bdi> مقالًا</span>', visual=visual(icon='file'))
+    body += f'<section class="sec" style="padding-top:6px"><div class="wrap"><div class="grid arts">{"".join(art_card(a) for a in ARTICLES)}</div></div></section>'
+    page('/articles/', 'مقالات طبية – مجمع الشفاء الطبي في ينبع', 'مقالات طبية توعوية في الطب العام والباطنة والأطفال والنساء والعيون والأنف والأذن والعظام والجلدية والأسنان، من مجمع الشفاء الطبي في ينبع.',
+         body, crumbs=[('/', 'الرئيسية'), ('/articles/', 'مقالات طبية')], prio='0.6')
+    for a in ARTICLES:
+        d = DOC[a['doc']]; dep = DEPTS[d['dept']]
+        src = ''.join(f'<li><a href="{E(u)}" target="_blank" rel="noopener nofollow">{E(t)}</a></li>' for t, u in a['sources'])
+        body = page_head(a['title'], a['desc'], kick=dep['name'], chips=f'<span class="chip">{ic("clock")}<bdi class="n">{a["read"]}</bdi> دقائق قراءة</span>', visual=visual(icon='file'))
+        rel = [x for x in ARTICLES if x['slug'] != a['slug']][:3]
+        body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="artw">
+<article class="card prose">{a["body"]}
+<p class="note">معلومات توعوية عامة لا تغني عن الكشف واستشارة الطبيب. في الحالات الطارئة توجّه إلى أقرب طوارئ فورًا.</p>
+<h2>المصادر</h2><ul class="srcs" dir="ltr">{src}</ul></article>
+<aside class="art-doc"><span class="kick">للاستشارة في {E(dep["name"])}</span>{doc_card(d)}</aside></div></div></section>
+<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "مقالات أخرى", "", ("/articles/", "كل المقالات"))}<div class="grid arts">{"".join(art_card(x) for x in rel)}</div></div></section>'''
+        ld = [{'@type': 'MedicalWebPage', 'headline': a['title'], 'description': a['desc'], 'inLanguage': 'ar', 'url': f'{SITE}/articles/{a["slug"]}/',
+               'publisher': {'@id': ORG_ID}, 'about': dep['name'], 'citation': [u for _, u in a['sources']]}]
+        page(f'/articles/{a["slug"]}/', f'{a["title"]} | مجمع الشفاء الطبي', a['desc'], body + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
+             crumbs=[('/', 'الرئيسية'), ('/articles/', 'مقالات طبية'), (f'/articles/{a["slug"]}/', a['title'])], prio='0.6')
 
 
 def build_about():
@@ -819,6 +864,7 @@ if __name__ == '__main__':
     build_insurance()
     build_feedback()
     build_faq()
+    build_articles()
     build_packages()
     build_404()
     build_sitemap()
