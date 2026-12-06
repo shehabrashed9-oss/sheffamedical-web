@@ -368,3 +368,7 @@ window.addEventListener('wheel',function(e){
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"],[data-go-tool]'))stop();},true);
 window.addEventListener('resize',function(){target=Math.min(target,max());},{passive:true});
 })();
+/* nav "More": close on outside click, Escape, or when a link is chosen */
+(function(){var d=document.querySelector('.nav-more');if(!d)return;
+document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false;});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus();}});})();

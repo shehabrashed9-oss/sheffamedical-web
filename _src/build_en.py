@@ -68,7 +68,10 @@ def header(url):
     def a(u, t, k, menu=False):
         on = ' aria-current="page"' if (url == u or (u != '/en/' and url.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
-    nav = ''.join(a(*n) for n in NAV[1:])
+    more_on = ' aria-current="true"' if any(url.startswith(m[0]) for m in MORE) else ''
+    nav = ''.join(a(*n) for n in NAV[1:]) + (
+        f'<details class="nav-more"><summary{more_on}>More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+        f'<div class="nm-p">{"".join(a(*n, menu=True) for n in MORE)}</div></details>')
     menu = ''.join(a(*n, menu=True) for n in NAV + MORE)
     return f'''<header class="hd">{topbar(url)}<div class="wrap">
 <div class="bar"><a class="logo" href="/en/" aria-label="{en.NAME} — home"><img src="/assets/logo.svg" alt="{en.NAME}" width="111" height="74"></a>

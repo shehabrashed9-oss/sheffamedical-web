@@ -1741,3 +1741,25 @@ html[data-theme="dark"] .bgs.plus{--c:rgba(140,217,244,.2)}
 html[data-theme="dark"] .bgs.dots{background-image:radial-gradient(rgba(140,217,244,.2) 2px,transparent 2.5px)}
 html[data-theme="dark"] .bgs.pill{border-color:rgba(140,217,244,.16);background:linear-gradient(90deg,rgba(140,217,244,.1) 50%,transparent 50%)}
 @media print{.bgfx{display:none}}
+
+/* desktop nav: "More" dropdown with the pages that don't fit in the bar */
+.nav-more{position:relative}
+.nav-more>summary{list-style:none;display:flex;align-items:center;gap:4px;cursor:pointer;font-size:14.5px;font-weight:700;color:#334155;padding:8px 0;white-space:nowrap;position:relative}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more>summary:hover,.nav-more[open]>summary,.nav-more>summary[aria-current]{color:var(--pr)}
+.nav-more>summary[aria-current]::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;border-radius:2px;background:var(--pr)}
+.nav-more>summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.nav-more[open]>summary svg{transform:rotate(180deg)}
+.nm-p{position:absolute;top:calc(100% + 14px);inset-inline-start:50%;translate:50% 0;min-width:240px;padding:8px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -20px rgba(11,42,66,.35);display:grid;gap:2px;z-index:40;animation:nmin .22s var(--ease)}
+html[dir="ltr"] .nm-p{translate:-50% 0}
+@keyframes nmin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.nav .nm-p a{display:flex;align-items:center;gap:10px;padding:10px 12px!important;border-radius:12px!important;font-size:14.5px;font-weight:600;color:var(--ink)}
+.nav .nm-p a::after{display:none}
+.nav .nm-p a:hover{background:var(--ice)!important;color:var(--ink)}
+.nav .nm-p a[aria-current="page"]{background:var(--ice)!important;color:var(--pr)}
+.nm-p i.si{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--ice);color:var(--skyt);font-size:15px;flex:none}
+html[data-theme="dark"] .nm-p{background:#0C2538;border-color:#163A52}
+html[data-theme="dark"] .nav .nm-p a{color:#E6EEF4}
+html[data-theme="dark"] .nav .nm-p a:hover,html[data-theme="dark"] .nav .nm-p a[aria-current="page"]{background:#123049!important}
+html[data-theme="dark"] .nm-p i.si{background:#123049;color:#8CD9F4}
+@media (prefers-reduced-motion:reduce){.nm-p{animation:none}}

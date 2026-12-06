@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206u'  # cache-buster for site.css / site.js
+V = '20261206v'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -127,9 +127,13 @@ def header(cur):
     def a(u, t, k, menu=False):
         on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
         return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
-    nav = ''.join(a(*n) for n in NAV[1:])
-    menu = ''.join(a(*n, menu=True) for n in NAV + [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/tools/', 'الحاسبات الطبية', 'lab'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
-                                                    ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')])
+    extra = [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/tools/', 'الحاسبات الطبية', 'lab'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
+             ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')]
+    more_on = ' aria-current="true"' if any(cur.startswith(u) for u, _, _ in extra) else ''
+    nav = ''.join(a(*n) for n in NAV[1:]) + (
+        f'<details class="nav-more"><summary{more_on}>المزيد<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
+        f'<div class="nm-p">{"".join(a(*n, menu=True) for n in extra)}</div></details>')
+    menu = ''.join(a(*n, menu=True) for n in NAV + extra)
     return f'''<header class="hd">{topbar(cur if cur in EN_URLS else "/")}<div class="wrap">
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
