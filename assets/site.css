@@ -1763,3 +1763,20 @@ html[data-theme="dark"] .nav .nm-p a{color:#E6EEF4}
 html[data-theme="dark"] .nav .nm-p a:hover,html[data-theme="dark"] .nav .nm-p a[aria-current="page"]{background:#123049!important}
 html[data-theme="dark"] .nm-p i.si{background:#123049;color:#8CD9F4}
 @media (prefers-reduced-motion:reduce){.nm-p{animation:none}}
+
+/* narrow phones (320px): nothing pushes the page sideways */
+.tgrid{grid-template-columns:minmax(0,1fr)}
+@media (min-width:1000px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tpane{min-width:0}
+@media (max-width:420px){.tpane{padding:16px}.cf-seg{flex-wrap:wrap}.cf-seg label{flex:1 1 auto}}
+.cf-g{grid-template-columns:minmax(0,1fr)}
+@media (min-width:560px){.cf-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.cf-f,.cf-seg label{min-width:0}
+.cf-seg span{white-space:normal;line-height:1.35}
+.cf-f select,.cf-in{max-width:100%;min-width:0;width:100%}
+.btns .btn{white-space:normal;text-align:center;line-height:1.35}
+main .card,.pk,.book>*{min-width:0;overflow-wrap:anywhere}
+.book{grid-template-columns:minmax(0,1fr)}
+@media (min-width:960px){.book{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.btn.gh{white-space:normal;max-width:100%}
+.pkm .grid{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}

@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206v'  # cache-buster for site.css / site.js
+V = '20261207p'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -138,9 +138,9 @@ def header(cur):
 <div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
 <nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
 <a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="اتصل بنا {PHONE}">{ic("phone")}</a>
-<a class="btn pri cta" href="/e-services/">{ic("cal")}احجز الآن</a>
+<a class="btn pri cta" href="/e-services/" data-book>{ic("cal")}احجز الآن</a>
 <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="فتح القائمة"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
-<nav class="menu" id="menu" aria-label="القائمة">{menu}<div class="m-tools"><button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button>{f'<a class="tb-lang" href="/en{cur if cur in EN_URLS else "/"}" hreflang="en" lang="en">English</a>' if EN_URLS else ""}</div><a class="btn pri" href="#book" style="margin-top:6px;justify-content:center">{ic("cal")}احجز موعدك</a></nav>
+<nav class="menu" id="menu" aria-label="القائمة">{menu}<div class="m-tools"><button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button>{f'<a class="tb-lang" href="/en{cur if cur in EN_URLS else "/"}" hreflang="en" lang="en">English</a>' if EN_URLS else ""}</div><a class="btn pri" href="/e-services/" data-book style="margin-top:6px;justify-content:center">{ic("cal")}احجز موعدك</a></nav>
 </div></header>'''
 
 
@@ -174,6 +174,7 @@ def footer():
 </div><div class="bt"><span>© <span class="n">{date.today().year}</span> مجمع الشفاء الكامل الطبي العام، ينبع</span><span>أسعار الباقات غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span></div></div></footer>
 <nav class="dock" aria-label="تواصل سريع"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false"><i class="br" aria-hidden="true">&#xf1d2;</i><span>احجز عبر واتساب</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="اتصل بنا {PHONE}">{ic("phone")}<span>اتصال</span></a></nav>
+{book_sheet()}
 {wa_fab()}'''
 
 
@@ -237,6 +238,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
+<link rel="stylesheet" href="/assets/book.css?v={V}">
 <link rel="stylesheet" href="/assets/chat.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
@@ -260,6 +262,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 {footer()}
 <script src="/assets/site.js?v={V}" defer></script>
 <script src="/assets/motion.js?v={V}" defer></script>
+<script src="/assets/book.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 </body>
 </html>
@@ -331,7 +334,7 @@ def doc_card(d):
             f'<span class="dep">{E(dep)}</span>'
             f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(d["title"])}</p>'
             f'<p class="dy">{ic("cal")}<span>{E(d["days"])}</span></p></div>'
-            f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}احجز موعد</a>'
+            f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a>'
             f'<a class="btn wa" href="/doctors/{d["slug"]}/">الملف</a></div></article>')
 
 
@@ -442,8 +445,42 @@ def price_block(sec, flt=None, mode=None, title=None):
 <ul class="card pt">{rows}</ul><div class="btns" style="margin-top:14px">{more}</div></div></section>'''
 
 
+def book_sheet():
+    """Three-step booking sheet (department → doctor and time → name). It composes a WhatsApp message; nothing is stored.
+    Any element with data-book opens it (data-dept / data-doc prefill); without JS those links go to /e-services/."""
+    deps = [dict(s=s, n=DEPTS[s]['name'], d=[d['name'] for d in DOC.values() if d['dept'] == s]) for s in DEPT_ORDER]
+    rows = ''.join(
+        f'<li><button type="button" data-pick="{s}"><span class="ic">{ic(DEPTS[s]["icon"])}</span><b>{E(DEPTS[s]["name"])}</b>'
+        f'<small>{"24 ساعة" if DEPTS[s]["h24"] else "صباحي ومسائي"}</small>{ic("left", "go")}</button></li>' for s in DEPT_ORDER)
+    rows += f'<li><button type="button" data-pick=""><span class="ic">{ic("info")}</span><b>لست متأكدًا من القسم</b><small>نوجّهك للقسم المناسب</small>{ic("left", "go")}</button></li>'
+    chip = lambda g, v: f'<button type="button" class="bs-c" data-g="{g}" aria-pressed="false">{v}</button>'
+    return f'''<div class="bs" id="book-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-t" hidden data-depts="{E(json.dumps(deps, ensure_ascii=False))}" data-wa="{WA}">
+<div class="bs-scrim" data-bs-close></div>
+<div class="bs-p" tabindex="-1"><span class="bs-grab" aria-hidden="true"></span>
+<div class="bs-hd"><button type="button" class="bs-back" aria-label="رجوع" hidden>{ic("left")}</button>
+<div class="bs-ti"><p class="bs-k">حجز موعد · الخطوة <bdi class="n" data-sn>1</bdi> من <bdi class="n">3</bdi></p><h2 id="bs-t" data-st>اختر القسم</h2></div>
+<button type="button" class="bs-x" data-bs-close aria-label="إغلاق">{ic("close")}</button></div>
+<div class="bs-prog" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+<div class="bs-b">
+<div data-step="1"><ul class="bs-dl">{rows}</ul></div>
+<div data-step="2" hidden><div class="bs-g" data-docw><h3>الطبيب</h3><div class="bs-cs" data-docs></div></div>
+<div class="bs-g"><h3>اليوم المناسب</h3><div class="bs-cs">{chip("day", "أقرب موعد")}{chip("day", "اليوم")}{chip("day", "غدًا")}{chip("day", "خلال الأسبوع")}</div></div>
+<div class="bs-g"><h3>الفترة</h3><div class="bs-cs">{chip("per", "صباحًا")}{chip("per", "مساءً")}{chip("per", "أي وقت")}</div></div>
+<button type="button" class="bs-go" data-next>متابعة {ic("left")}</button></div>
+<div data-step="3" hidden><label class="bs-f"><span>الاسم</span><input name="bs-name" autocomplete="name" placeholder="اكتب اسمك"></label>
+<dl class="bs-sum" data-sum></dl><p class="bs-err" role="alert"></p>
+<button type="button" class="bs-go wa" data-send><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button>
+<a class="bs-alt" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="book_sheet">{ic("phone")}أو اتصل: <bdi class="n">{PHONE}</bdi></a>
+<p class="bs-note">لا تُحفظ بياناتك في الموقع. تُرسل في رسالة واتساب إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p></div>
+<div data-step="4" hidden><div class="bs-ok"><span class="ic">{ic("check")}</span><h3>جهّزنا رسالتك على واتساب</h3>
+<p>اضغط «إرسال» في واتساب، ويرد عليك فريق خدمة العملاء لتأكيد الموعد. إذا لم يفتح واتساب، استخدم الزر بالأسفل.</p>
+<a class="bs-go wa" data-walink href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="book_sheet">فتح واتساب مرة أخرى</a>
+<button type="button" class="bs-alt" data-bs-close>تم</button></div></div>
+</div></div></div>'''
+
+
 def page_head(h1, lead, chips='', visual='', btns=True, kick=None):
-    b = (f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}احجز موعدك</a>'
+    b = (f'<div class="btns"><a class="btn pri" href="#book" data-book data-dn="{E(kick or "")}">{ic("cal")}احجز موعدك</a>'
          f'<a class="btn wa" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div>') if btns else ''
     k = f'<span class="kick">{E(kick)}</span>' if kick else ''
     # Al-Wasj page banner: dark band, the section photo faded behind the text (or a large faint icon)
