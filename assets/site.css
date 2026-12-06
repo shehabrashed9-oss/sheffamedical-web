@@ -1776,3 +1776,18 @@ main .card,.pk,.book>*{min-width:0;overflow-wrap:anywhere}
 .artl .no{font-size:24px;min-width:34px}
 .artl b{font-size:15.5px}
 .artl small{font-size:13px}
+
+/* doctor profile: experience and qualifications from each doctor's own form */
+.dyr{display:inline-flex;align-items:baseline;gap:6px;margin-top:8px;padding:5px 12px;border-radius:999px;background:var(--tint,#EAF6FB);color:var(--deep,#0B4F6C);font-size:14px;font-weight:600}
+.dyr b{font-size:16px;font-weight:800}
+.prof .qcard{grid-column:1/-1}
+.qcard h3{font-size:15.5px;font-weight:700;margin:16px 0 8px;color:var(--ink)}
+.qcard h2+h3{margin-top:4px}
+.qual{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+@media (min-width:900px){.qual{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px}}
+.qual li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6;color:var(--ink2)}
+.qual li .si{flex:none;color:var(--skyt,#2C9FD3);margin-top:3px}
+.drc .yr{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--deep,#0B4F6C);margin:2px 0 4px}
+.drc .yr .si{font-size:13px}
+[data-theme="dark"] .dyr{background:rgba(140,217,244,.12);color:#8CD9F4}
+[data-theme="dark"] .drc .yr{color:#8CD9F4}

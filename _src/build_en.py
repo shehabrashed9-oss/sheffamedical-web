@@ -274,6 +274,8 @@ def doc_card(d):
             f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(e["name"])}</span></a>'
             f'<span class="dep">{E(dep)}</span>'
             f'<div class="bd"><h3><a href="/en/doctors/{d["slug"]}/">{E(e["name"])}</a></h3><p class="tt">{E(e["title"])}</p>'
+            + (f'<p class="yr">{ic("check")}<span>{E(e["years"])} experience</span></p>' if e.get('years') else '') +
+            f''
             f'<p class="dy">{ic("cal")}<span>{E(e["days"])}</span></p></div>'
             f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a>'
             f'<a class="btn wa" href="/en/doctors/{d["slug"]}/">Profile</a></div></article>')
@@ -471,12 +473,15 @@ def build_doctors():
          body, crumbs=[('/en/', 'Home'), ('/en/doctors/', 'Doctors')])
     for d in DOC.values():
         e, dep = DE[d['slug']], D[d['dept']]
+        yrs = f'<p class="dyr"><b class="n">{E(e["years"])}</b> of experience</p>' if e.get('years') else ''
         avx = f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>'
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(e["title"])}</p></div></div>
+<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(e["title"])}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}Book with {E(e["short"])}</a>
 <a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a></div></div></section>'''
+        qs = ''.join(f'<li>{ic("check")}<span>{E(q)}</span></li>' for q in e.get('quals', []))
+        qcard = f'<div class="card qcard"><h2>Qualifications</h2><ul class="qual">{qs}</ul></div>' if qs else ''
         tags = ''.join(f'<span>{E(t)}</span>' for t in e['hl'])
         prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof">
 <div class="card"><h2>About</h2><p>{E(e["bio"])}</p><h2 style="margin-top:18px">Main services</h2><div class="tags">{tags}</div>
@@ -484,7 +489,7 @@ def build_doctors():
 <div class="card"><h2>Working days</h2><ul class="sched"><li>{ic("cal")}<span><b>Days</b><span>{E(e["days"])}</span></span></li>
 <li>{ic("clock")}<span><b>Hours</b><span class="n">{E(e["hours"])}</span></span></li>
 <li>{ic("pin")}<span><b>Location</b><span>{en.NAME}, {E(en.ADDRESS)}</span></span></li></ul>
-<p style="font-size:14px;margin-top:12px">Times may change; please contact us to confirm your appointment before you come.</p></div></div></div></section>'''
+<p style="font-size:14px;margin-top:12px">Times may change; please contact us to confirm your appointment before you come.</p></div>{qcard}</div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>Other doctors in this department</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
         ld = [{'@type': 'Physician', 'name': e['name'], 'alternateName': d['name'], 'description': e['bio'], 'url': f'{SITE}/en/doctors/{d["slug"]}/',

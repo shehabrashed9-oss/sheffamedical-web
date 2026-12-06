@@ -22,10 +22,10 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261208b'  # cache-buster for site.css / site.js
+V = '20261208c'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
-DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
+DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
 PAGES = []  # (url, priority)
 
 
@@ -333,6 +333,7 @@ def doc_card(d):
             f'<span class="av lf">{ic(DEPTS[d["dept"]]["icon"])}</span></a>'
             f'<span class="dep">{E(dep)}</span>'
             f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(d["title"])}</p>'
+            + (f'<p class="yr">{ic("check")}<span>خبرة {E(d["x"]["years"])}</span></p>' if d['x'].get('years') else '') +
             f'<p class="dy">{ic("cal")}<span>{E(d["days"])}</span></p></div>'
             f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a>'
             f'<a class="btn wa" href="/doctors/{d["slug"]}/">الملف</a></div></article>')
@@ -674,19 +675,25 @@ def build_doctors():
          body, crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء')], prio='0.8')
     for d in DOC.values():
         dep = DEPTS[d['dept']]
+        x = d['x']
+        yrs = f'<p class="dyr"><b class="n">{E(x["years"])}</b> خبرة</p>' if x.get('years') else ''
         avx = f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(d["title"])}</p></div></div>
+<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(d["title"])}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></div></section>'''
         tags = ''.join(f'<span>{E(t)}</span>' for t in d['hl'])
+        def lst(h, items, icon):
+            return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(i)}</span></li>' for i in items) + '</ul>' if items else ''
+        quals = (lst('المؤهلات العلمية', x.get('quals'), 'check') + lst('الخبرات العملية', x.get('exp'), 'doc') + lst('الدورات والشهادات', x.get('courses'), 'file'))
+        qcard = f'<div class="card qcard"><h2>المؤهلات والخبرة</h2>{quals}</div>' if quals else ''
         prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof">
 <div class="card"><h2>نبذة</h2><p>{E(d["bio"])}</p><h2 style="margin-top:18px">أبرز الخدمات</h2><div class="tags">{tags}</div>
 <a class="btn gh" style="margin-top:12px" href="/{d["dept"]}/">كل خدمات {E(dep["name"])} {ic("left")}</a></div>
 <div class="card"><h2>أيام العمل</h2><ul class="sched"><li>{ic("cal")}<span><b>الأيام</b><span>{E(d["days"])}</span></span></li>
 <li>{ic("clock")}<span><b>الفترات</b><span class="n">{E(d["hours"])}</span></span></li>
 <li>{ic("pin")}<span><b>المكان</b><span>مجمع الشفاء، {E(ADDRESS)}</span></span></li></ul>
-<p style="font-size:14px;margin-top:12px">المواعيد قابلة للتغيير؛ تواصل معنا لتأكيد الموعد قبل الحضور.</p></div></div></div></section>'''
+<p style="font-size:14px;margin-top:12px">المواعيد قابلة للتغيير؛ تواصل معنا لتأكيد الموعد قبل الحضور.</p></div>{qcard}</div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>أطباء آخرون في القسم</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
         mine = [a for a in ARTICLES if a['doc'] == d['slug']]
@@ -694,6 +701,8 @@ def build_doctors():
             more = f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "مقالات في التخصص", "", ("/articles/", "كل المقالات"))}<div class="grid arts">{"".join(art_card(a) for a in mine)}</div></div></section>' + more
         ld = [{'@type': 'Physician', 'name': d['name'], 'description': d['bio'], 'url': f'{SITE}/doctors/{d["slug"]}/', 'telephone': PHONE_TEL,
                'jobTitle': d['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': d['hl']}]
+        if x.get('quals'):
+            ld[0]['hasCredential'] = [{'@type': 'EducationalOccupationalCredential', 'name': q} for q in x['quals']]
         title = f'{d["short"]} – {d["title"]} في ينبع | مجمع الشفاء الكامل الطبي'
         page(f'/doctors/{d["slug"]}/', title, d['bio'][:155], head + prof + more + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
              crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء'), (f'/doctors/{d["slug"]}/', d['short'])], prio='0.7')

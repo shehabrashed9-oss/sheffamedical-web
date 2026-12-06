@@ -432,3 +432,49 @@ REVIEW_WHEN = {'قبل 4 أشهر': '4 months ago', 'قبل 5 أشهر': '5 mont
 EN_URLS = (['/', '/about/', '/contact/', '/insurance/', '/faq/', '/departments/', '/doctors/', '/e-services/']
            + [f'/{s}/' for s in DEPT_ORDER]
            + [f'/doctors/{d[0]}/' for d in DOCTORS])
+
+
+# ---------------------------------------------------------------- doctors: updates from each doctor's own form (Dec 2026)
+_DOC_EN_UPD = {
+    'dr-mahmoud': dict(hl=['Urgent cases', 'Chest pain', 'Asthma attacks', 'High blood pressure', 'Renal colic', 'ECG'], years='46 years',
+        quals=['Bachelor of Medicine and Surgery', 'Diploma in Cardiology (1992)'],
+        bio='A general practitioner with 46 years of experience and a diploma in cardiology, working at Al Shifa since 1995. He sees urgent cases, chest pain, '
+            'asthma attacks, high blood pressure and renal colic, with ECG and lab tests on site.'),
+    'dr-madiha': dict(hl=['Urgent cases', 'Respiratory diseases', 'Infectious diseases', 'Chronic disease follow-up', 'Full medical check-up', 'Periodic check-ups'], years='18 years',
+        quals=['Diploma in Public Health (Tropical Medicine and Infectious Diseases), Alexandria University', 'Diploma in Hospital Management, Sadat Academy, Tanta University',
+               'Diploma in Infection Control in Healthcare Facilities, Tanta University'],
+        bio='A general practitioner with 18 years of experience in public health and infection control. She sees general and urgent cases for adults and children in the 24-hour service, '
+            'follows respiratory, infectious and chronic diseases, and offers full and periodic check-ups for early detection.'),
+    'dr-yahia': dict(hl=['Type 1 and type 2 diabetes', 'Blood pressure', 'Thyroid and pancreas', 'Anaemia', 'Digestive diseases', 'Heart and blood vessels'], years='13 years',
+        quals=['Bachelor of Medicine and Surgery, Ain Shams University', 'Master of Internal Medicine, Faculty of Medicine, Ain Shams University'],
+        bio='An internal medicine doctor with 13 years of experience and a master\'s degree in internal medicine from Ain Shams University. He follows diabetes, blood pressure, '
+            'thyroid problems, anaemia, digestive and heart conditions with a treatment plan suited to each patient.'),
+    'dr-hesham': dict(hl=['Child growth follow-up', 'Newborns and infants', 'Asthma and chest infections', 'Food and skin allergy', 'Iron and vitamin D deficiency', 'Bedwetting',
+                          'Short stature and delayed growth', 'Digestive problems'], years='35 years',
+        quals=['British Fellowship in Paediatrics', 'Master of Paediatrics'],
+        bio='A paediatric specialist since 1991, with the British Fellowship and a master\'s degree in paediatrics, working in Saudi Arabia since 1995. He offers complete child care from birth '
+            'to adolescence: growth follow-up, asthma and chest infections, digestive problems, allergy, vitamin deficiency, bedwetting and short stature.'),
+    'dr-zainab': dict(name='Dr. Al-Sayeda Zainab Ibrahim Helmy', title='Ophthalmology Specialist', years='since 2004',
+        hl=['Children\'s eye tests and squint', 'Computerised eye test', 'Retina checks for diabetes and blood pressure', 'Cataract and glaucoma', 'Allergy, dry eye and eyelid inflammation',
+            'Corneal inflammation and foreign bodies', 'Eyelid cyst removal'],
+        quals=['Bachelor of Medicine and Surgery, Ain Shams University (2004)', 'Master of Ophthalmology, Ain Shams University (2008)'],
+        bio='An ophthalmology specialist with a master\'s degree from Ain Shams University, who worked at the International Eye Hospital and Rod El-Farag Ophthalmic Hospital. She focuses on '
+            'children\'s eye tests and squint, cataract and glaucoma follow-up, retina checks for diabetes and blood pressure, and allergy, dry eye and eyelid problems.'),
+    'dr-magdy': dict(hl=['Knee and joint osteoarthritis', 'Injuries and bone disease', 'Hyaluronic acid injections', 'PRP injections', 'Fracture reduction', 'Minor procedures'], years='40 years',
+        quals=['Bachelor of Medicine and Surgery, Ain Shams University (1979)', 'Master of Orthopaedics and Trauma, Cairo University (1987)'],
+        bio='An orthopaedic specialist with 40 years of experience and a master\'s degree in orthopaedics and trauma from Cairo University. He treats osteoarthritis, injuries and bone disease '
+            'with hyaluronic acid and PRP injections, and offers fracture reduction and minor procedures, with X-ray on site.'),
+    'dr-suhair': dict(title='Dermatology and Laser Registrar', years='over 30 years',
+        hl=['Laser', 'Filler', 'Collagen stimulators', 'Skin glow', 'Peeling', 'Skin bleaching', 'Cryotherapy', 'Injection gun'],
+        quals=['Master of Dermatology and Venereology, Al-Azhar University', 'Diploma in Laser, Cairo University'],
+        bio='A dermatologist with a master\'s degree in dermatology from Al-Azhar University and a laser diploma from Cairo University, with over 30 years of experience. She offers laser, '
+            'filler, collagen stimulators, skin glow, peeling and bleaching sessions, cryotherapy and gun injections.'),
+}
+for _k, _v in _DOC_EN_UPD.items():
+    DOCTORS_EN[_k].update(_v)
+DOCTORS_EN['dr-ghoneimy'] = dict(name='Dr. Mohamed Abdel-Rahman El-Ghoneimy', short='Dr. Mohamed El-Ghoneimy', title='Diagnostic Radiology Registrar', years='25 years',
+    hl=['Ultrasound for all body parts', 'Plain X-ray', 'Colour Doppler for veins and arteries', 'Joint and muscle ultrasound', 'Glands and lymph nodes', 'Residency medical X-ray'],
+    quals=['Bachelor of Medicine and Surgery, Zagazig University', 'Master of Diagnostic Radiology, Zagazig University'],
+    bio='A diagnostic radiology registrar with 25 years of experience and a master\'s degree from Zagazig University, who worked at Al Dar Hospital and Al Hayat National Hospital in Madinah. '
+        'He performs ultrasound and plain X-ray for all body parts, colour Doppler, and joint, muscle and gland scans, and writes the radiology reports.',
+    days='As per the radiology schedule', hours='Contact us to confirm')
