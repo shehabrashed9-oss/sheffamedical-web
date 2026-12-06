@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206q'  # cache-buster for site.css / site.js
+V = '20261206r'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -765,16 +765,27 @@ def build_careers():
 
 
 def ins_logos(lang='ar'):
-    """Logo wall of contracted insurers. Uses assets/insurers/<key>.<ext> when present, otherwise the name."""
+    """Contracted insurers as two auto-moving logo rows (opposite directions). Each row holds the list once
+    for screen readers plus a hidden copy for the seamless loop. Uses assets/insurers/<key>.<ext>, else the name."""
     from content import INSURERS
-    out = ''
-    for k, ar, en in INSURERS:
-        name = ar if lang == 'ar' else en
+    def item(k, name, dupe):
         f = next((ROOT / 'assets' / 'insurers' / f'{k}.{x}' for x in ('svg', 'webp', 'png') if (ROOT / 'assets' / 'insurers' / f'{k}.{x}').exists()), None)
-        inner = (f'<img src="/assets/insurers/{f.name}?v={V}" alt="{E(name)}" width="140" height="56" loading="lazy" decoding="async">'
+        alt = '' if dupe else E(name)
+        inner = (f'<img src="/assets/insurers/{f.name}?v={V}" alt="{alt}" width="140" height="56" loading="lazy" decoding="async">'
                  if f else f'<span class="insn">{E(name)}</span>')
-        out += f'<li title="{E(name)}">{inner}</li>'
-    return f'<ul class="insg" role="list">{out}</ul>'
+        return f'<li title="{E(name)}">{inner}</li>'
+    rows = [INSURERS[:11], INSURERS[11:]]
+    label = 'شركات التأمين المتعاقد معها' if lang == 'ar' else 'Contracted insurers'
+    pause = 'إيقاف الحركة' if lang == 'ar' else 'Pause'
+    out = ''
+    for i, r in enumerate(rows):
+        names = [(k, ar if lang == 'ar' else en) for k, ar, en in r]
+        a = ''.join(item(k, n, False) for k, n in names)
+        b = ''.join(item(k, n, True) for k, n in names)
+        out += (f'<div class="insm-row{" rev" if i else ""}"><div class="insm-tr"><ul class="insq" role="list">{a}</ul>'
+                f'<ul class="insq" aria-hidden="true">{b}</ul></div></div>')
+    return (f'<div class="insm" role="group" aria-label="{label}">{out}'
+            f'<button class="insm-p" type="button" aria-pressed="false" aria-label="{pause}"><span aria-hidden="true"></span></button></div>')
 
 
 def build_insurance():

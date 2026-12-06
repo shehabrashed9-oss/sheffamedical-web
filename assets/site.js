@@ -315,3 +315,40 @@ document.querySelectorAll('form.bf,form.wf').forEach(function(fm){
   fm.addEventListener('change',fix);
 });
 })();
+/* insurer marquee pause button */
+(function(){document.querySelectorAll('.insm-p').forEach(function(b){b.addEventListener('click',function(){var m=b.closest('.insm'),p=m.classList.toggle('paused');b.setAttribute('aria-pressed',p?'true':'false');});});})();
+/* Smooth inertial scrolling for mouse wheels (desktop only). Touch, keyboard, scrollbar and trackpad pinch stay native.
+   Off with reduced motion, inside scrollable boxes (chat, menus, rails), and while the menu or a dialog is open. */
+(function(){
+var mq=window.matchMedia;if(!mq||mq('(prefers-reduced-motion: reduce)').matches||!mq('(hover: hover) and (pointer: fine)').matches)return;
+var root=document.documentElement,cur=window.scrollY,target=cur,run=false,ease=0.11,last=0;
+function max(){return root.scrollHeight-innerHeight}
+function canScroll(el,dy){
+  for(;el&&el!==document.body&&el!==root;el=el.parentElement){
+    var cs=getComputedStyle(el),oy=cs.overflowY;
+    if((oy==='auto'||oy==='scroll')&&el.scrollHeight>el.clientHeight+1){
+      if(dy<0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1)return true;}
+  }return false;}
+function frame(){
+  var d=target-cur;
+  if(Math.abs(d)<0.5){cur=target;run=false;window.scrollTo({top:cur,behavior:'instant'});return;}
+  cur+=d*ease;window.scrollTo({top:cur,behavior:'instant'});requestAnimationFrame(frame);}
+function stop(){run=false;cur=target=window.scrollY;}
+window.addEventListener('wheel',function(e){
+  if(e.ctrlKey||e.defaultPrevented||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  if(root.classList.contains('menu-open')||document.querySelector('dialog[open],.cb:not([hidden])'))return;
+  var t=e.target instanceof Element?e.target:document.body;if(t.closest('textarea,select,[data-native-scroll]'))return;
+  var dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  if(canScroll(t,dy))return;
+  // trackpads send many small, already-smoothed deltas: leave them native
+  var now=performance.now();if(e.deltaMode===0&&Math.abs(dy)<8&&now-last<40){last=now;return;}last=now;
+  e.preventDefault();
+  if(!run){cur=target=window.scrollY;}
+  target=Math.max(0,Math.min(max(),target+dy*1.05));
+  if(!run){run=true;requestAnimationFrame(frame);}
+},{passive:false});
+// any other scroll source (keys, anchors, scrollbar drag, scripts) takes over
+['keydown','mousedown','touchstart'].forEach(function(ev){window.addEventListener(ev,function(){if(run)stop();},{passive:true});});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href^="#"],[data-go-tool]'))stop();},true);
+window.addEventListener('resize',function(){target=Math.min(target,max());},{passive:true});
+})();
