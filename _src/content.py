@@ -304,3 +304,16 @@ svc('labor-checks/license', parent='labor-checks', icon='badge',
     intro='نقدّم في مجمع الشفاء الكشف الطبي لرخصة القيادة، وفحص مناديب التوصيل، وفحص رخصة الصيد، مع فحص النظر والتحاليل المطلوبة في نفس المكان.',
     src=[('الفحوصات الطبية للعمالة والرخص', None, 'رخصة'), ('العيون', ['فحوصات العين'], 'حدة')],
     faq=[dict(DEPTS['labor-checks'])['faq'][0]])
+
+
+# Google Maps reviews rated 5 stars, quoted as written (read from the clinic's Maps listing on 2026-12-06).
+# Names shortened to first name + initial.
+REVIEWS = [
+    ('Hammad M.', 'قبل 5 أشهر', 'Dr. Madiha is absolutely wonderful. From the moment I walked in, She made me feel heard and valued. She took the time to listen to all of my concerns, explained my treatment plan in clear terms, and never made me feel rushed.'),
+    ('Bagz', 'قبل 11 شهرًا', 'All the staff from the receptionist, cleaners, insurance, x-ray and any department, to doctors, they are all very friendly, very hospitality.. you will feel comfortable and welcome.'),
+    ('Khalid H.', 'قبل 5 أشهر', 'I am always take treatment from doctor Ahmed almiad and he giving always good treatment and medicine I am so appreciate for him.'),
+    ('Sami A.', 'قبل 9 أشهر', 'So much pleased to get the hospitality from Bayan. She is Very friendly to the patients. And I’ve got all kinds of help to get my papers and approval of my medicines through her.'),
+    ('Mohamed', 'قبل سنة', 'A good experience especially the customer service Mrs Rahaf and Dr. Mahmoud Omar .. thanks for their kind help and support'),
+    ('Mohammed J.', 'قبل 4 أشهر', 'Mashallah very helpful and respect clien and nice very very wonderful person doctor MADIHA ELSAYED'),
+    ('W.', 'قبل سنة', 'Dr. Suhair is the best doctor I have dealt with in this complex. Thank you for her wonderful treatment and excellent service.'),
+]
