@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261207p'  # cache-buster for site.css / site.js
+V = '20261207t'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -413,14 +413,12 @@ def services_block(srcs, title='الخدمات', wide_over=10):
             out.append((g if dep == srcs[0][0] else f'{g} — {dep}', names))
     if not out:
         return ''
-    big = sum(len(n) for _, n in out) > 40
-    html_ = ''
-    for i, (g, names) in enumerate(out):
-        op = '' if (big and len(names) > 6) else ' open'
-        wide = ' wide' if len(names) > wide_over else ''
-        lis = ''.join(f'<li>{E(n)}</li>' for n in names)
-        html_ += f'<details class="card sg{wide}"{op}><summary><span>{E(g)}</span><em>{len(names)}</em></summary><ul>{lis}</ul></details>'
-    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">ماذا نقدّم</span><h2>{title}</h2></div></div><div class="svc">{html_}</div></div></section>'
+    # one flat list of the clinic's services (no groups), as compact chips
+    seen = []
+    for _, names in out:
+        seen += [n for n in names if n not in seen]
+    lis = ''.join(f'<li>{E(n)}</li>' for n in seen)
+    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">ماذا نقدّم</span><h2>{title}</h2></div></div><ul class="svc3">{lis}</ul></div></section>'
 
 
 def price_block(sec, flt=None, mode=None, title=None):
@@ -719,24 +717,22 @@ def art_list(items):
 def build_articles():
     if not ARTICLES:
         return
-    body = page_head('مقالات طبية', 'مقالات توعوية مبسّطة في تخصصات أطباء المجمع، مبنية على مصادر طبية موثوقة من مستشفيات وجهات صحية كبرى.',
+    body = page_head('مقالات طبية', 'مقالات توعوية مبسّطة يكتبها أطباء المجمع في تخصصاتهم.',
                      chips=f'<span class="chip">{ic("file")}<bdi class="n">{len(ARTICLES)}</bdi> مقالًا</span>', visual=visual(icon='file'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap"><div class="grid arts">{"".join(art_card(a) for a in ARTICLES)}</div></div></section>'
     page('/articles/', 'مقالات طبية – مجمع الشفاء الطبي في ينبع', 'مقالات طبية توعوية في الطب العام والباطنة والأطفال والنساء والعيون والأنف والأذن والعظام والجلدية والأسنان، من مجمع الشفاء الطبي في ينبع.',
          body, crumbs=[('/', 'الرئيسية'), ('/articles/', 'مقالات طبية')], prio='0.6')
     for a in ARTICLES:
         d = DOC[a['doc']]; dep = DEPTS[d['dept']]
-        src = ''.join(f'<li><a href="{E(u)}" target="_blank" rel="noopener nofollow">{E(t)}</a></li>' for t, u in a['sources'])
         body = page_head(a['title'], a['desc'], kick=dep['name'], chips=f'<span class="chip">{ic("clock")}<bdi class="n">{a["read"]}</bdi> دقائق قراءة</span>', visual=visual(icon='file'))
         rel = [x for x in ARTICLES if x['slug'] != a['slug']][:3]
         body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="artw">
 <article class="card prose">{a["body"]}
-<p class="note">معلومات توعوية عامة لا تغني عن الكشف واستشارة الطبيب. في الحالات الطارئة توجّه إلى أقرب طوارئ فورًا.</p>
-<h2>المصادر</h2><ul class="srcs" dir="ltr">{src}</ul></article>
+<p class="note">معلومات توعوية عامة لا تغني عن الكشف واستشارة الطبيب. في الحالات الطارئة توجّه إلى أقرب طوارئ فورًا.</p></article>
 <aside class="art-doc"><span class="kick">للاستشارة في {E(dep["name"])}</span>{doc_card(d)}</aside></div></div></section>
 <section class="sec"><div class="wrap">{sec_head("مقالات طبية", "مقالات أخرى", "", ("/articles/", "كل المقالات"))}<div class="grid arts">{"".join(art_card(x) for x in rel)}</div></div></section>'''
         ld = [{'@type': 'MedicalWebPage', 'headline': a['title'], 'description': a['desc'], 'inLanguage': 'ar', 'url': f'{SITE}/articles/{a["slug"]}/',
-               'publisher': {'@id': ORG_ID}, 'about': dep['name'], 'citation': [u for _, u in a['sources']]}]
+               'publisher': {'@id': ORG_ID}, 'about': dep['name']}]
         page(f'/articles/{a["slug"]}/', f'{a["title"]} | مجمع الشفاء الطبي', a['desc'], body + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
              crumbs=[('/', 'الرئيسية'), ('/articles/', 'مقالات طبية'), (f'/articles/{a["slug"]}/', a['title'])], prio='0.6')
 

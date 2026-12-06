@@ -336,13 +336,11 @@ def services_block(srcs, title='Services', wide_over=10):
             out.append((gl if dep == srcs[0][0] else f'{gl} — {en.SVC_DEPT[dep]}', names))
     if not out:
         return ''
-    big = sum(len(n) for _, n in out) > 40
-    h = ''
-    for g, names in out:
-        op = '' if (big and len(names) > 6) else ' open'
-        wide = ' wide' if len(names) > wide_over else ''
-        h += f'<details class="card sg{wide}"{op}><summary><span>{E(g)}</span><em>{len(names)}</em></summary><ul>{"".join(f"<li>{E(n)}</li>" for n in names)}</ul></details>'
-    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">What we offer</span><h2>{E(title)}</h2></div></div><div class="svc">{h}</div></div></section>'
+    seen = []
+    for _, names in out:
+        seen += [n for n in names if n not in seen]
+    h = ''.join(f'<li>{E(n)}</li>' for n in seen)
+    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">What we offer</span><h2>{E(title)}</h2></div></div><ul class="svc3">{h}</ul></div></section>'
 
 
 def packages_link(keys=None):
