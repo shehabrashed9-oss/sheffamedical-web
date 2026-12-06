@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206m'  # cache-buster for site.css / site.js
+V = '20261206n'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -520,7 +520,7 @@ def build_home():
 <div class="paylg"><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>
 <p>قسّط قيمة خدماتك على دفعات عبر تابي وتمارا. اسألنا عن الخدمات المتاحة للتقسيط.</p>
 <a class="btn pri" href="{wa_link("السلام عليكم، أرغب في الاستفسار عن التقسيط عبر تابي أو تمارا.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments"><i class="br" aria-hidden="true">&#xf1d2;</i>استفسر عن التقسيط</a></div></div>
-</div></div></section>'''
+</div><div class="insw"><h3>شركات التأمين المتعاقد معها <small>21 شركة</small></h3>{ins_logos()}<p class="insnote">لم تجد شركتك؟ <a href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">اسألنا على واتساب</a></p></div></div></section>'''
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span><b><bdi>{E(n)}</bdi></b><small>{E(w)} · خرائط جوجل</small></span></div>'
                  f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote dir="auto" lang="en">{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
@@ -754,6 +754,19 @@ def build_careers():
          body, crumbs=[('/', 'الرئيسية'), ('/careers/', 'الوظائف')], prio='0.4')
 
 
+def ins_logos(lang='ar'):
+    """Logo wall of contracted insurers. Uses assets/insurers/<key>.<ext> when present, otherwise the name."""
+    from content import INSURERS
+    out = ''
+    for k, ar, en in INSURERS:
+        name = ar if lang == 'ar' else en
+        f = next((ROOT / 'assets' / 'insurers' / f'{k}.{x}' for x in ('svg', 'webp', 'png') if (ROOT / 'assets' / 'insurers' / f'{k}.{x}').exists()), None)
+        inner = (f'<img src="/assets/insurers/{f.name}?v={V}" alt="{E(name)}" width="140" height="56" loading="lazy" decoding="async">'
+                 if f else f'<span class="insn">{E(name)}</span>')
+        out += f'<li title="{E(name)}">{inner}</li>'
+    return f'<ul class="insg" role="list">{out}</ul>'
+
+
 def build_insurance():
     body = page_head('التأمين الطبي والتقسيط', 'نقبل التأمين الطبي، ويمكنك تقسيط قيمة خدماتك على دفعات عبر تابي وتمارا. تأكد من تغطيتك قبل الزيارة برسالة واحدة.',
                      visual=visual(icon='shield'), btns=False, kick='الدفع والتغطية')
@@ -765,6 +778,7 @@ def build_insurance():
 <div class="card ic-card"><span class="ic">{ic("file")}</span><h3>أسعار واضحة</h3><p>أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، وهي غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi>.</p>
 <a class="btn wa" style="margin-top:12px" href="/packages/">الباقات والأسعار {ic("left")}</a></div>
 </div></div></section>'''
+    body += f'<section class="sec"><div class="wrap">{sec_head("التأمين الطبي", "شركات التأمين المتعاقد معها", "نتعاقد مع 21 شركة تأمين. التغطية تختلف حسب فئة الوثيقة والخدمة، فتأكد منها معنا قبل الزيارة.")}{ins_logos()}</div></section>'
     faq, fld = faq_block([FAQ_INS, FAQ_TABBY, FAQ_VAT])
     body += faq + booking()
     page('/insurance/', 'التأمين الطبي والتقسيط – مجمع الشفاء الكامل الطبي في ينبع', 'مجمع الشفاء الكامل الطبي في ينبع يقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا. تأكد من تغطيتك على واتساب 054 558 0231.',

@@ -1189,3 +1189,23 @@ html[data-theme="dark"] .hd .menu{background:#F4FAFD}
 html[data-theme="dark"] .hd .menu a{color:#0B2A42}
 html[data-theme="dark"] .m-tools .tb-th{background:#fff;border-color:#C9D7E2;color:#0B2A42}
 html[data-theme="dark"] .m-tools .tb-lang{color:#0B2A42;background:#fff;border-color:#C9D7E2}
+
+/* footer: no squeezed 5 columns on tablets */
+@media (min-width:800px){.ft .g{grid-template-columns:repeat(2,minmax(0,1fr))}.ft .g>:first-child{grid-column:1/-1;max-width:560px}}
+@media (min-width:1100px){.ft .g{grid-template-columns:1.4fr 1fr 1fr 1.2fr 1.2fr}.ft .g>:first-child{grid-column:auto;max-width:none}}
+@media (min-width:560px) and (max-width:1099px){.ft .g ul{columns:2;column-gap:24px}}
+.ft .g li a{white-space:nowrap}
+
+/* insurer logo wall */
+.insw{margin-top:22px}
+.insw h3{display:flex;align-items:baseline;gap:10px;font-size:19px;margin:0 0 12px}
+.insw h3 small{font-size:13px;font-weight:600;color:var(--ink2)}
+.insg{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.insg li{display:flex;align-items:center;justify-content:center;height:78px;padding:12px 14px;background:#fff;border:1px solid var(--n-100,#DCE6EE);border-radius:14px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.insg li:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,42,66,.08);border-color:#BFD9E6}
+.insg img{max-width:100%;max-height:48px;width:auto;height:auto;object-fit:contain}
+.insn{font-size:13.5px;font-weight:700;color:#0B2A42;text-align:center;line-height:1.35}
+.insnote{margin:12px 0 0;font-size:14px;color:var(--ink2)}
+.insnote a{color:var(--skyt,#1D6A90);font-weight:700}
+html[data-theme="dark"] .insg li{background:#F4FAFD;border-color:#1E3B52}
+@media(max-width:480px){.insg{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.insg li{height:64px;padding:8px}.insg img{max-height:38px}.insn{font-size:12px}}

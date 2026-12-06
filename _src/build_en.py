@@ -403,7 +403,7 @@ def build_home():
 <div class="paylg"><img src="/assets/brands/tabby.svg" alt="Tabby" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="Tamara" width="111" height="36" loading="lazy"></div>
 <p>Split the cost of your services into instalments with Tabby and Tamara. Ask us which services are available in instalments.</p>
 <a class="btn pri" href="{wa_link("Hello, I would like to ask about paying in instalments with Tabby or Tamara.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments">{WA_ICON}Ask about instalments</a></div></div>
-</div></div></section>'''
+</div><div class="insw"><h3>Our contracted insurers <small>21 companies</small></h3>{build.ins_logos('en')}<p class="insnote">Don't see your company? <a href="{wa_link("Hello, I would like to check my insurance cover. Insurance company: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">Ask us on WhatsApp</a></p></div></div></section>'''
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span class="av">{E(n[0])}</span><span><b><bdi>{E(n)}</bdi></b><small>{E(en.REVIEW_WHEN.get(w, ""))} · Google</small></span><span class="gg" aria-hidden="true">G</span></div>'
                  f'<span class="stars" role="img" aria-label="5 out of 5">★★★★★</span><blockquote>{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
@@ -546,6 +546,7 @@ def build_insurance():
 <div class="card ic-card"><span class="ic">{ic("file")}</span><h3>Clear prices</h3><p>Package prices are published with the approved price and the code of each package. They do not include 15% VAT. The price pages are in Arabic.</p>
 <a class="btn wa" style="margin-top:12px" href="/packages/" hreflang="ar">Packages & prices (Arabic) {fwd()}</a></div>
 </div></div></section>'''
+    body += f'<section class="sec"><div class="wrap">{sec_head("Medical insurance", "Our contracted insurers", "We work with 21 insurance companies. Cover depends on your policy class and the service, so check it with us before your visit.")}{build.ins_logos("en")}</div></section>'
     faq, fld = faq_block([en.FAQ_INS, en.FAQ_TABBY, en.FAQ_VAT])
     body += faq + booking()
     page('/en/insurance/', 'Medical Insurance and Instalments – Al Shifa Medical Complex in Yanbu',
