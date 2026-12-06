@@ -928,3 +928,4 @@ a{text-underline-offset:.25em}
 /* full CBAHI logo (with its Arabic/English name) */
 .tr-cb img{height:64px;border-radius:10px;background:#fff;padding:4px 6px}.tr-cb b{font-size:15px}
 .ft-cb img{height:44px}
+.tr-cb{justify-content:center}.tr-cb img{height:72px}

@@ -14,7 +14,7 @@ sys.path.insert(0, str(SRC))
 from content import *  # noqa
 
 SITE = 'https://sheffamedical.com'
-V = '20261206f'  # cache-buster for site.css / site.js
+V = '20261206g'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -141,7 +141,7 @@ def footer():
     return f'''<footer class="ft"><div class="wrap"><div class="g">
 <div class="ab"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p>
-<div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"><small>منشأة معتمدة من سباهي</small></div></div>
+<div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"></div></div>
 <div><h2>الأقسام</h2><ul>{deps}</ul></div>
 <div><h2>روابط سريعة</h2><ul>{links}</ul></div>
 <div><h2>اتصال مباشر</h2><ul class="cl">
@@ -476,7 +476,7 @@ def build_home():
 <div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi> ساعة</b><span>طب عام وطوارئ ومختبر وأشعة</span></div>
 <div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة تحت سقف واحد</span></div>
 <div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>طبيبًا وطبيبة</span></div></div>
-<div class="wrap trust" data-rv><a class="tr-cb" href="/about/"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"><span><b>منشأة معتمدة من سباهي</b></span></a>
+<div class="wrap trust" data-rv><a class="tr-cb" href="/about/"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></a>
 <div class="tr-pay"><span>قسّط مع</span><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>
 <a class="tr-g" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>{"941"} تقييمًا على جوجل</small></a></div>
 <section class="strip"><div class="wrap"><p>هل ترغب في حجز موعدك الآن؟</p>
