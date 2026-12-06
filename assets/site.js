@@ -12,6 +12,11 @@ if(hd&&bg){
   hd.querySelector('.menu').addEventListener('click',function(e){if(e.target.closest('a'))set(false);});
 }
 
+/* dark mode toggle (remembered on this device) */
+var root=document.documentElement;
+function th(){var d=root.dataset.theme==='dark';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',d?'الوضع النهاري':'الوضع الليلي');});}
+document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.addEventListener('click',function(){var d=root.dataset.theme!=='dark';if(d)root.dataset.theme='dark';else delete root.dataset.theme;try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}th();});});th();
+
 /* open now (Yanbu time, UTC+3): Sat–Thu 24h, Fri 16:00–24:00 */
 var now=new Date(Date.now()+(new Date().getTimezoneOffset()+180)*60000);
 var open=!(now.getDay()===5&&now.getHours()<16);

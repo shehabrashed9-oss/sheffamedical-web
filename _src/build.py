@@ -111,7 +111,8 @@ def topbar():
 <span class="tb-live" data-live><span>مفتوح على مدار 24 ساعة</span></span>
 <a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<bdi class="n">{PHONE}</bdi></a>
 <a class="tb-cta" href="{wa_link("السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="topbar">احجز موعدك عبر واتساب الآن</a>
-<span class="tb-soc">{soc}</span></div></div></div>'''
+<span class="tb-soc">{soc}</span>
+<button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button></div></div></div>'''
 
 
 def header(cur):
@@ -209,6 +210,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 {f'<meta name="robots" content="{robots}">' if robots else ''}
 <link rel="canonical" href="{SITE}{url}">
 <meta name="theme-color" content="#F4FAFD">
+<script>try{{var t=localStorage.getItem('theme');if(t=='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/plex-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/plex-ar-600.woff2" as="font" type="font/woff2" crossorigin>
