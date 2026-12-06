@@ -14,7 +14,7 @@ sys.path.insert(0, str(SRC))
 from content import *  # noqa
 
 SITE = 'https://sheffamedical.com'
-V = '20261206g'  # cache-buster for site.css / site.js
+V = '20261206h'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -473,8 +473,8 @@ def build_home():
     dots = ''.join(f'<button type="button" aria-label="الشريحة {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(len(slides)))
     hero = f'''<section class="wh" aria-label="مجمع الشفاء" data-slider>{sl}
 <div class="wrap wh-dots"><div class="dots">{dots}</div></div></section>
-<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi> ساعة</b><span>طب عام وطوارئ ومختبر وأشعة</span></div>
-<div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة تحت سقف واحد</span></div>
+<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>ساعة</small></b><span>طوارئ ومختبر وأشعة</span></div>
+<div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة</span></div>
 <div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>طبيبًا وطبيبة</span></div></div>
 <div class="wrap trust" data-rv><a class="tr-cb" href="/about/"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></a>
 <div class="tr-pay"><span>قسّط مع</span><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>

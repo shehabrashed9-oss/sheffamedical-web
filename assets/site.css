@@ -929,3 +929,15 @@ a{text-underline-offset:.25em}
 .tr-cb img{height:64px;border-radius:10px;background:#fff;padding:4px 6px}.tr-cb b{font-size:15px}
 .ft-cb img{height:44px}
 .tr-cb{justify-content:center}.tr-cb img{height:72px}
+
+/* stats: one joined panel on phones, number + short label */
+.ws b{white-space:nowrap;line-height:1.1}.ws b small{font-size:.5em;font-weight:700;margin-inline-start:4px}
+@media (max-width:599px){
+.wh-stats{grid-template-columns:repeat(3,1fr);gap:0;margin-top:-34px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 14px 34px rgba(11,42,66,.14);border:1px solid var(--g1)}
+.wh-stats .ws{background:none;border:0;border-radius:0;padding:14px 6px 13px;box-shadow:none}
+.wh-stats .ws+.ws{border-inline-start:1px solid var(--g1)}
+.wh-stats .ws b{font-size:26px}.wh-stats .ws span{font-size:12px;font-weight:500;margin-top:4px;color:#334155}
+[data-theme="dark"] .wh-stats{background:rgba(17,28,36,.94);border-color:#1E2E3C}
+[data-theme="dark"] .wh-stats .ws+.ws{border-color:#1E2E3C}[data-theme="dark"] .wh-stats .ws span{color:#C9D6E0}
+}
+.tr-pay span{white-space:nowrap}
