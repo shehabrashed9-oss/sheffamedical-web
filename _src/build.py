@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261206k'  # cache-buster for site.css / site.js
+V = '20261206m'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -616,11 +616,7 @@ def build_service(slug):
 
 
 def build_doctors():
-    groups = ''
-    for s in DEPT_ORDER:
-        docs = [x for x in DOC.values() if x['dept'] == s]
-        if docs:
-            groups += f'<h2 style="font-size:19px;font-weight:600;margin:22px 0 10px"><a href="/{s}/">{E(DEPTS[s]["name"])}</a></h2>{doc_grid(docs)}'
+    groups = f'<h2 class="sr-only">كل الأطباء</h2>{doc_grid(list(DOC.values()))}'
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} طبيبًا وطبيبة</span>', visual=visual(icon='doc'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()

@@ -459,11 +459,7 @@ def build_dept(s):
 
 
 def build_doctors():
-    groups = ''
-    for s in DEPT_ORDER:
-        docs = [x for x in DOC.values() if x['dept'] == s]
-        if docs:
-            groups += f'<h2 style="font-size:19px;font-weight:600;margin:22px 0 10px"><a href="/en/{s}/">{E(D[s]["name"])}</a></h2>{doc_grid(docs)}'
+    groups = f'<h2 class="sr-only">All doctors</h2>{doc_grid(list(DOC.values()))}'
     body = page_head('Doctors at Al Shifa', f'{len(DOC)} doctors in general practice, internal medicine, paediatrics, obstetrics and gynaecology, ophthalmology, ENT, orthopaedics, dermatology and dentistry.',
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} doctors</span>', vis=visual(icon='doc'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()

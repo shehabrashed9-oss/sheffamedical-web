@@ -1084,10 +1084,10 @@ main>.sec:nth-of-type(even){background:var(--tint)}
 .dock .call2{background:var(--tint);color:var(--navy);padding:0 18px}
 .dock .call2 i.si{color:var(--deep)}
 
-/* phones: hide the top bar; tools live in the menu */
+/* phones: slim top bar with phone, language and dark mode */
 .m-tools{display:none}
 @media (max-width:899px){
-.tb{display:none}
+.tb{display:block}
 .m-tools{display:flex;gap:10px;align-items:center;padding:12px 4px 4px;border-top:1px solid var(--n-100);margin-top:8px}
 .m-tools .tb-lang{height:40px;min-width:auto;padding:0 16px}
 .m-tools .tb-th{width:44px;height:44px}
@@ -1166,3 +1166,26 @@ html[data-theme="dark"] .drc .dy{color:#7CC3E0}
 html[data-theme="dark"] .tb-live{color:#5BD07A}
 html[data-theme="dark"] .pc small{color:#9FB0BF}
 html[data-theme="dark"] .pkm .bdg.save{background:#1F6E96}
+
+/* slim top bar on phones and tablets: phone, language, dark mode always visible */
+@media (max-width:899px){
+.tb .in{flex-wrap:nowrap;justify-content:space-between;gap:10px;min-height:44px;padding:2px 0}
+.tb-live,.tb-soc,.tb-ad,.tb-wa,.tb-cta{display:none!important}
+.tb-ph{margin-inline-end:auto}
+.tb .tb-lang{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid var(--n-100,#DCE6EE);border-radius:999px;font-weight:700}
+.tb .tb-th{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px}
+}
+
+/* dark mode header: one continuous light panel (top bar + bar), so the logo reads and nothing looks cut off */
+html[data-theme="dark"] .hd{background:#F4FAFD;border-bottom:1px solid #DCE6EE;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+html[data-theme="dark"] .hd .bar{background:transparent;border-radius:0}
+html[data-theme="dark"] .tb{background:transparent;color:#334155;border-bottom-color:#DCE6EE}
+html[data-theme="dark"] .tb a,html[data-theme="dark"] .tb-ph,html[data-theme="dark"] .tb-ph .n{color:#0B2A42}
+html[data-theme="dark"] .tb .tb-lang{color:#0B2A42;border-color:#C9D7E2;background:#fff}
+html[data-theme="dark"] .tb .tb-th{background:#fff;border-color:#C9D7E2;color:#0B2A42}
+html[data-theme="dark"] .tb-live{color:#256B2E}
+html[data-theme="dark"] .tb-soc a,html[data-theme="dark"] .tb-soc i.br{color:#475569!important}
+html[data-theme="dark"] .hd .menu{background:#F4FAFD}
+html[data-theme="dark"] .hd .menu a{color:#0B2A42}
+html[data-theme="dark"] .m-tools .tb-th{background:#fff;border-color:#C9D7E2;color:#0B2A42}
+html[data-theme="dark"] .m-tools .tb-lang{color:#0B2A42;background:#fff;border-color:#C9D7E2}
