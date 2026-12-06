@@ -35,8 +35,11 @@ def ic(k, cls=''):
 
 
 # ---------------------------------------------------------------- packages (read approved prices)
+# The approved package pages are kept as sources in _src/data/packages_src/; the /packages/ pages are rebuilt from them.
+PKSRC = ROOT / '_src' / 'data' / 'packages_src'
+
 def read_pkgs(sec):
-    h = (ROOT / 'packages' / sec / 'index.html').read_text(encoding='utf-8')
+    h = (PKSRC / f'{sec}.html').read_text(encoding='utf-8')
     items = []
     for m in re.finditer(r'<article class="pk">(.*?)</article>', h, re.S):
         a = m.group(1)
@@ -54,7 +57,7 @@ def read_pkgs(sec):
 
 
 def pkg_min(sec):
-    h = (ROOT / 'packages' / 'index.html').read_text(encoding='utf-8')
+    h = (PKSRC / 'index.html').read_text(encoding='utf-8')
     m = re.search(r'href="' + sec + r'/".*?<small>(.*?)</small>', h, re.S)
     t = html.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))
     n = re.search(r'من\s*([\d,]+)', t)
@@ -745,6 +748,39 @@ def build_faq():
          body, ld=ld, crumbs=[('/', 'الرئيسية'), ('/faq/', 'الأسئلة الشائعة')], prio='0.5')
 
 
+def build_packages():
+    """Rebuild /packages/ and each section page in the site shell. Prices, codes, contents and
+    WhatsApp links are copied verbatim from the approved source pages (only the frame changes)."""
+    tabs_src = None
+    for k, (title, photo) in PKG.items():
+        h = (PKSRC / f'{k}.html').read_text(encoding='utf-8')
+        ttl = html.unescape(re.search(r'<title>(.*?)</title>', h, re.S).group(1)).strip()
+        desc = html.unescape(re.search(r'<meta name="description" content="([^"]*)"', h).group(1))
+        sxt = re.search(r'<div class="sxt"><h1>(.*?)</h1><p>(.*?)</p>', h, re.S)
+        h1 = html.unescape(re.sub(r'<[^>]+>', '', sxt.group(1))).strip()
+        lead = html.unescape(re.sub(r'<i class="sar"[^>]*>.*?</i>', 'ريال', sxt.group(2)))
+        lead = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', lead)).strip()
+        img = re.search(r'<div class="sxp"><img src="\.\./img/([^".]+)\.webp"', h)
+        main = h[h.find('<main'):h.find('</main>')]
+        main = main[main.find('>') + 1:]
+        main = main[:main.find('<footer')] if '<footer' in main else main
+        nav = re.search(r'<nav aria-label="الأقسام"><div class="wrap">(.*?)</div></nav>', h, re.S).group(1)
+        nav = re.sub(r'href="\.\./([a-z]+)/"', r'href="/packages/\1/"', nav)
+        vat = f'<span class="chip">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span>'
+        vis = f'<figure><img src="/packages/img/{img.group(1)}.webp"></figure>' if img else visual(icon='ear')
+        body = page_head(h1, lead, chips=vat, visual=vis, kick='الباقات والأسعار', btns=False)
+        body += (f'<nav class="pktabs" aria-label="أقسام الباقات"><div class="wrap"><div class="in">{nav}</div></div></nav>'
+                 f'<section class="sec pkm"><div class="wrap">{main}'
+                 f'<p class="vat" style="margin-top:18px">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></p></div></section>')
+        page(f'/packages/{k}/', ttl, desc, body, crumbs=[('/', 'الرئيسية'), ('/packages/', 'الباقات والأسعار'), (f'/packages/{k}/', h1)], prio='0.7')
+    hub = page_head('باقات الشفاء', 'اختر القسم لعرض الباقات والأسعار المعتمدة وكود كل باقة، واحجز على واتساب.',
+                    chips=f'<span class="chip">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span>', visual=visual('lab'), kick='الباقات والأسعار', btns=False)
+    hub += f'<section class="sec"><div class="wrap">{pkg_grid(list(PKG))}</div></section>' + booking()
+    hsrc = (PKSRC / 'index.html').read_text(encoding='utf-8')
+    page('/packages/', html.unescape(re.search(r'<title>(.*?)</title>', hsrc, re.S).group(1)).strip(), html.unescape(re.search(r'<meta name="description" content="([^"]*)"', hsrc).group(1)),
+         hub, crumbs=[('/', 'الرئيسية'), ('/packages/', 'الباقات والأسعار')], prio='0.8')
+
+
 def build_404():
     body = page_head('الصفحة غير موجودة', 'ربما تغيّر رابط الصفحة. يمكنك الرجوع إلى الرئيسية أو اختيار القسم الذي تبحث عنه.', btns=False)
     body += f'<section class="sec" style="padding-top:0"><div class="wrap"><div class="btns" style="margin-bottom:18px"><a class="btn pri" href="/">{ic("home")}الرئيسية</a></div>{dept_grid()}</div></section>' + booking()
@@ -753,7 +789,7 @@ def build_404():
 
 def build_sitemap():
     today = date.today().isoformat()
-    urls = PAGES + [('/packages/', '0.8')] + [(f'/packages/{k}/', '0.7') for k in PKG]
+    urls = PAGES
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>\n' for u, p in urls)
     (ROOT / 'sitemap.xml').write_text(xml + '</urlset>\n', encoding='utf-8')
@@ -775,6 +811,7 @@ if __name__ == '__main__':
     build_insurance()
     build_feedback()
     build_faq()
+    build_packages()
     build_404()
     build_sitemap()
     print(len(PAGES), 'pages + 404, sitemap, robots')
