@@ -176,3 +176,37 @@ if(mm('(hover:hover) and (pointer:fine)')){
 var tt=document.querySelector('.totop'),ttDone=null;
 if(tt)SH.onScroll(function(y,dy,m){var d=m>0&&y>=m-2;if(d!==ttDone){ttDone=d;tt.classList.toggle('done',d);}});
 })();
+
+/* 9. Moving background: soft brand shapes (blobs, rings, medical crosses, dots) behind the content.
+   Each layer moves at its own speed while scrolling, so the page feels deep. Shapes loop vertically,
+   so they are there on every screen of long pages. Static (and still visible) under reduced motion. */
+(function(){
+var SH=window.SHIFA,root=document.documentElement;if(!SH||!SH.onScroll||document.querySelector('.bgfx'))return;
+var still=SH.still||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var phone=window.matchMedia&&matchMedia('(max-width: 699px)').matches;
+// [type, x% (from the reading start), y% of one loop, size px, speed (fraction of scroll), rotation per 1000px, colour class]
+var S=[
+ ['blob',  4, 10, 420, .10,   0,'c1'],['blob', 70, 55, 380, .14,   0,'c2'],['blob', 30, 92, 340, .08,  0,'c3'],
+ ['ring', 84, 18, 150, .32,  20,'c1'],['ring',  8, 66,  96, .46, -30,'c2'],['ring', 56, 40,  60, .58, 40,'c3'],
+ ['plus', 16, 34,  34, .52,  90,'c2'],['plus', 90, 76,  26, .70,-120,'c1'],['plus', 44, 12,  20, .84, 150,'c3'],['plus', 66, 88, 30, .40, -70,'c2'],
+ ['dots', 74, 30,  90, .24,   0,'c1'],['dots', 22, 80,  70, .36,   0,'c3'],
+ ['pill', 38, 62,  70, .62,  60,'c1'],['pill', 92, 46,  52, .78, -80,'c3']
+];
+if(phone)S=S.filter(function(s,i){return i%3!==2;});
+var wrap=document.createElement('div');wrap.className='bgfx';wrap.setAttribute('aria-hidden','true');
+var els=S.map(function(s){var e=document.createElement('i');e.className='bgs '+s[0]+' '+s[6];
+  var sz=phone?Math.round(s[3]*.7):s[3];e.style.width=sz+'px';e.style.height=(s[0]==='pill'?Math.round(sz*.42):sz)+'px';
+  e.style.insetInlineStart=s[1]+'%';wrap.appendChild(e);return {el:e,y:s[2]/100,sp:s[4],rot:s[5],h:sz};});
+document.body.insertBefore(wrap,document.body.firstChild);
+var vh=innerHeight,span;
+function size(){vh=innerHeight;span=vh*1.6;}
+function draw(y){
+  for(var i=0;i<els.length;i++){var o=els[i],p=o.y*span-y*o.sp;p=((p%span)+span)%span-vh*.3;
+    o.el.style.transform='translate3d(0,'+p.toFixed(1)+'px,0)'+(o.rot?' rotate('+(y*o.rot/1000).toFixed(1)+'deg)':'');}
+}
+size();draw(window.scrollY||0);
+window.addEventListener('resize',function(){size();draw(window.scrollY||0);},{passive:true});
+if(still)return;
+SH.onScroll(function(y){draw(y);});
+requestAnimationFrame(function(){wrap.classList.add('on');});
+})();
