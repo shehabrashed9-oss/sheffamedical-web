@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261207t'  # cache-buster for site.css / site.js
+V = '20261207u'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9]) for d in DOCTORS}
@@ -596,7 +596,7 @@ def build_home():
 
 def build_departments_hub():
     body = page_head('أقسام وعيادات مجمع الشفاء', 'ثلاثة عشر قسمًا وعيادة في مكان واحد بينبع. الطب العام والطوارئ والمختبر والأشعة وفحوصات العمالة على مدار 24 ساعة، والعيادات التخصصية من السبت إلى الخميس صباحًا ومساءً.',
-                     chips=live_chip(), visual=visual(icon='hosp'))
+                     chips=live_chip(), visual=visual(photo='reception'))
     body += f'<section class="sec" style="padding-top:12px"><div class="wrap">{dept_grid()}</div></section>' + booking()
     page('/departments/', 'الأقسام والعيادات | مجمع الشفاء الكامل الطبي – ينبع',
          'أقسام مجمع الشفاء الكامل الطبي بينبع: الطب العام والطوارئ، الباطنة، الأطفال، النساء والولادة، العيون، الأنف والأذن والحنجرة، العظام، الجلدية، الأسنان، والمختبر.',
@@ -668,7 +668,7 @@ def build_service(slug):
 def build_doctors():
     groups = f'<h2 class="sr-only">كل الأطباء</h2>{doc_grid(list(DOC.values()))}'
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
-                     chips=f'<span class="chip">{ic("users")}{len(DOC)} طبيبًا وطبيبة</span>', visual=visual(icon='doc'))
+                     chips=f'<span class="chip">{ic("users")}{len(DOC)} طبيبًا وطبيبة</span>', visual=visual(photo='corridor'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/doctors/', 'أطباء مجمع الشفاء الكامل الطبي في ينبع', 'تعرّف على أطباء مجمع الشفاء الكامل الطبي بينبع: التخصص وأبرز الخدمات وأيام العمل، واحجز موعدك على واتساب.',
          body, crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء')], prio='0.8')
@@ -759,7 +759,7 @@ def build_about():
 
 def build_contact():
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
-    body = page_head('تواصل معنا', 'اطلب موعدك أو استفسر عن خدمة أو سعر على الهاتف أو واتساب، أو أرسل طلب الحجز من النموذج.', chips=live_chip(), btns=False, kick='مجمع الشفاء')
+    body = page_head('تواصل معنا', 'اطلب موعدك أو استفسر عن خدمة أو سعر على الهاتف أو واتساب، أو أرسل طلب الحجز من النموذج.', chips=live_chip(), btns=False, kick='مجمع الشفاء', visual=visual(photo='building-dusk'))
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
 <a class="card ic-card" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="contact"><span class="ic">{ic("phone")}</span><h3>اتصال</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{PHONE}</bdi></p><span class="more">اتصل الآن {ic("left")}</span></a>
 <a class="card ic-card" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="contact"><span class="ic" style="color:var(--wa)"><i class="br" aria-hidden="true">&#xf1d2;</i></span><h3>واتساب</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{WA_TXT}</bdi></p><span class="more">ابدأ المحادثة {ic("left")}</span></a>
@@ -776,7 +776,7 @@ def build_contact():
 
 def build_corporate():
     body = page_head('خدمات الشركات والجهات', 'نخدم الشركات والمؤسسات في ينبع بالكشف الطبي للعمالة الوافدة، وفحوصات الرخص، وباقات التحاليل للموظفين، على مدار 24 ساعة.',
-                     chips=live_chip(), visual=visual(icon='case'), btns=False, kick='للشركات')
+                     chips=live_chip(), visual=visual(photo='corporate'), btns=False, kick='للشركات')
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
 <a class="card ic-card" href="/labor-checks/"><span class="ic">{ic("badge")}</span><h3>الكشف الطبي للعمالة الوافدة</h3><p>الكشف الطبي للإقامة والبلدية بنماذجه المختلفة، مع التحاليل المطلوبة في نفس المكان.</p><span class="more">التفاصيل {ic("left")}</span></a>
 <a class="card ic-card" href="/labor-checks/license/"><span class="ic">{ic("file")}</span><h3>فحوصات الرخص</h3><p>الكشف الطبي لرخصة القيادة، وفحص مناديب التوصيل، وفحص رخصة الصيد.</p><span class="more">التفاصيل {ic("left")}</span></a>
@@ -794,7 +794,7 @@ def build_corporate():
 
 
 def build_careers():
-    body = page_head('الوظائف', 'نرحب بانضمام الكفاءات الطبية والإدارية إلى فريق مجمع الشفاء في ينبع.', btns=False, visual=visual(icon='users'), kick='انضم إلينا')
+    body = page_head('الوظائف', 'نرحب بانضمام الكفاءات الطبية والإدارية إلى فريق مجمع الشفاء في ينبع.', btns=False, visual=visual(photo='careers'), kick='انضم إلينا')
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="card book" style="grid-template-columns:1fr">
 <div class="side"><h2>أرسل سيرتك الذاتية</h2><p>أرسل سيرتك الذاتية إلى بريد الموارد البشرية، واكتب في عنوان الرسالة المسمى الوظيفي الذي تتقدم له، وسنتواصل معك عند توفر فرصة مناسبة.</p>
 <div class="btns" style="margin-top:16px"><a class="btn pri" href="mailto:{HR_EMAIL}?subject={E("طلب توظيف – ")}">{ic("mail")}{HR_EMAIL}</a></div></div></div></div></section>'''
@@ -872,7 +872,7 @@ def build_portal():  # /e-services/ (the real patient portal is a later phase)
         ('phone', 'اتصل بنا', f'خدمة العملاء على <bdi class="n">{PHONE}</bdi>، وواتساب <bdi class="n">{WA_TXT}</bdi>.', 'اتصل الآن', f'tel:{PHONE_TEL}', ' data-ch="phone" data-sec="e_services"'),
     ]
     body = page_head('الخدمات الإلكترونية', 'كل خدمات مجمع الشفاء الرقمية في مكان واحد: احجز موعدك، واسأل المساعد، وتأكد من تغطيتك قبل الزيارة.',
-                     visual=visual(icon='cal'), kick='خدمات بدون انتظار')
+                     visual=visual(photo='reception'), kick='خدمات بدون انتظار')
     body += f'<section class="sec" style="padding-top:8px"><div class="wrap"><h2 class="sr-only">الخدمات الإلكترونية</h2>{portal_tiles(items)}</div></section>'
     body += booking()
     page('/e-services/', 'الخدمات الإلكترونية – مجمع الشفاء الكامل الطبي في ينبع',
