@@ -1815,3 +1815,10 @@ main .card,.pk,.book>*{min-width:0;overflow-wrap:anywhere}
   .ph .fx.h{width:70px;top:12px;bottom:auto;inset-inline-end:10px;opacity:.85;z-index:0}}
 @media (prefers-reduced-motion:reduce){.fx img{animation:none}}
 [data-theme="dark"] .fx{opacity:.75}
+
+/* audit fixes: contrast (WCAG 1.4.3) and carousel dot tap size (WCAG 2.5.8) */
+html:not([data-theme="dark"]) .artl .no{color:#2b87b5}
+html:not([data-theme="dark"]) .artl small{color:#4f6a7e}
+html:not([data-theme="dark"]) .ws b small{color:#367a2a}
+.wh .dots button{box-sizing:content-box;padding:7px;margin:0 -4px}
+.wh .dots button::before{inset:0}
