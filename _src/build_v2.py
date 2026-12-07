@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, MAP_EMBED, WA, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2o'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2p'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -35,7 +35,7 @@ MORE = [('/about/', 'من نحن'), ('/corporate/', 'خدمات الشركات')
 
 
 def prefs():
-    """Language switch and dark-mode toggle, shared by the "more" menu and the mobile drawer."""
+    """Language switch and dark-mode toggle: in the top bar on desktop, at the foot of the mobile drawer."""
     return (f'<div class="nv-pf"><div class="nv-lang" role="group" aria-label="اللغة"><span aria-current="true">عربي</span>'
             f'<a href="/en/" hreflang="en" lang="en">English</a></div>'
             f'<button type="button" class="nv-th" data-theme-toggle aria-pressed="false">{MOON}{SUN}<span>الوضع الليلي</span></button></div>')
@@ -49,7 +49,8 @@ def nav(cur=''):
     return (f'<header class="nv" data-nv><a class="nv-lg" href="/v2/" aria-label="مجمع الشفاء – الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء" width="96" height="40"></a>'
             f'<nav class="nv-l" aria-label="القائمة الرئيسية">{a}'
             f'<div class="nv-mr"><button type="button" class="nv-mb" aria-expanded="false" aria-controls="nvmore">المزيد <i aria-hidden="true"></i></button>'
-            f'<div class="nv-mp" id="nvmore" hidden><div class="nv-mg">{more}</div>{prefs()}</div></div></nav>'
+            f'<div class="nv-mp" id="nvmore" hidden><div class="nv-mg">{more}</div></div></div></nav>'
+            f'<div class="nv-tp">{prefs()}</div>'
             f'<a class="nv-cta" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_nav">احجز الآن {arrow()}</a>'
             f'<button class="nv-m" type="button" aria-expanded="false" aria-controls="nvd" aria-label="القائمة"><span></span><span></span></button>'
             f'<div class="nv-d" id="nvd" hidden>{a}<details class="nv-dm"><summary>المزيد</summary>{more}</details>{prefs()}'
@@ -114,7 +115,7 @@ def stack():
 
 SERV = [  # (3d icon, title, chips, line, link)
     ('tube', 'المختبر', ['صورة الدم', 'السكر', 'الغدة الدرقية', 'الفيتامينات'], 'مختبر يعمل على مدار الساعة، وباقات تحاليل بالسعر والكود.', '/lab/'),
-    ('shield', 'الأشعة', ['الأشعة السينية', 'السونار', 'الأشعة بالصبغة'], 'أشعة وسونار على مدار الساعة في نفس المجمع.', '/radiology/'),
+    ('xray', 'الأشعة', ['الأشعة السينية', 'السونار', 'الأشعة بالصبغة'], 'أشعة وسونار على مدار الساعة في نفس المجمع.', '/radiology/'),
     ('tooth', 'الأسنان', ['التنظيف', 'الحشوات', 'علاج العصب', 'أسنان الأطفال'], 'تنظيف الجير والحشوات والخلع وعلاج أسنان الأطفال.', '/dental/'),
     ('drop', 'الليزر والتجميل', ['ليزر النساء', 'ليزر الرجال', 'البوتوكس', 'الفيلر'], 'ليزر إزالة الشعر والبوتوكس والفيلر وجلسات النضارة.', '/dermatology/'),
     ('eye', 'العيون', ['فحص النظر', 'قياس الضغط', 'العدسات'], 'كشف وفحوصات العيون والعدسات اللاصقة.', '/ophthalmology/'),
