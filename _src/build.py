@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210o'  # cache-buster for site.css / site.js
+V = '20261210q'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -227,7 +227,12 @@ def wa_fab():
 <button type="button" class="fab-btn" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="تواصل معنا على واتساب"><span class="ping"></span><i class="br" aria-hidden="true">&#xf1d2;</i></button></div></div>'''
 
 
-GTM = "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-WC9KP74G');</script>"
+# GTM (container GTM-WC9KP74G, the only tag). The dataLayer and the gtm.start push are created at once in
+# the head, so every push from site.js / book.js / chat.js (booking, WhatsApp, phone clicks) queues and GTM
+# replays it. Only the gtm.js file itself waits until after the window 'load' event and then the next idle
+# moment (requestIdleCallback, 2000 ms timeout; setTimeout 1 where it is missing), so its ad tags no longer
+# compete with the first paint and scripts on phones. The noscript iframe after <body> is unchanged.
+GTM = "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});function g(){var j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+(l!='dataLayer'?'&l='+l:'');d.head.appendChild(j)}function q(){if('requestIdleCallback' in w){w.requestIdleCallback(g,{timeout:2000})}else{setTimeout(g,1)}}if(d.readyState=='complete'){q()}else{w.addEventListener('load',q)}})(window,document,'script','dataLayer','GTM-WC9KP74G');</script>"
 
 ORG_ID = SITE + '/#clinic'
 
@@ -337,7 +342,7 @@ def live_chip():
 
 def dept_card(s):
     d = DEPTS[s]
-    sub = f'<small class="h24">{ic("clock")}24 ساعة</small>' if d['h24'] else f'<small>{ic("clock")}صباحي ومسائي</small>'
+    sub = f'<small class="h24">{ic("clock")}24 ساعة · السبت–الخميس</small>' if d['h24'] else f'<small>{ic("clock")}صباحي ومسائي</small>'
     return f'<a class="card dc" href="/{s}/"><span class="ic">{ic(d["icon"])}</span><b>{E(d["name"])}</b>{sub}</a>'
 
 
@@ -414,7 +419,7 @@ def dept_rcard(s):
     d = DEPTS[s]
     top = (f'<img src="/packages/img/{d["photo"]}-s.webp" alt="" loading="lazy" width="360" height="480">' if d['photo']
            else '<span class="ph-ic"></span>')
-    h = f'<small class="h24">{ic("clock")}24 ساعة</small>' if d['h24'] else f'<small>{ic("clock")}صباحي ومسائي</small>'
+    h = f'<small class="h24">{ic("clock")}24 ساعة · السبت–الخميس</small>' if d['h24'] else f'<small>{ic("clock")}صباحي ومسائي</small>'
     return (f'<a class="card rc" href="/{s}/"><span class="top">{top}<span class="ic">{ic(d["icon"])}</span></span>'
             f'<span class="bd"><b>{E(d["name"])}</b><span>{E(BLURB[s])}</span>{h}</span></a>')
 
@@ -504,7 +509,7 @@ def book_sheet():
     deps = [dict(s=s, n=DEPTS[s]['name'], d=[d['name'] for d in DOC.values() if d['dept'] == s]) for s in DEPT_ORDER]
     rows = ''.join(
         f'<li><button type="button" data-pick="{s}"><span class="ic">{ic(DEPTS[s]["icon"])}</span><b>{E(DEPTS[s]["name"])}</b>'
-        f'<small>{"24 ساعة" if DEPTS[s]["h24"] else "صباحي ومسائي"}</small>{ic("left", "go")}</button></li>' for s in DEPT_ORDER)
+        f'<small>{"24 ساعة · السبت–الخميس" if DEPTS[s]["h24"] else "صباحي ومسائي"}</small>{ic("left", "go")}</button></li>' for s in DEPT_ORDER)
     rows += f'<li><button type="button" data-pick=""><span class="ic">{ic("info")}</span><b>لست متأكدًا من القسم</b><small>نوجّهك للقسم المناسب</small>{ic("left", "go")}</button></li>'
     chip = lambda g, v: f'<button type="button" class="bs-c" data-g="{g}" aria-pressed="false">{v}</button>'
     return f'''<div class="bs" id="book-sheet" role="dialog" aria-modal="true" aria-labelledby="bs-t" hidden data-depts="{E(json.dumps(deps, ensure_ascii=False))}" data-wa="{WA}">
@@ -581,7 +586,7 @@ def build_home():
     docs = list(DOC.values())
     wa_book = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
     slides = [
-        dict(kick='ينبع البحر · شارع عمر بن الخطاب', h='<p class="h h1n" aria-hidden="true">مجمع الشفاء الطبي <b class="b24"><i aria-hidden="true"></i>24 ساعة</b></p>',
+        dict(kick='ينبع البحر · شارع عمر بن الخطاب', h='<p class="h h1n" aria-hidden="true">مجمع الشفاء الطبي <b class="b24"><i aria-hidden="true"></i>24 ساعة · السبت–الخميس</b></p>',
              p='طب عام وطوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس، وعيادات تخصصية للكبار والأطفال تحت سقف واحد.',
              img='gp', cap='الطب العام', b2=('/departments/', 'تعرّف على الأقسام', 'hosp')),
         dict(kick='عيادات تخصصية', h='<p class="h">ثلاثة عشر قسمًا وعيادة<span>في مكان واحد بينبع</span></p>',
@@ -590,7 +595,7 @@ def build_home():
         dict(kick='الجلدية والتجميل والليزر', h='<p class="h">ليزر وبوتوكس وفيلر<span>بأسعار معتمدة ومنشورة</span></p>',
              p='ليزر إزالة الشعر للنساء والرجال، والبوتوكس والفيلر، وجلسات النضارة، مع إمكانية التقسيط عبر تابي وتمارا.',
              img='laser', cap='الليزر', b2=('/offers/laser/', 'أسعار الليزر', 'file')),
-        dict(kick='المختبر 24 ساعة', h='<p class="h">باقات التحاليل<span>بالسعر والكود</span></p>',
+        dict(kick='المختبر 24 ساعة · السبت–الخميس', h='<p class="h">باقات التحاليل<span>بالسعر والكود</span></p>',
              p='صورة الدم والسكر ووظائف الكلى والكبد والغدة الدرقية والفيتامينات، في مختبر يعمل 24 ساعة من السبت إلى الخميس.',
              img='lab', cap='المختبر', b2=('/lab/packages/', 'باقات التحاليل', 'lab')),
     ]
@@ -606,9 +611,9 @@ def build_home():
                f'<a class="btn lnk" href="{s["b2"][0]}">{E(s["b2"][1])} {ic("left")}</a></div>'
                '</div></div>')
     dots = ''.join(f'<button type="button" aria-label="الشريحة {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(len(slides)))
-    hero = f'''<section class="wh" aria-label="مجمع الشفاء" aria-roledescription="عرض شرائح" data-slider><h1 class="sr-only">مجمع الشفاء الطبي في ينبع · مفتوح 24 ساعة</h1>{sl}
+    hero = f'''<section class="wh" aria-label="مجمع الشفاء" aria-roledescription="عرض شرائح" data-slider><h1 class="sr-only">مجمع الشفاء الطبي في ينبع · مفتوح 24 ساعة من السبت إلى الخميس</h1>{sl}
 <div class="wrap wh-dots"><div class="dots">{dots}</div><button type="button" class="sl-pause" aria-pressed="false" aria-label="إيقاف العرض التلقائي"><i class="fi" aria-hidden="true"></i></button></div></section>
-<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>ساعة</small></b><span>طوارئ ومختبر وأشعة</span></div>
+<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>ساعة</small></b><span>طوارئ ومختبر وأشعة · السبت–الخميس</span></div>
 <div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>قسمًا وعيادة</span></div>
 <div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>طبيبًا وطبيبة</span></div></div>
 '''

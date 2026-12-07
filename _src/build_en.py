@@ -92,7 +92,7 @@ def footer():
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     book = wa_link(BOOK_MSG)
     return f'''<div class="v2k"><footer class="fo"><div class="wrap fo-g">
-<div><img src="/assets/logo.svg" alt="{en.NAME}" width="120" height="50" loading="lazy"><p>{en.NAME}<br>{E(en.ADDRESS)}</p><div class="fo-s">{soc}</div></div>
+<div><img src="/assets/logo.svg" alt="{en.NAME}" width="120" height="50" loading="lazy"><p>{en.NAME}<br>{E(en.ADDRESS)}</p><div class="fo-cb"><span>A healthcare facility accredited by</span><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="208" height="70" loading="lazy" decoding="async"></div><div class="fo-s">{soc}</div></div>
 <div><b>Contact</b><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a><a href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer">WhatsApp <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">Location on the map</a></div>
 <div><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></div>
 <div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/packages/" hreflang="ar">Packages &amp; prices (Arabic)</a></div>
@@ -251,7 +251,7 @@ def rail(items_html, label):
 
 def dept_card(s):
     d, a = D[s], AR_DEPTS[s]
-    sub = f'<small class="h24">{ic("clock")}24 hours</small>' if a['h24'] else f'<small>{ic("clock")}Mornings and evenings</small>'
+    sub = f'<small class="h24">{ic("clock")}24 hours · Sat–Thu</small>' if a['h24'] else f'<small>{ic("clock")}Mornings and evenings</small>'
     return f'<a class="card dc" href="/en/{s}/"><span class="ic">{ic(a["icon"])}</span><b>{E(d["name"])}</b>{sub}</a>'
 
 
@@ -263,7 +263,7 @@ def dept_rcard(s):
     d, a = D[s], AR_DEPTS[s]
     top = (f'<img src="/packages/img/{a["photo"]}-s.webp" alt="" loading="lazy" width="360" height="480">' if a['photo']
            else f'<span class="ph-ic">{ic(a["icon"])}</span>')
-    h = f'<small class="h24">{ic("clock")}24 hours</small>' if a['h24'] else f'<small>{ic("clock")}Mornings and evenings</small>'
+    h = f'<small class="h24">{ic("clock")}24 hours · Sat–Thu</small>' if a['h24'] else f'<small>{ic("clock")}Mornings and evenings</small>'
     return (f'<a class="card rc" href="/en/{s}/"><span class="top">{top}<span class="ic">{ic(a["icon"])}</span></span>'
             f'<span class="bd"><b>{E(d["name"])}</b><span>{E(d["blurb"])}</span>{h}</span></a>')
 
@@ -496,7 +496,7 @@ def build_home():
 
     vfaq, vld = v2_faq()
     page('/en/', 'Al Shifa Medical Complex – Medical Centre and Emergency in Yanbu',
-         'Al Shifa Medical Complex in Yanbu: general practice, emergency, laboratory and radiology 24 hours from Saturday to Thursday and on Friday from 4 pm, plus dental, dermatology, laser, gynaecology and eye clinics. Call 014 322 5499.',
+         'Al Shifa Medical Complex in Yanbu: general practice, emergency, lab and radiology 24 hours Sat–Thu, Friday from 4 pm, and specialist clinics. Call 014 322 5499.',
          k(v2_hero()) + k(v2_services()) + pk + dr + ins + k(v2_reviews()) + k(vfaq) + k(v2_booking()) + k(v2_contact()) + k(v2_cta()),
          ld=vld, clinic=True)
 
@@ -507,7 +507,7 @@ def build_departments_hub():
                      chips=live_chip(), vis=visual(icon='hosp'))
     body += f'<section class="sec" style="padding-top:12px"><div class="wrap">{dept_grid()}</div></section>' + booking()
     page('/en/departments/', 'Departments and Clinics | Al Shifa Medical Complex – Yanbu',
-         'Departments at Al Shifa Medical Complex in Yanbu: general practice and emergency, internal medicine, paediatrics, obstetrics and gynaecology, ophthalmology, ENT, orthopaedics, dermatology, dental and laboratory.',
+         'Departments at Al Shifa Medical Complex in Yanbu: general practice, emergency, internal medicine, paediatrics, gynaecology, eyes, ENT, skin, dental and lab.',
          body, crumbs=[('/en/', 'Home'), ('/en/departments/', 'Departments')])
 
 
@@ -548,7 +548,7 @@ def build_doctors():
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} doctors</span>', vis=visual(icon='doc'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/en/doctors/', 'Doctors at Al Shifa Medical Complex in Yanbu',
-         'Meet the doctors at Al Shifa Medical Complex in Yanbu: specialty, main services and working days, and book your appointment on WhatsApp.',
+         'Meet the doctors at Al Shifa Medical Complex in Yanbu: each doctor\'s specialty, main services and working days, and book your appointment on WhatsApp.',
          body, crumbs=[('/en/', 'Home'), ('/en/doctors/', 'Doctors')])
     for d in DOC.values():
         e, dep = DE[d['slug']], D[d['dept']]
@@ -586,7 +586,7 @@ def build_doctors():
                'telephone': PHONE_TEL, 'jobTitle': e['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': e['hl']}]
         if d['x'].get('photo'):
             ld[0]['image'] = f'{SITE}/assets/doctors/{d["x"]["photo"]}.webp'
-        desc = e['bio'] if len(e['bio']) <= 158 else e['bio'][:155].rsplit(' ', 1)[0] + '…'
+        desc = e['bio'] if len(e['bio']) <= 160 else e['bio'][:159].rsplit(' ', 1)[0].rstrip(',;') + '…'
         page(f'/en/doctors/{d["slug"]}/', f'{e["short"]} – {e["title"]}, Yanbu | Al Shifa', desc,
              head + prof + more + booking(pre_doc=d['slug']), ld=ld,
              crumbs=[('/en/', 'Home'), ('/en/doctors/', 'Doctors'), (f'/en/doctors/{d["slug"]}/', e['short'])])
@@ -611,7 +611,7 @@ def build_about():
 <section class="sec"><div class="wrap"><div class="st"><div><span class="kick">Departments</span><h2>Our departments</h2></div></div>{dept_grid()}</div></section>'''
     body += booking()
     page('/en/about/', 'About Al Shifa Medical Complex in Yanbu',
-         'Al Shifa Medical Complex, Omar Ibn Al-Khattab Street, Yanbu: general practice, emergency, laboratory and radiology 24 hours from Saturday to Thursday, and 13 departments and clinics. Medical insurance accepted; instalments with Tabby and Tamara.',
+         'Al Shifa Medical Complex on Omar Ibn Al-Khattab Street, Yanbu: general practice, emergency, lab and radiology 24 hours Sat–Thu, and 13 departments and clinics.',
          body, crumbs=[('/en/', 'Home'), ('/en/about/', 'About us')], clinic=True)
 
 
@@ -692,7 +692,7 @@ def build_faq():
     ld = [{'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in allq]}]
     body += booking()
     page('/en/faq/', 'FAQ – Al Shifa Medical Complex in Yanbu',
-         'Frequently asked questions about Al Shifa Medical Complex in Yanbu: booking, opening hours, insurance, instalments with Tabby and Tamara, and department questions.',
+         'Frequently asked questions about Al Shifa Medical Complex in Yanbu: booking, opening hours, insurance, instalments with Tabby and Tamara, and departments.',
          body, ld=ld, crumbs=[('/en/', 'Home'), ('/en/faq/', 'FAQ')])
 
 

@@ -88,7 +88,7 @@ def showcase():
             groups = list(SVC.get('الفحوصات الطبية للعمالة والرخص', {}))[:4]
         chips = ''.join(f'<li>{E(g)}</li>' for g in groups)
         nd = sum(1 for x in DOC.values() if x['dept'] == s)
-        meta = ('24 ساعة' if d['h24'] else 'صباحي ومسائي') + (f' · {nd} {"طبيب" if nd < 3 else "أطباء"}' if nd else '')
+        meta = ('24 ساعة · السبت–الخميس' if d['h24'] else 'صباحي ومسائي') + (f' · {nd} {"طبيب" if nd < 3 else "أطباء"}' if nd else '')
         cards += (f'<div class="sc-c" data-i="{i}"><p class="sc-m">{E(meta)}</p><h3>{E(d["name"])}</h3>'
                   f'{f"<ul class=chips>{chips}</ul>" if chips else ""}<p>{E(d.get("desc", ""))}</p>'
                   f'<a class="lk" href="/{s}/">تفاصيل القسم {arrow()}</a></div>')
