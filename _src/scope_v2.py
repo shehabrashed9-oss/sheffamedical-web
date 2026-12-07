@@ -19,6 +19,8 @@ def one(s):
         return s
     if s.startswith(DARK):
         rest = s[len(DARK):]
+        if re.fullmatch(r'\s*(html|body)', rest):  # dark page ground -> dark .v2k ground
+            return f'{DARK} {P}'
         return f'{DARK} {P}' + (rest if rest.startswith((' ', ':')) or not rest else ' ' + rest)
     if s.startswith(':root'):
         return P + s[5:]

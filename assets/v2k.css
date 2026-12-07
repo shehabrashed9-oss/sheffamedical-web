@@ -401,7 +401,7 @@ html:not(.drs-on) .v2k .drs-t{transform:none}
 .v2k .ofs{padding-top:60px}
 .v2k .ofs-h{flex-direction:column;align-items:start;gap:8px}}
 [data-theme="dark"] .v2k{--ink:#E9EEF2;--ink2:#A8B5C0;--mut:#7E8C98;--line:#26313B;--card:#18212A;--blue:#5AB4EC;color-scheme:dark}
-[data-theme="dark"] .v2k body{background:#0D1318}
+[data-theme="dark"] .v2k{background:#0D1318}
 [data-theme="dark"] .v2k .nv{background:rgba(255,255,255,.94);color:#0E1620}
 [data-theme="dark"] .v2k .nv-l{color:#4A5866}
 [data-theme="dark"] .v2k .nv-l a:hover,[data-theme="dark"] .v2k .nv-l a[aria-current="page"],[data-theme="dark"] .v2k .nv-mb[aria-expanded="true"]{color:#0E1620}

@@ -2035,3 +2035,5 @@ body::before{display:none !important}
 @media (max-width:900px){.v2k .hx-cb{background:#0B2A42;padding:12px 16px;border-radius:18px;text-shadow:none;color:#fff}}
 /* WCAG AA for the v2 parts in light mode: grey text #7D8B97 -> #5F6E7A, blue #1F86C8 -> #1A74AE (white on blue 5:1); dark mode keeps its own tokens */
 .v2k{--mut:#5F6E7A;--blue:#1A74AE}
+/* dark mode: v2 blue pills turn light blue, so their label goes dark to stay readable */
+[data-theme="dark"] .v2k .pill{color:#0D1318}
