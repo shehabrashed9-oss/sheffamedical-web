@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2f'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2g'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -153,7 +153,7 @@ def cta():
 <p class="sub">{E(ADDRESS)} · مفتوح 24 ساعة</p>
 <div class="ct-b"><a class="pill" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_cta">{WA_I} احجز عبر واتساب</a>
 <a class="pill gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_cta">{ic("phone")} <bdi class="n">{PHONE}</bdi></a></div></div>
-<div class="wv" aria-hidden="true"><i></i><i></i><i></i></div></section>'''
+<div class="wv" aria-hidden="true"></div></section>'''
 
 
 def footer():

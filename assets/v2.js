@@ -86,4 +86,73 @@
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
     [].forEach.call(document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.drs .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.dr,.fq-l details,.ct-b,.sp-h'), function (el) { el.classList.add('rvl'); io.observe(el); });
   }
+
+  /* living wave at the bottom of the closing section: tall base + crests that bob on their own */
+  (function () {
+    var root = document.querySelector('.wv');
+    if (!root) return;
+    var COLOR = '#1F95E6', FILL = 0.5, W = 1440, PTS = 8, MARGIN = W * 0.18, TAU = Math.PI * 2;
+    var LAYERS = [
+      { wave: 400, opacity: 0.60, speed: 0.50, blur: 1.2, seed: 11 },
+      { wave: 300, opacity: 0.75, speed: 0.60, blur: 1.0, seed: 29 },
+      { wave: 150, amp: 80, opacity: 1.00, speed: 0.70, blur: 0.8, seed: 53 }
+    ];
+    var xs = [];
+    for (var i = 0; i <= PTS; i++) xs.push(-MARGIN + i * ((W + 2 * MARGIN) / PTS));
+    function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    var NS = 'http://www.w3.org/2000/svg';
+    var Ls = LAYERS.map(function (c, k) {
+      var r = rng(c.seed);
+      var pts = xs.map(function () { return { p1: r() * TAU, p2: r() * TAU, f1: 0.8 + r() * 0.4, f2: 0.8 + r() * 0.4 }; });
+      var d = document.createElement('div');
+      d.className = 'wv-l'; d.style.setProperty('--m', c.blur); d.style.opacity = c.opacity;
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.innerHTML = '<defs><linearGradient id="wvg' + k + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="0">' +
+        '<stop offset="0" stop-color="' + COLOR + '" stop-opacity="' + FILL + '"/><stop offset="1" stop-color="' + COLOR + '" stop-opacity="0"/></linearGradient></defs>' +
+        '<path fill="url(#wvg' + k + ')"/>';
+      d.appendChild(svg); root.appendChild(d);
+      return { c: c, pts: pts, d: d, svg: svg, g: svg.querySelector('linearGradient'), p: svg.querySelector('path'), h: 0, mean: 0, amp: 0 };
+    });
+    function layout() {
+      var base = innerWidth <= 600 ? 250 : 200;
+      Ls.forEach(function (L) {
+        L.h = base + L.c.wave; L.mean = L.c.wave * 0.5;
+        L.amp = L.c.amp != null ? L.c.amp : L.c.wave * 0.45;
+        L.d.style.height = L.h + 'px';
+        L.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + L.h);
+        L.g.setAttribute('y2', L.h);
+      });
+    }
+    function path(ys, h) {
+      var s = 'M ' + xs[0].toFixed(1) + ' ' + ys[0].toFixed(1);
+      for (var i = 0; i < xs.length - 1; i++) {
+        var x0 = i ? xs[i - 1] : xs[i], y0 = i ? ys[i - 1] : ys[i], x1 = xs[i], y1 = ys[i], x2 = xs[i + 1], y2 = ys[i + 1];
+        var x3 = i + 2 < xs.length ? xs[i + 2] : x2, y3 = i + 2 < ys.length ? ys[i + 2] : y2;
+        s += ' C ' + (x1 + (x2 - x0) / 6).toFixed(1) + ' ' + (y1 + (y2 - y0) / 6).toFixed(1) + ' ' +
+          (x2 - (x3 - x1) / 6).toFixed(1) + ' ' + (y2 - (y3 - y1) / 6).toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+      }
+      return s + ' L ' + xs[xs.length - 1].toFixed(1) + ' ' + h + ' L ' + xs[0].toFixed(1) + ' ' + h + ' Z';
+    }
+    function frame(t) {
+      Ls.forEach(function (L) {
+        var sp = L.c.speed;
+        var ys = L.pts.map(function (q) {
+          return L.mean + L.amp * (0.62 * Math.sin(t * sp * q.f1 + q.p1) + 0.38 * Math.sin(t * sp * 1.62 * q.f2 + q.p2));
+        });
+        L.p.setAttribute('d', path(ys, L.h));
+      });
+    }
+    layout(); addEventListener('resize', layout);
+    if (RM) { frame(0); return; }
+    var on = false, raf = 0, vis = true;
+    function loop(now) { frame(now / 1000); raf = requestAnimationFrame(loop); }
+    function start() { if (!on && vis && !document.hidden) { on = true; raf = requestAnimationFrame(loop); } }
+    function stop() { on = false; cancelAnimationFrame(raf); }
+    frame(0);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { vis = es[0].isIntersecting; vis ? start() : stop(); }).observe(root);
+    } else start();
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
+  })();
 })();
