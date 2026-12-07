@@ -2037,3 +2037,9 @@ body::before{display:none !important}
 .v2k{--mut:#5F6E7A;--blue:#1A74AE}
 /* dark mode: v2 blue pills turn light blue, so their label goes dark to stay readable */
 [data-theme="dark"] .v2k .pill{color:#0D1318}
+/* ui-ux-pro-max / landing-page-design: footer social icons get a 44px tap area */
+.v2k .fo-s{gap:0}.v2k .fo-s a{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+/* design-taste-frontend: sticky scroll stages use the small viewport height so phones' address bar does not make them jump */
+.v2k .hz-s,.v2k .drs-s{height:100svh}
+/* v2 footer on phones: columns may shrink and long lines (email) wrap, so the page never scrolls sideways */
+.v2k .fo-g>*{min-width:0}.v2k .fo a,.v2k .fo span,.v2k .fo b{overflow-wrap:anywhere}
