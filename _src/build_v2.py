@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, MAP_EMBED, WA, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2m'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2o'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -67,7 +67,7 @@ def hero():
 <h1 id="h1">رعاية <em>طبية متكاملة</em><br>في مكان واحد بينبع</h1>
 <div class="hx-g">
 <div class="hx-st"><span class="hx-ic" aria-hidden="true">{ic("clock")}</span><b class="n">24</b><span>ساعة يوميًا</span><small>طب عام وطوارئ ومختبر وأشعة</small></div>
-<div class="hx-mid"><figure class="hx-im"><img class="a" src="/packages/img/gp.webp" alt="طبيب عام يفحص مراجعًا في مجمع الشفاء" width="900" height="1612" fetchpriority="high"></figure><div class="hx-cb"><span>منشأة صحية معتمدة من</span><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="260" height="88" loading="lazy"></div></div>
+<div class="hx-mid"><figure class="hx-im"><img class="a" src="/packages/img/gp.webp" alt="طبيب عام يفحص مراجعًا في مجمع الشفاء" width="900" height="1612" fetchpriority="high"></figure><div class="hx-cb"><span>منشأة صحية معتمدة من</span><img src="/assets/brands/cbahi-t.png" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="512" height="167" loading="lazy"></div></div>
 <div class="hx-sd"><p>{len(DEPT_ORDER)} قسمًا وعيادة، و{len(DOC)} طبيبًا وطبيبة، وأسعار باقات منشورة قبل زيارتك.</p>
 <a class="pill" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_hero">احجز موعدك {arrow()}</a></div>
 </div>
