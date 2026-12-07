@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209t'  # cache-buster for site.css / site.js
+V = '20261209v'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -758,12 +758,12 @@ def build_doctors():
         yrs = f'<ul class="dfacts">{facts}</ul>'
         avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="320" height="320">' if x.get('photo')
                else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>')
-        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(tline(d))}</p>{yrs}</div></div>
+        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
+<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(d["title"])}</p>{yrs}
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a>
 <a class="btn gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="doctor">{ic("phone")}اتصال</a></div>
-<nav class="djump" aria-label="أقسام الملف"><a href="#about">نبذة</a><a href="#help">يساعدك في</a>{'<a href="#quals">المؤهلات والخبرة</a>' if (x.get('quals') or x.get('exp') or x.get('courses')) else ''}<a href="#times">المواعيد</a></nav></div></section>'''
+<nav class="djump" aria-label="أقسام الملف"><a href="#about">نبذة</a><a href="#help">يساعدك في</a>{'<a href="#quals">المؤهلات والخبرة</a>' if (x.get('quals') or x.get('exp') or x.get('courses')) else ''}<a href="#times">المواعيد</a></nav></div></div></div></section>'''
         tags = ''.join(f'<span>{E(t)}</span>' for t in d['hl'])
         def lst(h, items, icon):
             return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(i)}</span></li>' for i in items) + '</ul>' if items else ''

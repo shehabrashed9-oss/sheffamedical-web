@@ -1949,3 +1949,18 @@ html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 [data-theme="dark"] .drc.wc .yrb{background:#183020;border-color:#2F5E24}
 [data-theme="dark"] .drc.wc .yrb b{color:#9BD88A}[data-theme="dark"] .drc.wc .yrb span{color:#CDEBC3}
 [data-theme="dark"] .drc.wc .dt p .si,[data-theme="dark"] .drc.wc .tt{color:#9BD88A}
+/* doctor profile header: big photo beside the details */
+.ph .dhero{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
+.ph .dhero .dhi{min-width:0}
+.ph .dhero img.avx.dph{width:300px;height:360px;border-radius:28px;object-fit:cover;object-position:50% 20%;border:3px solid rgba(255,255,255,.9);box-shadow:0 30px 60px -24px rgba(0,0,0,.65),0 0 0 8px rgba(96,161,70,.18)}
+.ph .dhero span.avx{width:300px;height:360px;border-radius:28px;font-size:110px;display:grid;place-items:center}
+@media (max-width:899px){.ph .dhero{gap:24px}.ph .dhero img.avx.dph,.ph .dhero span.avx{width:220px;height:264px}}
+@media (max-width:599px){.ph .dhero{grid-template-columns:1fr;gap:18px;justify-items:start}
+  .ph .dhero img.avx.dph,.ph .dhero span.avx{width:100%;max-width:340px;height:auto;aspect-ratio:1/1.05;justify-self:center}
+  .ph .dhero span.avx{font-size:90px}}
+@media (max-width:599px){.ph .dhero .dhi{justify-self:stretch;width:100%}.ph .dhero img.avx.dph,.ph .dhero span.avx{max-width:280px}}
+/* profile photo shown whole: square frame matching the square source, no crop */
+.ph .dhero img.avx.dph{width:320px;height:320px;aspect-ratio:1;object-fit:contain;object-position:center;background:#E6F4FA}
+.ph .dhero span.avx{width:320px;height:320px}
+@media (max-width:899px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:240px;height:240px}}
+@media (max-width:599px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:100%;max-width:280px;height:auto;aspect-ratio:1}}

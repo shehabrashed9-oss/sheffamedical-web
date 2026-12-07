@@ -506,12 +506,12 @@ def build_doctors():
         avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="320" height="320">' if d['x'].get('photo')
                else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
-        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(tline(d))}</p>{yrs}</div></div>
+        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
+<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(e["title"])}</p>{yrs}
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}Book with {E(e["short"])}</a>
 <a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a>
 <a class="btn gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="doctor">{ic("phone")}Call</a></div>
-<nav class="djump" aria-label="Profile sections"><a href="#about">About</a><a href="#help">Can help with</a>{'<a href="#quals">Qualifications</a>' if (e.get('quals') or e.get('exp') or e.get('courses')) else ''}<a href="#times">Times</a></nav></div></section>'''
+<nav class="djump" aria-label="Profile sections"><a href="#about">About</a><a href="#help">Can help with</a>{'<a href="#quals">Qualifications</a>' if (e.get('quals') or e.get('exp') or e.get('courses')) else ''}<a href="#times">Times</a></nav></div></div></div></section>'''
         def lst(h, items, icon):
             return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(q)}</span></li>' for q in items) + '</ul>' if items else ''
         qs = lst('Qualifications', e.get('quals'), 'check') + lst('Experience', e.get('exp'), 'doc') + lst('Courses and certificates', e.get('courses'), 'file')
