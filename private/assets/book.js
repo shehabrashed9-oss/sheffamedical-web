@@ -27,7 +27,9 @@ if(bs){
     L.push('القسم: '+(S.dept?S.dept.n:'غير محدد، أرجو توجيهي'));if(S.doc)L.push('الطبيب: '+S.doc);
     L.push('الموعد المفضل: '+[S.day||'أقرب موعد',S.per].filter(Boolean).join('، '));
     var nm=nameI.value.trim();if(nm)L.push('الاسم: '+nm);return L.join('\n');}
-  function open(src){opener=src||document.activeElement;var hd=document.querySelector('.hd'),bg=document.querySelector('.burger');if(hd&&bg&&hd.dataset.open==='true'){bg.click();opener=bg;}S={dept:null,doc:'',day:'',per:''};nameI.value='';err.textContent='';
+  function open(src){opener=src||document.activeElement;var hd=document.querySelector('.hd'),bg=document.querySelector('.burger');if(hd&&bg&&hd.dataset.open==='true'){bg.click();opener=bg;}
+    /* v2 phone drawer: close it under the sheet, so closing the sheet lands on the page (focus goes back to the menu button) */
+    var nd=document.getElementById('nvd'),nb=document.querySelector('.nv-m');if(nd&&nb&&!nd.hidden){nb.click();opener=nb;}S={dept:null,doc:'',day:'',per:''};nameI.value='';err.textContent='';
     bs.querySelectorAll('.bs-c[aria-pressed="true"]').forEach(function(b){b.setAttribute('aria-pressed','false');});
     var pre=src&&(src.dataset.dept||''),pn=src&&(src.dataset.dn||''),pd=src&&(src.dataset.doc||'');
     DEPS.forEach(function(d){if(d.s===pre||(pn&&d.n===pn))S.dept=d;});
