@@ -26,6 +26,8 @@
     drs.style.height = (innerHeight + drMax) + 'px';
   }
   drSize();
+  function hzSize() { if (!hz || RM) return; hz.style.height = wide() ? '' : (innerHeight + Math.max(0, hzt.scrollWidth - innerWidth)) + 'px'; }
+  hzSize();
 
   /* department showcase */
   var names = show ? [].slice.call(show.querySelectorAll('.sc-l li')) : [];
@@ -60,12 +62,12 @@
   var tick = false;
   function frame() {
     tick = false;
-    if (hp && wide() && !RM) {
-      var d = clamp((prog(hero) - .15) / .55, 0, 1);
+    if (hp && !RM) {
+      var d = wide() ? clamp((prog(hero) - .15) / .55, 0, 1) : clamp(-hero.getBoundingClientRect().top / (hero.offsetHeight * .45), 0, 1);
       hp.style.setProperty('--d', d.toFixed(3)); hp.classList.toggle('dk', d > .45);
     }
     if (show && wide() && !RM) setDept(Math.min(names.length - 1, Math.floor(prog(show) * names.length)));
-    if (hz && hzt && wide() && !RM) {
+    if (hz && hzt && !RM) {
       var max = hzt.scrollWidth - innerWidth;
       hzt.style.setProperty('--x', (prog(hz) * Math.max(0, max)).toFixed(1) + 'px'); /* RTL: content overflows to the left, so move right */
     }
@@ -84,7 +86,7 @@
     steps.forEach(function (s) { var r = s.getBoundingClientRect(); s.classList.toggle('on', r.top < mid && r.bottom > innerHeight * .2); });
   }
   function req() { if (!tick) { tick = true; requestAnimationFrame(frame); } }
-  addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { cur = -1; drSize(); req(); });
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { cur = -1; drSize(); hzSize(); req(); });
   frame();
 
   /* doctors rail: drag with the mouse */

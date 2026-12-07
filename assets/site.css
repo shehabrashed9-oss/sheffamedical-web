@@ -2043,3 +2043,9 @@ body::before{display:none !important}
 .v2k .hz-s,.v2k .drs-s{height:100svh}
 /* v2 footer on phones: columns may shrink and long lines (email) wrap, so the page never scrolls sideways */
 .v2k .fo-g>*{min-width:0}.v2k .fo a,.v2k .fo span,.v2k .fo b{overflow-wrap:anywhere}
+/* phones: services rail pins and slides sideways with the scroll, like desktop (v2k.js sizes the section); reduced motion keeps the swipe row */
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){
+  body .v2k .hz{padding:0}
+  body .v2k .hz-s{position:sticky;top:0;height:100svh;justify-content:center;gap:24px}
+  body .v2k .hz-v{overflow:visible;scroll-snap-type:none}
+  body .v2k .hz-t{transform:translateX(var(--x,0px))!important}}
