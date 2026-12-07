@@ -1989,3 +1989,20 @@ body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-
 @media (max-width:599px){body::before{-webkit-mask-size:40px 40px;mask-size:40px 40px}}
 /* tinted section panels let the grid show through */
 html.js-tint .sbg{opacity:.6}
+
+/* Home doctors rail: one fixed rhythm per card so every row lines up
+   (photo · name in 2 lines · title in 2 lines · department · experience · book button at the foot). */
+.rail-tr:has(.drc.wc){align-items:stretch}
+.rail .drc.wc{display:flex;flex-direction:column;padding:10px}
+.rail .drc.wc .nm{padding:12px 2px 0;margin:0;text-align:center}
+.rail .drc.wc h3{font-size:15px;line-height:1.4;min-height:2.8em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+.rail .drc.wc .tt{margin-top:4px;font-size:12.5px;line-height:1.5;min-height:3em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+.rail .drc.wc .dt{margin:10px 0 12px;padding:10px 0 0;border-top:1px solid #EAF0F4}
+.rail .drc.wc .dtop{display:grid;grid-template-columns:1fr;gap:6px;min-height:76px;align-content:start;margin:0}
+.rail .drc.wc .dtop .dep{display:block;height:32px;line-height:30px;padding:0 10px;border-radius:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.rail .drc.wc .dtop .yrb{display:flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 10px;border-radius:10px;flex:none}
+.rail .drc.wc .yrb b{font-size:20px;white-space:nowrap}
+.rail .drc.wc .yrb span{font-size:11px;white-space:nowrap}
+.rail .drc.wc .bk{margin-top:auto;min-height:42px;font-size:14px;border-radius:12px}
+[data-theme="dark"] .rail .drc.wc .dt{border-color:#22323D}
+@media (max-width:599px){.rail .drc.wc .dtop{min-height:70px}.rail .drc.wc .dtop .dep{height:28px;line-height:26px;font-size:11px}.rail .drc.wc .dtop .yrb{height:36px}.rail .drc.wc .yrb b{font-size:18px}.rail .drc.wc .yrb span{font-size:10.5px}}
