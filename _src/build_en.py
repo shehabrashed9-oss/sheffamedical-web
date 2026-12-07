@@ -391,7 +391,6 @@ def build_home():
         pri = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
         sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(slides)}"{"" if i == 0 else " aria-hidden=\"true\""}>'
                f'<img class="bg" src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}>'
-               f'<div class="whf" aria-hidden="true"><img src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}></div>'
                f'<div class="wrap tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
                f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}Book now</a>'
                f'<a class="btn glass" href="{s["b2"][0]}">{E(s["b2"][1])}</a></div></div></div>')

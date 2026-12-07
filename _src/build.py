@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209z'  # cache-buster for site.css / site.js
+V = '20261210a'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -595,7 +595,6 @@ def build_home():
         pri = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
         sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="شريحة" aria-label="{i + 1} من {len(slides)}"{"" if i == 0 else " aria-hidden=\"true\""}>'
                f'<img class="bg" src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}>'
-               f'<div class="whf" aria-hidden="true"><img src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}></div>'
                f'<div class="wrap tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
                f'<div class="btns"><a class="btn wa" href="{wa_book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>احجز عبر واتساب</a>'
                f'<a class="btn glass" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="hero">{ic("phone")}اتصل الآن</a>'
