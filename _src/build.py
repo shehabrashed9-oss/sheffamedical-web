@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210h'  # cache-buster for site.css / site.js
+V = '20261210i'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -208,7 +208,7 @@ def footer():
 <h2 style="margin-top:22px">تابعنا</h2><div class="soc">{soc}</div></div>
 </div><div class="bt"><span>© <span class="n">{date.today().year}</span> مجمع الشفاء الكامل الطبي العام، ينبع</span><span>أسعار الباقات غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span></div></div></footer>
 <nav class="dock" aria-label="تواصل سريع"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false"><i class="br" aria-hidden="true">&#xf1d2;</i><span>احجز عبر واتساب</span></button>
-<a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="اتصل بنا {PHONE}">{ic("phone")}<span>اتصال</span></a></nav>
+<a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="اتصال {PHONE}">{ic("phone")}<span>اتصال</span></a></nav>
 {book_sheet()}
 {wa_fab()}'''
 

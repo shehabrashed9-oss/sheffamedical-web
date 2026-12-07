@@ -1,5 +1,5 @@
 /* Three-step booking sheet (ported from the v2 trial). Colours follow the current site tokens. */
-.bs{--paper:#fff;--line2:rgba(11,42,66,.2);--mist:#F1F6F9;--navy:var(--pr,#1D6A90);--go:#3F8A31;--goh:#33731F;--skyt:var(--pr,#1D6A90);--ease:cubic-bezier(.16,1,.3,1)}
+.bs{--paper:#fff;--line2:rgba(11,42,66,.2);--mist:#F1F6F9;--navy:var(--pr,#1D6A90);--go:#33742A;--goh:#2A6222;--skyt:var(--pr,#1D6A90);--ease:cubic-bezier(.16,1,.3,1)}
 .bs{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 .bs[hidden]{display:none}
 .bs-scrim{position:absolute;inset:0;background:rgba(6,22,35,.55);animation:bs-f .25s ease-out}

@@ -2006,3 +2006,16 @@ html.js-tint .sbg{opacity:.6}
 .rail .drc.wc .bk{margin-top:auto;min-height:42px;font-size:14px;border-radius:12px}
 [data-theme="dark"] .rail .drc.wc .dt{border-color:#22323D}
 @media (max-width:599px){.rail .drc.wc .dtop{min-height:70px}.rail .drc.wc .dtop .dep{height:28px;line-height:26px;font-size:11px}.rail .drc.wc .dtop .yrb{height:36px}.rail .drc.wc .yrb b{font-size:18px}.rail .drc.wc .yrb span{font-size:10.5px}}
+
+/* ---- design-tools pass (impeccable detect + accesslint + avoid-ai-design): WCAG AA contrast and minimum text sizes ---- */
+:root{--grnd:#33742A}
+[data-theme="dark"]{--grnd:#8BCB6F}
+.tb-cta,.pkm .bdg.best,.b24{background:#33742A}
+.tb-cta:hover{background:#2A6222}
+.ft .soc a:hover{background:#33742A}
+.fab-hd{background:#167A37}
+.ft .cl small,.ft .bt{color:#A7B8C6}
+.ws b small{font-size:max(12px,.5em)}
+.rail .drc .dep{font-size:12px}
+@media (max-width:599px){.drg .drc.wc .dtop .dep{font-size:12px}.rail .drc.wc .yrb span{font-size:11.5px}}
+.dots button{transition:transform .3s var(--ease),background .3s}
