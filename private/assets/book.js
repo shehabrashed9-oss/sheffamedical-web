@@ -49,8 +49,9 @@ if(bs){
     if(t.closest('[data-next]')){go(3);return;}
     if(t.closest('.bs-back')){go(cur-1);return;}
     if(t.closest('[data-send]')){var u='https://wa.me/'+WA+'?text='+encodeURIComponent(msg());waLink.href=u;
-      dl.push({event:'contact_click',channel:'whatsapp',link_url:u,page_section:'book_sheet'});
-      dl.push({event:'booking_submit',department:S.dept?S.dept.n:'',doctor:S.doc});
+      /* analytics get the bare WhatsApp address only: the message holds the patient's name */
+      dl.push({event:'contact_click',channel:'whatsapp',link_url:'https://wa.me/'+WA,page_section:'book_sheet'});
+      dl.push({event:'booking_submit',department:S.dept?S.dept.n:''});
       window.open(u,'_blank','noopener');go(4);}
   });
   document.addEventListener('keydown',function(e){if(bs.hidden)return;

@@ -40,7 +40,7 @@ document.querySelectorAll('[data-live]').forEach(function(el){
 document.addEventListener('click',function(e){
   var a=e.target.closest('a[data-ch]');if(!a)return;
   var c=a.dataset.ch;
-  dl.push({event:(c==='whatsapp'||c==='phone')?'contact_click':'social_click',channel:c,link_url:a.href,page_section:a.dataset.sec||'',package_name:a.dataset.pk||''});
+  dl.push({event:(c==='whatsapp'||c==='phone')?'contact_click':'social_click',channel:c,link_url:a.href.split('?')[0],page_section:a.dataset.sec||'',package_name:a.dataset.pk||''});
 });
 
 /* package tabs: bring the current tab into view (physical delta, so it works in RTL and LTR) */
