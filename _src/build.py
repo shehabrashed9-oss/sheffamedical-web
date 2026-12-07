@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210a'  # cache-buster for site.css / site.js
+V = '20261210c'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -576,7 +576,7 @@ def build_home():
     docs = list(DOC.values())
     wa_book = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
     slides = [
-        dict(kick=f'ينبع البحر · {ADDRESS}', h='<p class="h h1n" aria-hidden="true">مجمع الشفاء الطبي <b class="b24"><i aria-hidden="true"></i>24 ساعة</b></p>',
+        dict(kick='ينبع البحر · شارع عمر بن الخطاب', h='<p class="h h1n" aria-hidden="true">مجمع الشفاء الطبي <b class="b24"><i aria-hidden="true"></i>24 ساعة</b></p>',
              p='طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال تحت سقف واحد.',
              img='gp', cap='الطب العام', b2=('/departments/', 'تعرّف على الأقسام', 'hosp')),
         dict(kick='عيادات تخصصية', h='<p class="h">ثلاثة عشر قسمًا وعيادة<span>في مكان واحد بينبع</span></p>',

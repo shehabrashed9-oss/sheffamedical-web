@@ -373,7 +373,7 @@ def packages_link(keys=None):
 def build_home():
     docs = list(DOC.values())
     slides = [
-        dict(kick=f'Yanbu · {en.ADDRESS}', h='<h1 class="h1n">Al Shifa Medical Complex <b class="b24"><i aria-hidden="true"></i>24 hours</b></h1>',
+        dict(kick='Yanbu · Omar Ibn Al-Khattab Street', h='<h1 class="h1n">Al Shifa Medical Complex <b class="b24"><i aria-hidden="true"></i>24 hours</b></h1>',
              p='General practice, emergency, laboratory and radiology around the clock, and specialist clinics for adults and children under one roof.',
              img='obgyn', b2=('/en/departments/', 'Explore our departments')),
         dict(kick='Specialist clinics', h='<p class="h">Thirteen departments and clinics<span>in one place in Yanbu</span></p>',

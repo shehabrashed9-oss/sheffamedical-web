@@ -1979,3 +1979,9 @@ html.hx-sdt .wh .sl .bg{animation-name:none}
 @keyframes b3d{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.12) translate(-2%,-1%)}}
 .ab-ph.b3d figcaption{background:rgba(11,42,66,.82)}
 @media (prefers-reduced-motion:reduce){.ab-ph.b3d img{animation:none}}
+/* hero: fine grid over the photo, strongest top-right, fading out toward the text and the bottom */
+.wh .sl::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.2) 1px,transparent 1px);
+  background-size:56px 56px;background-position:center center;
+  -webkit-mask-image:radial-gradient(120% 90% at 50% 30%,#000 20%,transparent 80%);mask-image:radial-gradient(120% 90% at 50% 30%,#000 20%,transparent 80%)}
+@media (max-width:599px){.wh .sl::before{background-size:40px 40px}}
