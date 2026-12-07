@@ -1964,3 +1964,5 @@ html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 .ph .dhero span.avx{width:320px;height:320px}
 @media (max-width:899px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:240px;height:240px}}
 @media (max-width:599px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:100%;max-width:280px;height:auto;aspect-ratio:1}}
+.rv .rvtr{display:block;margin-top:8px;font-size:11.5px;color:#6B7F8E}
+[data-theme="dark"] .rv .rvtr{color:#9FB3C2}

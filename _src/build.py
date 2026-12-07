@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209w'  # cache-buster for site.css / site.js
+V = '20261209y'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -639,10 +639,10 @@ def build_home():
 <div class="paylg"><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>
 <p>قسّط قيمة خدماتك على دفعات عبر تابي وتمارا. اسألنا عن الخدمات المتاحة للتقسيط.</p>
 <a class="btn pri" href="{wa_link("السلام عليكم، أرغب في الاستفسار عن التقسيط عبر تابي أو تمارا.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments"><i class="br" aria-hidden="true">&#xf1d2;</i>استفسر عن التقسيط</a></div></div>
-</div><div class="insw"><h3>شركات التأمين المتعاقد معها <small>21 شركة</small></h3>{ins_logos()}<p class="insnote">لم تجد شركتك؟ <a href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">اسألنا على واتساب</a></p></div></div></section>'''
+</div><div class="insw"><h3>شركات التأمين المتعاقد معها <small>{NINS} شركة</small></h3>{ins_logos()}<p class="insnote">لم تجد شركتك؟ <a href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">اسألنا على واتساب</a></p></div></div></section>'''
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span><b><bdi>{E(n)}</bdi></b><small>{E(w)} · خرائط جوجل</small></span></div>'
-                 f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote dir="auto" lang="en">{E(t)}</blockquote></figure>' for n, w, t in REVIEWS)
+                 f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote>{E(ta)}</blockquote><small class="rvtr">مترجمة من الإنجليزية</small></figure>' for n, w, t, ta in REVIEWS)
     revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("آراء المراجعين", "تقييمات جوجل", "", (MAPS, "كل التقييمات على جوجل"))}'
             f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>من 941 تقييمًا على جوجل</small></a>{rail(rv, "تقييمات جوجل")}</div></section>')
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
@@ -909,7 +909,8 @@ def ins_logos(lang='ar'):
         inner = (f'<img src="/assets/insurers/{f.name}?v={V}" alt="{alt}" width="140" height="56" loading="lazy" decoding="async">'
                  if f else f'<span class="insn">{E(name)}</span>')
         return f'<li title="{E(name)}">{inner}</li>'
-    rows = [INSURERS[:11], INSURERS[11:]]
+    h = (len(INSURERS) + 1) // 2
+    rows = [INSURERS[:h], INSURERS[h:]]
     label = 'شركات التأمين المتعاقد معها' if lang == 'ar' else 'Contracted insurers'
     pause = 'إيقاف الحركة' if lang == 'ar' else 'Pause'
     out = ''
@@ -934,7 +935,7 @@ def build_insurance():
 <div class="card ic-card"><span class="ic">{ic("file")}</span><h3>أسعار واضحة</h3><p>أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، وهي غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi>.</p>
 <a class="btn wa" style="margin-top:12px" href="/packages/">الباقات والأسعار {ic("left")}</a></div>
 </div></div></section>'''
-    body += f'<section class="sec"><div class="wrap">{sec_head("التأمين الطبي", "شركات التأمين المتعاقد معها", "نتعاقد مع 21 شركة تأمين. التغطية تختلف حسب فئة الوثيقة والخدمة، فتأكد منها معنا قبل الزيارة.")}{ins_logos()}</div></section>'
+    body += f'<section class="sec"><div class="wrap">{sec_head("التأمين الطبي", "شركات التأمين المتعاقد معها", f"نتعاقد مع {NINS} شركة تأمين. التغطية تختلف حسب فئة الوثيقة والخدمة، فتأكد منها معنا قبل الزيارة.")}{ins_logos()}</div></section>'
     faq, fld = faq_block([FAQ_INS, FAQ_TABBY, FAQ_VAT])
     body += faq + booking()
     page('/insurance/', 'التأمين الطبي والتقسيط – مجمع الشفاء الكامل الطبي في ينبع', 'مجمع الشفاء الكامل الطبي في ينبع يقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا. تأكد من تغطيتك على واتساب 054 558 0231.',
@@ -957,7 +958,7 @@ def build_portal():  # /e-services/ (the real patient portal is a later phase)
     items = [
         ('cal', 'احجز موعدًا', 'اختر القسم والطبيب واليوم المناسب، وتصلنا رسالتك على واتساب لتأكيد الموعد.', 'ابدأ الحجز', '#book', ''),
         ('info', 'المساعد الفوري', 'إجابات سريعة عن مواعيد العمل والأقسام والأطباء والتأمين، على مدار الساعة.', 'افتح المساعد', None, ''),
-        ('shield', 'تأكد من تغطية التأمين', 'نتعاقد مع 21 شركة تأمين. أرسل اسم شركتك والخدمة، ونؤكد لك التغطية قبل الزيارة.', 'اسأل على واتساب',
+        ('shield', 'تأكد من تغطية التأمين', f'نتعاقد مع {NINS} شركة تأمين. أرسل اسم شركتك والخدمة، ونؤكد لك التغطية قبل الزيارة.', 'اسأل على واتساب',
          wa_link('السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: '), ext + ' data-ch="whatsapp" data-sec="e_services"'),
         ('file', 'الباقات والأسعار', 'أسعار الباقات المعتمدة بكود كل باقة، مع إمكانية التقسيط عبر تابي وتمارا.', 'عرض الباقات', '/packages/', ''),
         ('users', 'ابحث عن طبيب', 'تعرّف على أطباء المجمع وتخصصاتهم وأيام عملهم، واحجز مع الطبيب الذي تريده.', 'كل الأطباء', '/doctors/', ''),

@@ -147,9 +147,12 @@ INSURERS = [
     ('metlife', 'ميتلايف', 'MetLife'),
     ('aljazira', 'الجزيرة تكافل', 'Aljazira Takaful'),
     ('cigna', 'سيجنا', 'Cigna Healthcare'),
+    ('nextcare', 'نكست كير', 'NextCare'),
+    ('enayashamela', 'العناية الشاملة', 'TCS – Saudi Comprehensive Care'),
 ]
+NINS = len(INSURERS)
 
-FAQ_INS = ('هل تقبلون التأمين الطبي؟', 'نعم، نتعاقد مع 21 شركة تأمين، منها بوبا والتعاونية وميدغلف وملاذ وتكافل الراجحي. للتأكد من تغطية شركة التأمين للخدمة التي تحتاجها، تواصل معنا على الهاتف أو واتساب قبل الزيارة.')
+FAQ_INS = ('هل تقبلون التأمين الطبي؟', f'نعم، نتعاقد مع {NINS} شركة تأمين، منها بوبا والتعاونية وميدغلف وملاذ وتكافل الراجحي. للتأكد من تغطية شركة التأمين للخدمة التي تحتاجها، تواصل معنا على الهاتف أو واتساب قبل الزيارة.')
 FAQ_TABBY = ('هل يتوفر الدفع بالتقسيط؟', 'نعم، التقسيط متاح عبر تابي وتمارا.')
 FAQ_WHERE = ('أين يقع المجمع؟', 'في شارع عمر بن الخطاب، ينبع. يمكنك فتح الموقع على خرائط جوجل من أسفل الصفحة.')
 FAQ_BOOK = ('كيف أحجز موعدًا؟', 'عبر نموذج الحجز في هذه الصفحة، أو على واتساب 054 558 0231، أو بالاتصال على 014 322 5499. يتواصل معك فريق خدمة العملاء لتأكيد الموعد.')
@@ -364,13 +367,13 @@ svc('labor-checks/license', photo='labor', parent='labor-checks', icon='badge',
 
 
 # Google Maps reviews rated 5 stars, quoted as written (read from the clinic's Maps listing on 2026-12-06).
-# Names shortened to first name + initial.
+# Names shortened to first name + initial. 4th item: Arabic translation for the Arabic site (marked as translated, like Google does).
 REVIEWS = [
-    ('Hammad M.', 'قبل 5 أشهر', 'Dr. Madiha is absolutely wonderful. From the moment I walked in, She made me feel heard and valued. She took the time to listen to all of my concerns, explained my treatment plan in clear terms, and never made me feel rushed.'),
-    ('Bagz', 'قبل 11 شهرًا', 'All the staff from the receptionist, cleaners, insurance, x-ray and any department, to doctors, they are all very friendly, very hospitality.. you will feel comfortable and welcome.'),
-    ('Khalid H.', 'قبل 5 أشهر', 'I am always take treatment from doctor Ahmed almiad and he giving always good treatment and medicine I am so appreciate for him.'),
-    ('Sami A.', 'قبل 9 أشهر', 'So much pleased to get the hospitality from Bayan. She is Very friendly to the patients. And I’ve got all kinds of help to get my papers and approval of my medicines through her.'),
-    ('Mohamed', 'قبل سنة', 'A good experience especially the customer service Mrs Rahaf and Dr. Mahmoud Omar .. thanks for their kind help and support'),
-    ('Mohammed J.', 'قبل 4 أشهر', 'Mashallah very helpful and respect clien and nice very very wonderful person doctor MADIHA ELSAYED'),
-    ('W.', 'قبل سنة', 'Dr. Suhair is the best doctor I have dealt with in this complex. Thank you for her wonderful treatment and excellent service.'),
+    ('Hammad M.', 'قبل 5 أشهر', 'Dr. Madiha is absolutely wonderful. From the moment I walked in, She made me feel heard and valued. She took the time to listen to all of my concerns, explained my treatment plan in clear terms, and never made me feel rushed.', 'الدكتورة مديحة رائعة جدًا. منذ لحظة دخولي جعلتني أشعر بأنها تسمعني وتقدّرني. أخذت وقتها في الاستماع لكل مخاوفي، وشرحت خطة العلاج بوضوح، ولم تُشعرني أبدًا بالاستعجال.'),
+    ('Bagz', 'قبل 11 شهرًا', 'All the staff from the receptionist, cleaners, insurance, x-ray and any department, to doctors, they are all very friendly, very hospitality.. you will feel comfortable and welcome.', 'جميع الموظفين، من الاستقبال وعمال النظافة والتأمين والأشعة وكل الأقسام إلى الأطباء، ودودون جدًا ومضيافون جدًا.. ستشعر بالراحة والترحيب.'),
+    ('Khalid H.', 'قبل 5 أشهر', 'I am always take treatment from doctor Ahmed almiad and he giving always good treatment and medicine I am so appreciate for him.', 'أتعالج دائمًا عند الدكتور أحمد ميعاد، ودائمًا يعطيني علاجًا وأدوية جيدة، وأنا ممتن له كثيرًا.'),
+    ('Sami A.', 'قبل 9 أشهر', 'So much pleased to get the hospitality from Bayan. She is Very friendly to the patients. And I’ve got all kinds of help to get my papers and approval of my medicines through her.', 'سعدت كثيرًا بحسن الاستقبال من بيان. ودودة جدًا مع المرضى، وساعدتني في كل شيء لإنهاء أوراقي والحصول على موافقة أدويتي.'),
+    ('Mohamed', 'قبل سنة', 'A good experience especially the customer service Mrs Rahaf and Dr. Mahmoud Omar .. thanks for their kind help and support', 'تجربة جيدة، خصوصًا خدمة العملاء الأستاذة رهف والدكتور محمود عمر.. شكرًا لهم على مساعدتهم ودعمهم اللطيف.'),
+    ('Mohammed J.', 'قبل 4 أشهر', 'Mashallah very helpful and respect clien and nice very very wonderful person doctor MADIHA ELSAYED', 'ما شاء الله، متعاونة جدًا وتحترم المراجع ولطيفة، شخصية رائعة جدًا جدًا، الدكتورة مديحة السيد.'),
+    ('W.', 'قبل سنة', 'Dr. Suhair is the best doctor I have dealt with in this complex. Thank you for her wonderful treatment and excellent service.', 'الدكتورة سهير أفضل طبيبة تعاملت معها في هذا المجمع. شكرًا لها على علاجها الرائع وخدمتها الممتازة.'),
 ]
