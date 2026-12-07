@@ -154,12 +154,17 @@ i.sar{font-family:SAR;font-style:normal;line-height:1}
 @media (max-width:900px){.hz{height:auto;padding:90px 0 20px}.hz-s{position:relative;height:auto;gap:24px}
   .hz-v{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}.hz-t{transform:none!important;padding-inline:20px}.sv{width:280px;scroll-snap-align:start}}
 
-/* ---- doctors: draggable rail ---- */
-.drs{padding:40px 0 110px}
+/* ---- doctors: pinned while scrolling, the row slides sideways, then the page carries on ---- */
+.drs{position:relative}
+.drs-s{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .drs .row{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
-.drs-t{display:flex;gap:16px;overflow-x:auto;padding:4px max(24px,(100vw - 1200px)/2) 14px;scrollbar-width:none;scroll-snap-type:x proximity;cursor:grab}
-.drs-t::-webkit-scrollbar{display:none}
-.drs-t.dg{cursor:grabbing;scroll-snap-type:none}
+.drs-v{overflow:visible}
+.drs-t{display:flex;gap:16px;width:max-content;padding:4px max(24px,(100vw - 1200px)/2) 14px;transform:translateX(var(--x,0px));will-change:transform}
+/* without the scroll script (or with reduced motion) it is a plain swipe row */
+html:not(.drs-on) .drs{padding:40px 0 110px}
+html:not(.drs-on) .drs-s{position:relative;height:auto;overflow:visible}
+html:not(.drs-on) .drs-v{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+html:not(.drs-on) .drs-t{transform:none}
 .dr{flex:none;width:230px;display:grid;gap:2px;scroll-snap-align:start}
 .dr-p{aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--card);margin-bottom:12px;display:grid}
 .dr-p img{width:100%;height:100%;object-fit:cover;transition:filter .5s,transform .7s var(--ease)}

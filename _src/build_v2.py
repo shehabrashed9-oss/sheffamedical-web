@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2h'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2i'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -116,8 +116,8 @@ def doctors():
         yrs = d['x'].get('years', '')
         cards += (f'<a class="dr" href="/doctors/{d["slug"]}/"><span class="dr-p">{doc_av(d)}</span><b>{E(d["name"])}</b>'
                   f'<small>{E(d["title"])}</small>{f"<span class=dr-y>{E(yrs)} من الخبرة</span>" if yrs else ""}</a>')
-    return f'''<section class="drs" aria-labelledby="dr-h"><div class="wrap"><div class="row"><h2 id="dr-h" class="tt sm">أطباء المجمع</h2>
-<a class="lk" href="/doctors/">كل الأطباء {arrow()}</a></div></div><div class="drs-t" data-drag>{cards}</div></section>'''
+    return f'''<section class="drs" data-drs aria-labelledby="dr-h"><div class="drs-s"><div class="wrap"><div class="row"><h2 id="dr-h" class="tt sm">أطباء المجمع</h2>
+<a class="lk" href="/doctors/">كل الأطباء {arrow()}</a></div></div><div class="drs-v"><div class="drs-t">{cards}</div></div></div></section>'''
 
 
 def steps():
