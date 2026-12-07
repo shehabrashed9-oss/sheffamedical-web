@@ -372,3 +372,8 @@ window.addEventListener('resize',function(){target=Math.min(target,max());},{pas
 (function(){var d=document.querySelector('.nav-more');if(!d)return;
 document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false;});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus();}});})();
+/* floating 3D objects: gentle parallax while scrolling (skipped when reduced motion is on) */
+(function(){var els=[].slice.call(document.querySelectorAll('.fx'));if(!els.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var tick=false;function run(){tick=false;var h=innerHeight;els.forEach(function(e,i){var r=e.parentNode.getBoundingClientRect();if(r.bottom<-50||r.top>h+50)return;
+var k=(i%2?-.07:.09);e.style.transform='translate3d(0,'+((r.top+r.height/2-h/2)*k).toFixed(1)+'px,0)';});}
+addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run);}},{passive:true});run();})();
