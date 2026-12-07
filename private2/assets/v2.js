@@ -95,17 +95,77 @@
     el.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
   });
 
+  /* "more" menu in the nav */
+  var mb = document.querySelector('.nv-mb'), mp = document.getElementById('nvmore');
+  if (mb && mp) {
+    var setMore = function (o) { mb.setAttribute('aria-expanded', o); mp.hidden = !o; };
+    mb.addEventListener('click', function (e) { e.stopPropagation(); setMore(mp.hidden); });
+    document.addEventListener('click', function (e) { if (!mp.hidden && !mp.contains(e.target)) setMore(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !mp.hidden) { setMore(false); mb.focus(); } });
+  }
+
+  /* dark mode: same stored choice ('theme' in localStorage) as the main site */
+  var root = document.documentElement, tm = document.querySelector('meta[name="theme-color"]');
+  function syncTheme() {
+    var dk = root.dataset.theme === 'dark';
+    [].forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
+      b.setAttribute('aria-pressed', dk); var l = b.querySelector('span'); if (l) l.textContent = dk ? 'الوضع النهاري' : 'الوضع الليلي';
+    });
+    if (tm) tm.content = dk ? '#0D1318' : '#FFFFFF';
+  }
+  [].forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
+    b.addEventListener('click', function () {
+      var dk = root.dataset.theme !== 'dark';
+      if (dk) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+      try { localStorage.setItem('theme', dk ? 'dark' : 'light'); } catch (e) {}
+      syncTheme();
+    });
+  });
+  syncTheme();
+
+  /* booking form -> ready WhatsApp message (nothing is stored on the site) */
+  var bf = document.querySelector('form.bf2');
+  if (bf) {
+    var dep = bf.elements.dept, doc = bf.elements.doctor, docs = JSON.parse(bf.dataset.docs || '{}'), day = bf.elements.day;
+    var fillDocs = function () {
+      var list = docs[dep.value] || [], keep = doc.value;
+      doc.innerHTML = '<option value="">أي طبيب متاح</option>' + list.map(function (n) { return '<option>' + n + '</option>'; }).join('');
+      doc.value = list.indexOf(keep) > -1 ? keep : '';
+      doc.closest('.fd').hidden = !list.length;
+    };
+    dep.addEventListener('change', fillDocs); fillDocs();
+    var t = new Date(), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+    if (day) day.min = t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate());
+    var er = bf.querySelector('.er');
+    bf.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true' && String(e.target.value).trim()) { e.target.setAttribute('aria-invalid', 'false'); if (!bf.querySelector('[aria-invalid="true"]')) er.classList.remove('on'); } });
+    bf.addEventListener('change', function (e) { if (e.target === dep && dep.value) { dep.setAttribute('aria-invalid', 'false'); if (!bf.querySelector('[aria-invalid="true"]')) er.classList.remove('on'); } });
+    bf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = [];
+      [bf.elements.name, dep].forEach(function (el) { var ok = el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
+      if (bad.length) { er.classList.add('on'); bad[0].focus(); return; }
+      er.classList.remove('on');
+      var per = bf.querySelector('input[name="period"]:checked');
+      var L = ['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' + bf.elements.name.value.trim(), 'القسم: ' + dep.value];
+      if (doc.value) L.push('الطبيب: ' + doc.value);
+      if (day && day.value) L.push('اليوم المفضل: ' + day.value);
+      if (per) L.push('الفترة: ' + per.value);
+      var nt = bf.elements.notes.value.trim(); if (nt) L.push('ملاحظات: ' + nt);
+      (window.dataLayer = window.dataLayer || []).push({ event: 'contact_click', channel: 'whatsapp', form: 'booking', department: dep.value, page_section: 'v2_booking_form' });
+      window.open('https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
+    });
+  }
+
   /* reveal on scroll */
   if (!RM && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
-    [].forEach.call(document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.fq-l details,.ct-b,.sp-h'), function (el) { el.classList.add('rvl'); io.observe(el); });
+    [].forEach.call(document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.fq-l details,.ct-b,.sp-h,.co-h,.cc'), function (el) { el.classList.add('rvl'); io.observe(el); });
   }
 
   /* living wave at the bottom of the closing section: tall base + crests that bob on their own */
-  (function () {
-    var root = document.querySelector('.wv');
-    if (!root) return;
-    var COLOR = '#1F95E6', FILL = 0.5, W = 1440, PTS = 8, MARGIN = W * 0.18, TAU = Math.PI * 2;
+  /* each .wv can set its colour (data-color) and size (data-scale): blue under the closing section, green under the doctors */
+  [].forEach.call(document.querySelectorAll('.wv'), function (root, n) {
+    var COLOR = root.dataset.color || '#1F95E6', SC = parseFloat(root.dataset.scale || '1'), FILL = 0.5, W = 1440, PTS = 8, MARGIN = W * 0.18, TAU = Math.PI * 2;
     var LAYERS = [
       { wave: 400, opacity: 0.60, speed: 0.50, blur: 1.2, seed: 11 },
       { wave: 300, opacity: 0.75, speed: 0.60, blur: 1.0, seed: 29 },
@@ -122,17 +182,17 @@
       d.className = 'wv-l'; d.style.setProperty('--m', c.blur); d.style.opacity = c.opacity;
       var svg = document.createElementNS(NS, 'svg');
       svg.setAttribute('preserveAspectRatio', 'none');
-      svg.innerHTML = '<defs><linearGradient id="wvg' + k + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="0">' +
+      svg.innerHTML = '<defs><linearGradient id="wvg' + n + '-' + k + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="0">' +
         '<stop offset="0" stop-color="' + COLOR + '" stop-opacity="' + FILL + '"/><stop offset="1" stop-color="' + COLOR + '" stop-opacity="0"/></linearGradient></defs>' +
-        '<path fill="url(#wvg' + k + ')"/>';
+        '<path fill="url(#wvg' + n + '-' + k + ')"/>';
       d.appendChild(svg); root.appendChild(d);
       return { c: c, pts: pts, d: d, svg: svg, g: svg.querySelector('linearGradient'), p: svg.querySelector('path'), h: 0, mean: 0, amp: 0 };
     });
     function layout() {
-      var base = innerWidth <= 600 ? 250 : 200;
+      var base = (innerWidth <= 600 ? 250 : 200) * SC;
       Ls.forEach(function (L) {
-        L.h = base + L.c.wave; L.mean = L.c.wave * 0.5;
-        L.amp = L.c.amp != null ? L.c.amp : L.c.wave * 0.45;
+        L.h = base + L.c.wave * SC; L.mean = L.c.wave * SC * 0.5;
+        L.amp = (L.c.amp != null ? L.c.amp : L.c.wave * 0.45) * SC;
         L.d.style.height = L.h + 'px';
         L.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + L.h);
         L.g.setAttribute('y2', L.h);
@@ -168,5 +228,5 @@
       new IntersectionObserver(function (es) { vis = es[0].isIntersecting; vis ? start() : stop(); }).observe(root);
     } else start();
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : start(); });
-  })();
+  });
 })();
