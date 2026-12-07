@@ -1964,3 +1964,28 @@ html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 .ph .dhero span.avx{width:320px;height:320px}
 @media (max-width:899px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:240px;height:240px}}
 @media (max-width:599px){.ph .dhero img.avx.dph,.ph .dhero span.avx{width:100%;max-width:280px;height:auto;aspect-ratio:1}}
+.rv .rvtr{display:block;margin-top:8px;font-size:11.5px;color:#6B7F8E}
+[data-theme="dark"] .rv .rvtr{color:#9FB3C2}
+/* hero: full photo as before, centred, no sliding down on scroll; slow zoom from the centre */
+.wh .bg{object-position:center center;transform-origin:50% 50%}
+html.hx:not(.hx-sdt) .wh .sl .bg{translate:none}
+html.hx-sdt .wh .sl .bg{animation-name:none}
+@keyframes whkb{0%{transform:scale(1.02)}100%{transform:scale(1.1)}}
+.wh .sl.on .bg{animation:whkb 14s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.wh .sl.on .bg{animation:none}}
+/* about: 3D model of the building (with the Shifa sign), slow drift */
+.ab-ph.b3d{background:#E9DDCB}
+.ab-ph.b3d img{object-fit:cover;object-position:center 60%;animation:b3d 18s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes b3d{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.12) translate(-2%,-1%)}}
+.ab-ph.b3d figcaption{background:rgba(11,42,66,.82)}
+@media (prefers-reduced-motion:reduce){.ab-ph.b3d img{animation:none}}
+/* site-wide grid: the very bottom layer, fixed to the screen, so text, photos and cards scroll over it.
+   Lines are faint and take a blue -> sky -> green gradient (the colour is masked by the grid pattern) */
+body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background:linear-gradient(135deg,#1D6A90 0%,#8CD9F4 50%,#60A146 100%);
+  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
+  -webkit-mask-size:56px 56px;mask-size:56px 56px;-webkit-mask-position:center top;mask-position:center top}
+[data-theme="dark"] body::before{opacity:.14;background:linear-gradient(135deg,#8CD9F4 0%,#5DABC6 50%,#60A146 100%)}
+@media (max-width:599px){body::before{-webkit-mask-size:40px 40px;mask-size:40px 40px}}
+/* tinted section panels let the grid show through */
+html.js-tint .sbg{opacity:.6}

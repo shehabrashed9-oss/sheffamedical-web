@@ -101,7 +101,22 @@ document.querySelectorAll('[data-rail]').forEach(function(r){
   var tr=r.querySelector('.rail-tr'),pv=r.querySelector('.prev'),nx=r.querySelector('.next'),nav=r.querySelector('.rail-nav');
   if(!tr)return;
   if(pv&&nx)[pv,nx].forEach(function(b){b.addEventListener('click',function(){goX(tr,Math.max(0,pos(tr)+(+b.dataset.dir)*tr.clientWidth*.85));});});
-  scroller(tr,true,function(x,max){if(pv)pv.disabled=x<4;if(nx)nx.disabled=x>=max-4;if(nav)nav.hidden=max<=4;});
+  var mx=0;
+  scroller(tr,true,function(x,max){mx=max;if(pv)pv.disabled=x<4;if(nx)nx.disabled=x>=max-4;if(nav)nav.hidden=max<=4;});
+  /* autoplay: one card every 3.5s, back to the start at the end; paused while hovered, focused, touched, off screen or reduced motion */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var held=0,seen=false,until=0;
+  r.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')held|=1;});
+  r.addEventListener('pointerleave',function(){held&=~1;});
+  r.addEventListener('focusin',function(){held|=2;});r.addEventListener('focusout',function(){held&=~2;});
+  ['touchstart','wheel','pointerdown'].forEach(function(t){r.addEventListener(t,function(){until=Date.now()+8000;},{passive:true});});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;},{threshold:.3}).observe(r);else seen=true;
+  setInterval(function(){
+    if(held||!seen||document.hidden||Date.now()<until||mx<=4)return;
+    var c=tr.firstElementChild;if(!c)return;
+    var step=c.getBoundingClientRect().width+(parseFloat(getComputedStyle(tr).columnGap)||16);
+    var x=pos(tr);goX(tr,x>=mx-4?0:Math.min(mx,x+step));
+  },3500);
 });
 document.querySelectorAll('.pktabs .in').forEach(function(tr){scroller(tr,false);});
 

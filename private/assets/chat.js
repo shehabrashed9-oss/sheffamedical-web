@@ -12,7 +12,7 @@ var T=EN?{
   pickDept:'Which department would you like to book?',pickDoc:'Any preferred doctor?',anyDoc:'Any available doctor',
   bookReady:'Your WhatsApp message is ready. Our team will confirm the time with you.',sendWa:'Send on WhatsApp',
   hoursH:'We are open:',deptsH:'Our departments and clinics:',docsH:'Choose a department to see its doctors:',docsIn:'Doctors in ',days:'Days',times:'Hours',profile:'Profile',bookWith:'Book',
-  insH:'We work with 21 insurance companies, including:',insMore:'Cover depends on your policy class and the service, so please check with us before your visit.',insAsk:'Check my cover on WhatsApp',tabby:'Instalments are available with Tabby and Tamara.',
+  insH:'We work with {n} insurance companies, including:',insMore:'Cover depends on your policy class and the service, so please check with us before your visit.',insAsk:'Check my cover on WhatsApp',tabby:'Instalments are available with Tabby and Tamara.',
   pkH:'Package prices are published with the approved price and the code of each package (VAT not included).',pkGo:'See packages & prices',
   whereH:'We are on ',maps:'Open in Google Maps',call:'Call',wa:'WhatsApp',
   erH:'Our emergency department is open 24 hours. In a life-threatening emergency call the Saudi Red Crescent on 997.',erCall:'Call the clinic',
@@ -26,7 +26,7 @@ var T=EN?{
   pickDept:'في أي قسم تريد الحجز؟',pickDoc:'هل تفضّل طبيبًا معيّنًا؟',anyDoc:'أي طبيب متاح',
   bookReady:'رسالة الحجز جاهزة على واتساب، وسيتواصل معك فريق خدمة العملاء لتأكيد الموعد.',sendWa:'إرسال عبر واتساب',
   hoursH:'مواعيد العمل:',deptsH:'أقسام وعيادات المجمع:',docsH:'اختر القسم لعرض أطبائه:',docsIn:'أطباء ',days:'الأيام',times:'الفترات',profile:'الملف',bookWith:'احجز',
-  insH:'نتعاقد مع 21 شركة تأمين، منها:',insMore:'التغطية تختلف حسب فئة الوثيقة والخدمة، فتأكد منها معنا قبل الزيارة.',insAsk:'تأكد من تغطيتك على واتساب',tabby:'والتقسيط متاح عبر تابي وتمارا.',
+  insH:'نتعاقد مع {n} شركة تأمين، منها:',insMore:'التغطية تختلف حسب فئة الوثيقة والخدمة، فتأكد منها معنا قبل الزيارة.',insAsk:'تأكد من تغطيتك على واتساب',tabby:'والتقسيط متاح عبر تابي وتمارا.',
   pkH:'أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، وهي غير شاملة ضريبة القيمة المضافة.',pkGo:'عرض الباقات والأسعار',
   whereH:'موقعنا: ',maps:'افتح على خرائط جوجل',call:'اتصال',wa:'واتساب',
   erH:'قسم الطوارئ يعمل على مدار 24 ساعة. في الحالات الخطيرة التي تهدد الحياة اتصل بالهلال الأحمر السعودي على 997.',erCall:'اتصل بالمجمع',
@@ -69,7 +69,7 @@ function docsIn(d){var f=document.createDocumentFragment();f.appendChild(el('p',
   D.docs.filter(function(x){return x.dept===d.k;}).forEach(function(x){var c=el('div','cb-doc');var a=el('a',null,x.name);a.href=x.url;c.appendChild(a);
     c.appendChild(el('small',null,x.title));c.appendChild(el('small',null,T.days+': '+x.days));c.appendChild(el('small',null,T.times+': '+x.hours));f.appendChild(c);});
   say(f);chips([{t:T.book,go:function(){bookDept(d);},pri:true},backChip()]);}
-function ins(){var f=document.createDocumentFragment();f.appendChild(el('p',null,T.insH));f.appendChild(el('p','cb-tags',D.insurers.join(' · ')));
+function ins(){var f=document.createDocumentFragment();f.appendChild(el('p',null,T.insH.replace('{n}',D.insurers.length)));f.appendChild(el('p','cb-tags',D.insurers.join(' · ')));
   f.appendChild(el('p',null,T.insMore+' '+T.tabby));say(f);
   chips([{t:T.insAsk,href:waUrl(T.waIns),pri:true,track:function(){track('insurance');}},{t:T.insPage,href:D.links.insurance},backChip()]);}
 function pk(){say(T.pkH);if(!D.pk||!D.pk.length){chips([{t:T.pkGo,href:D.links.packages,pri:true},backChip()]);return;}
