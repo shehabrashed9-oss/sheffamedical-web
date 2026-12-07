@@ -270,7 +270,9 @@ def dept_rcard(s):
 
 def tline(d):
     """One title format everywhere: «Rank | Specialty»."""
-    return f'{RANK_EN.get(rank(d)[0], "Doctor")} | {D[d["dept"]]["name"]}'
+    n = rank(d)[0]
+    dep = D[d["dept"]]["name"]
+    return dep if n == 3 else f'{RANK_EN[n]} | {dep}'
 
 
 def doc_card(d):
