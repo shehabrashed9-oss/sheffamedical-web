@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209y'  # cache-buster for site.css / site.js
+V = '20261209z'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -595,6 +595,7 @@ def build_home():
         pri = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
         sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="شريحة" aria-label="{i + 1} من {len(slides)}"{"" if i == 0 else " aria-hidden=\"true\""}>'
                f'<img class="bg" src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}>'
+               f'<div class="whf" aria-hidden="true"><img src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}></div>'
                f'<div class="wrap tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
                f'<div class="btns"><a class="btn wa" href="{wa_book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>احجز عبر واتساب</a>'
                f'<a class="btn glass" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="hero">{ic("phone")}اتصل الآن</a>'
@@ -612,7 +613,7 @@ def build_home():
 <div class="ab-tx"><span class="kick">عن مجمع الشفاء</span><h2>مجمع طبي عام في قلب ينبع</h2>
 <p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}. يستقبل المراجعين على مدار 24 ساعة في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال، فتجد الكشف والتحليل والأشعة والعلاج في زيارة واحدة.</p>
 <div class="cbahi"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></div><a class="btn gh" href="/about/">اعرف المزيد عنا {ic("left")}</a></div>
-<div class="ab-side"><figure class="ab-ph"><img src="/packages/img/building.webp" alt="مبنى مجمع الشفاء الكامل الطبي العام في شارع عمر بن الخطاب، ينبع" width="960" height="985" loading="lazy"><figcaption>مبنى المجمع · شارع عمر بن الخطاب، ينبع</figcaption></figure><div class="ab-cards">
+<div class="ab-side"><figure class="ab-ph b3d"><img src="/assets/building-3d.webp" alt="مبنى مجمع الشفاء الكامل الطبي العام في شارع عمر بن الخطاب، ينبع" width="1100" height="760" loading="lazy"><figcaption>مبنى المجمع · شارع عمر بن الخطاب، ينبع</figcaption></figure><div class="ab-cards">
 <div class="card abc"><span class="ic">{ic("clock")}</span><b>على مدار الساعة</b><p>الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والجمعة من 4 مساءً.</p></div>
 <div class="card abc"><span class="ic">{ic("users")}</span><b>فريق طبي متعدد التخصصات</b><p>{len(docs)} طبيبًا وطبيبة في الباطنة والأطفال والنساء والعيون والأنف والأذن والعظام والجلدية والأسنان.</p></div>
 <div class="card abc"><span class="ic">{ic("file")}</span><b>أسعار واضحة</b><p>أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، قبل أن تزورنا.</p></div></div></div>
