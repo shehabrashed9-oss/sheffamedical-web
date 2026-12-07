@@ -289,10 +289,10 @@ def doc_card(d):
     did = f'dd-{d["slug"]}'
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
             f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{av}</span>'
-            f'<span class="dep">{E(dep)}</span>{yrb}</a>'
+            f'</a>'
             f'<div class="nm"><h3><a href="{url}">{E(e["name"])}</a></h3><p class="tt">{E(tline(d))}</p></div>'
             f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">Details{fwd()}</button>'
-            f'<div class="dt" id="{did}">' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb}</div>' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
             f'<a class="more" href="{url}">View full profile{fwd()}</a></div>'
             f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a></article>')
 

@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209m'  # cache-buster for site.css / site.js
+V = '20261209o'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -380,10 +380,10 @@ def doc_card(d):
     did = f'dd-{d["slug"]}'
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
             f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{doc_av(d)}</span>'
-            f'<span class="dep">{E(dep)}</span>{yrb}</a>'
+            f'</a>'
             f'<div class="nm"><h3><a href="{url}">{E(d["name"])}</a></h3><p class="tt">{E(tline(d))}</p></div>'
             f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">التفاصيل{ic("left")}</button>'
-            f'<div class="dt" id="{did}">' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb}</div>' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
             f'<a class="more" href="{url}">عرض الملف الكامل{ic("left")}</a></div>'
             f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a></article>')
 
