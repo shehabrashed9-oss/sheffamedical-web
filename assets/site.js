@@ -404,3 +404,9 @@ addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(r
   });
   if(inp)inp.addEventListener('input',function(){st.q=inp.value;run()});
 })();
+
+/* doctor card details toggle (mobile) */
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.drc .dtg');if(!b)return;
+  var c=b.closest('.drc'),o=c.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');
+});

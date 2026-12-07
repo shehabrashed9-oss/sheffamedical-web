@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209i'  # cache-buster for site.css / site.js
+V = '20261209m'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -366,20 +366,26 @@ def doc_av(d, cls='av'):
 
 
 def doc_card(d):
-    """Al-Wasj style doctor card: tinted top with avatar and department badge, name, title, days, two actions."""
+    """Al-Wasj doctor card: framed square photo with the department and an experience box on it, name and
+    «rank | specialty», a details box (first qualification, main focus, days, full-profile link), full-width book button."""
     dep = DEPTS[d['dept']]['name']
+    x = d['x']
+    url = f'/doctors/{d["slug"]}/'
     wa = wa_link(f'السلام عليكم، أرغب في حجز موعد مع {d["name"]} ({dep}) في مجمع الشفاء.')
     q = ' '.join([d['name'], d['title'], dep] + d['hl'])
-    return (f'<article class="card drc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}"><a class="top" href="/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
-            + doc_av(d) + '</a>'
-            f'<span class="dep">{E(dep)}</span>'
-            f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(tline(d))}</p>'
-            + (f'<p class="yr">{ic("check")}<span>خبرة {E(d["x"]["years"])}</span></p>' if d['x'].get('years') else '')
-            + '<p class="fc">' + ''.join(f'<span>{E(t)}</span>' for t in d['hl'][:3]) + '</p>' +
-            f'<p class="dy">{ic("cal")}<span>{E(d["days"])}</span></p></div>'
-            f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a>'
-            f'<a class="btn wa" href="/doctors/{d["slug"]}/">الملف</a></div></article>')
-
+    n = _yrs(d)
+    yrb = (f'<span class="yrb"><b class="n">{n}{"+" if "تزيد" in x["years"] or "أكثر" in x["years"] else ""}</b>'
+           f'<span>{"أعوام" if 3 <= n <= 10 else "عامًا"}<br>من الخبرة</span></span>') if n else ''
+    rows = ([('badge', x['quals'][0])] if x.get('quals') else []) + [('shield', '، '.join(d['hl'][:2])), ('cal', d['days'])]
+    did = f'dd-{d["slug"]}'
+    return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
+            f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{doc_av(d)}</span>'
+            f'<span class="dep">{E(dep)}</span>{yrb}</a>'
+            f'<div class="nm"><h3><a href="{url}">{E(d["name"])}</a></h3><p class="tt">{E(tline(d))}</p></div>'
+            f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">التفاصيل{ic("left")}</button>'
+            f'<div class="dt" id="{did}">' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<a class="more" href="{url}">عرض الملف الكامل{ic("left")}</a></div>'
+            f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a></article>')
 
 def doc_grid(docs):
     return '<div class="drg">' + ''.join(doc_card(d) for d in docs) + '</div>'

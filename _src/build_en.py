@@ -12,7 +12,7 @@ SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC))
 import build  # noqa: E402  (has a __main__ guard; importing builds nothing)
 import en  # noqa: E402
-from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT, rank  # noqa: E402
+from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT, rank, _yrs  # noqa: E402
 
 RANK_EN = {0: 'Consultant', 1: 'Specialist', 2: 'Registrar', 3: 'Doctor'}
 from content import (DEPTS as AR_DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, MAPS, MAP_EMBED,  # noqa: E402
@@ -274,21 +274,27 @@ def tline(d):
 
 
 def doc_card(d):
+    """Al-Wasj doctor card (see build.doc_card)."""
     e = DE[d['slug']]
     dep = D[d['dept']]['name']
+    url = f'/en/doctors/{d["slug"]}/'
     wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} ({dep}) at Al Shifa Medical Complex.')
     q = ' '.join([e['name'], e['title'], dep] + e['hl'])
-    return (f'<article class="card drc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}"><a class="top" href="/en/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
-            + (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
-               else f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(e["name"])}</span>') + '</a>'
-            f'<span class="dep">{E(dep)}</span>'
-            f'<div class="bd"><h3><a href="/en/doctors/{d["slug"]}/">{E(e["name"])}</a></h3><p class="tt">{E(tline(d))}</p>'
-            + (f'<p class="yr">{ic("check")}<span>{E(e["years"])} experience</span></p>' if e.get('years') else '')
-            + '<p class="fc">' + ''.join(f'<span>{E(t)}</span>' for t in e['hl'][:3]) + '</p>' +
-            f'<p class="dy">{ic("cal")}<span>{E(e["days"])}</span></p></div>'
-            f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a>'
-            f'<a class="btn wa" href="/en/doctors/{d["slug"]}/">Profile</a></div></article>')
-
+    n = _yrs(d)
+    yrb = (f'<span class="yrb"><b class="n">{n}{"+" if "over" in e.get("years", "").lower() or "more" in e.get("years", "").lower() else ""}</b>'
+           f'<span>years of<br>experience</span></span>') if n else ''
+    av = (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
+          else f'<span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
+    rows = ([('badge', e['quals'][0])] if e.get('quals') else []) + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
+    did = f'dd-{d["slug"]}'
+    return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
+            f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{av}</span>'
+            f'<span class="dep">{E(dep)}</span>{yrb}</a>'
+            f'<div class="nm"><h3><a href="{url}">{E(e["name"])}</a></h3><p class="tt">{E(tline(d))}</p></div>'
+            f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">Details{fwd()}</button>'
+            f'<div class="dt" id="{did}">' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<a class="more" href="{url}">View full profile{fwd()}</a></div>'
+            f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a></article>')
 
 def doc_grid(docs):
     return '<div class="drg">' + ''.join(doc_card(d) for d in docs) + '</div>'
