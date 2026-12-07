@@ -82,13 +82,18 @@ i.sar{font-family:SAR;font-style:normal;line-height:1}
 .hx-sd p{margin:0;color:var(--ink2);font-size:14px;max-width:17em}
 .hx-ins{display:flex;align-items:center;gap:20px;margin-top:clamp(26px,5vh,54px);font-size:13px;color:var(--ink2)}
 .hx-ins span{white-space:nowrap}
-.hx-ins ul{list-style:none;margin:0;padding:0;display:flex;gap:22px;overflow:hidden;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+/* insurer logos: endless strip drifting to the left (list doubled, moves by half its width) */
+.hx-mq{flex:1;min-width:0;overflow:hidden;direction:ltr;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hx-ins ul{list-style:none;margin:0;padding:0;display:flex;gap:44px;align-items:center;width:max-content;direction:ltr;animation:insmq 40s linear infinite}
+.hx-ins li{flex:none}
+.hx-mq:hover ul{animation-play-state:paused}
+@keyframes insmq{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 22px))}}
 .hx-ins img{height:26px;width:auto;filter:grayscale(1);opacity:.7}
 .hx-p.dk{color:#fff}.hx-p.dk .hx-st small,.hx-p.dk .hx-sd p,.hx-p.dk .hx-ins{color:rgba(255,255,255,.7)}
 .hx-p.dk .hx-ins img{filter:grayscale(1) brightness(0) invert(1);opacity:.6}
 @media (max-width:900px){.hx{height:auto}.hx-p{position:relative;min-height:0;padding-top:96px}
   .hx-g{grid-template-columns:1fr 1fr}.hx-im{grid-column:1/-1;order:-1}.hx-sd{justify-items:start;text-align:start}
-  .hx-ins{flex-direction:column;align-items:flex-start;gap:10px}.hx-ins ul{max-width:100%}}
+  .hx-ins{flex-direction:column;align-items:stretch;gap:10px}.hx-mq{width:100%}}
 @media (max-width:560px){.hx-g{grid-template-columns:1fr}.hx-sd{justify-items:stretch}.hx-sd .pill{justify-content:space-between}}
 
 /* ---- department showcase: sticky dark panel, big name list, photo changes per item ---- */
@@ -149,12 +154,17 @@ i.sar{font-family:SAR;font-style:normal;line-height:1}
 @media (max-width:900px){.hz{height:auto;padding:90px 0 20px}.hz-s{position:relative;height:auto;gap:24px}
   .hz-v{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}.hz-t{transform:none!important;padding-inline:20px}.sv{width:280px;scroll-snap-align:start}}
 
-/* ---- doctors: draggable rail ---- */
-.drs{padding:40px 0 110px}
+/* ---- doctors: pinned while scrolling, the row slides sideways, then the page carries on ---- */
+.drs{position:relative}
+.drs-s{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .drs .row{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:26px}
-.drs-t{display:flex;gap:16px;overflow-x:auto;padding:4px max(24px,(100vw - 1200px)/2) 14px;scrollbar-width:none;scroll-snap-type:x proximity;cursor:grab}
-.drs-t::-webkit-scrollbar{display:none}
-.drs-t.dg{cursor:grabbing;scroll-snap-type:none}
+.drs-v{overflow:visible}
+.drs-t{display:flex;gap:16px;width:max-content;padding:4px max(24px,(100vw - 1200px)/2) 14px;transform:translateX(var(--x,0px));will-change:transform}
+/* without the scroll script (or with reduced motion) it is a plain swipe row */
+html:not(.drs-on) .drs{padding:40px 0 110px}
+html:not(.drs-on) .drs-s{position:relative;height:auto;overflow:visible}
+html:not(.drs-on) .drs-v{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+html:not(.drs-on) .drs-t{transform:none}
 .dr{flex:none;width:230px;display:grid;gap:2px;scroll-snap-align:start}
 .dr-p{aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--card);margin-bottom:12px;display:grid}
 .dr-p img{width:100%;height:100%;object-fit:cover;transition:filter .5s,transform .7s var(--ease)}

@@ -16,6 +16,15 @@
   var show = document.querySelector('[data-show]');
   var hz = document.querySelector('[data-hz]'), hzt = hz && hz.querySelector('.hz-t');
   var stk = [].slice.call(document.querySelectorAll('.stk'));
+  var drs = document.querySelector('[data-drs]'), drt = drs && drs.querySelector('.drs-t'), drMax = 0;
+  /* doctors: section is as tall as the sideways travel, so the row slides while pinned and the page continues after the last doctor */
+  function drSize() {
+    if (!drs || RM) return;
+    document.documentElement.classList.add('drs-on');
+    drMax = Math.max(0, drt.scrollWidth - innerWidth);
+    drs.style.height = (innerHeight + drMax) + 'px';
+  }
+  drSize();
 
   /* department showcase */
   var names = show ? [].slice.call(show.querySelectorAll('.sc-l li')) : [];
@@ -59,6 +68,11 @@
       var max = hzt.scrollWidth - innerWidth;
       hzt.style.setProperty('--x', (prog(hz) * Math.max(0, max)).toFixed(1) + 'px'); /* RTL: content overflows to the left, so move right */
     }
+    if (drs && drt && !RM) {
+      var rr = drs.getBoundingClientRect(), span = drs.offsetHeight - innerHeight;
+      var pr = span > 0 ? clamp(-rr.top / span, 0, 1) : 0;
+      drt.style.setProperty('--x', (pr * drMax).toFixed(1) + 'px'); /* RTL: extra doctors sit to the left, so slide right */
+    }
     if (wide() && !RM) stk.forEach(function (c, k) {
       var nx = stk[k + 1]; if (!nx) return;
       var a = c.getBoundingClientRect(), b = nx.getBoundingClientRect();
@@ -69,7 +83,7 @@
     steps.forEach(function (s) { var r = s.getBoundingClientRect(); s.classList.toggle('on', r.top < mid && r.bottom > innerHeight * .2); });
   }
   function req() { if (!tick) { tick = true; requestAnimationFrame(frame); } }
-  addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { cur = -1; req(); });
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { cur = -1; drSize(); req(); });
   frame();
 
   /* doctors rail: drag with the mouse */
@@ -84,7 +98,7 @@
   /* reveal on scroll */
   if (!RM && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
-    [].forEach.call(document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.drs .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.dr,.fq-l details,.ct-b,.sp-h'), function (el) { el.classList.add('rvl'); io.observe(el); });
+    [].forEach.call(document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.fq-l details,.ct-b,.sp-h'), function (el) { el.classList.add('rvl'); io.observe(el); });
   }
 
   /* living wave at the bottom of the closing section: tall base + crests that bob on their own */
