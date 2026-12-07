@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2g'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2h'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -38,7 +38,9 @@ def nav():
 def hero():
     def logo(k):
         return next((f'{k}.{x}' for x in ('svg', 'webp', 'png') if (ROOT / 'assets' / 'insurers' / f'{k}.{x}').exists()), None)
-    ins = ''.join(f'<li><img src="/assets/insurers/{logo(k)}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for k, n, _ in INSURERS[:9] if logo(k))
+    li = [(logo(k), n) for k, n, _ in INSURERS if logo(k)]
+    ins = ''.join(f'<li><img src="/assets/insurers/{f}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for f, n in li)
+    ins += ''.join(f'<li aria-hidden="true"><img src="/assets/insurers/{f}" alt="" width="96" height="40" loading="lazy"></li>' for f, n in li)
     return f'''<section class="hx" data-hero aria-labelledby="h1"><div class="hx-p">
 <div class="hx-bg" aria-hidden="true"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy"></div>
 <h1 id="h1">رعاية <em>طبية متكاملة</em><br>في مكان واحد بينبع</h1>
@@ -48,7 +50,7 @@ def hero():
 <div class="hx-sd"><p>{len(DEPT_ORDER)} قسمًا وعيادة، و{len(DOC)} طبيبًا وطبيبة، وأسعار باقات منشورة قبل زيارتك.</p>
 <a class="pill" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_hero">احجز موعدك {arrow()}</a></div>
 </div>
-<div class="hx-ins"><span>نتعامل مع {NINS} شركة تأمين، منها:</span><ul>{ins}</ul></div>
+<div class="hx-ins"><span>نتعامل مع {NINS} شركة تأمين، منها:</span><div class="hx-mq"><ul>{ins}</ul></div></div>
 </div></section>'''
 
 
