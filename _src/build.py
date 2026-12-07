@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209v'  # cache-buster for site.css / site.js
+V = '20261209w'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -59,7 +59,8 @@ def tline(d):
 
 
 # Order: by department (site order), then rank, then years of experience.
-DOC = dict(sorted(DOC.items(), key=lambda kv: (DEPT_ORDER.index(kv[1]['dept']) if kv[1]['dept'] in DEPT_ORDER else 99, rank(kv[1])[0], -_yrs(kv[1]))))
+# Most years of experience first (Shehab's call); ties broken by rank, then department order.
+DOC = dict(sorted(DOC.items(), key=lambda kv: (-_yrs(kv[1]), rank(kv[1])[0], DEPT_ORDER.index(kv[1]['dept']) if kv[1]['dept'] in DEPT_ORDER else 99)))
 PAGES = []  # (url, priority)
 
 
