@@ -642,7 +642,7 @@ def build_home():
 </div><div class="insw"><h3>شركات التأمين المتعاقد معها <small>{NINS} شركة</small></h3>{ins_logos()}<p class="insnote">لم تجد شركتك؟ <a href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">اسألنا على واتساب</a></p></div></div></section>'''
 
     rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span><b><bdi>{E(n)}</bdi></b><small>{E(w)} · خرائط جوجل</small></span></div>'
-                 f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote>{E(ta)}</blockquote><small class="rvtr">مترجمة من الإنجليزية</small></figure>' for n, w, t, ta in REVIEWS)
+                 f'<span class="stars" role="img" aria-label="5 من 5">★★★★★</span><blockquote>{E(ta)}</blockquote></figure>' for n, w, t, ta in REVIEWS)
     revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("آراء المراجعين", "تقييمات جوجل", "", (MAPS, "كل التقييمات على جوجل"))}'
             f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>من 941 تقييمًا على جوجل</small></a>{rail(rv, "تقييمات جوجل")}</div></section>')
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)

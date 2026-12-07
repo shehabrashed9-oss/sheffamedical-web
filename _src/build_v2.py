@@ -133,7 +133,7 @@ def reviews():
     cards = ''
     for i, (n, w, t, ta) in enumerate(REVIEWS):
         cards += (f'<figure class="rq" style="--r:{(-4, 3, -2, 5, -3)[i % 5]}deg"><span class="q" aria-hidden="true">&#8221;</span><blockquote>{E(ta)}</blockquote>'
-                  f'<figcaption>— <bdi>{E(n)}</bdi> · {E(w)} · خرائط جوجل</figcaption><small>مترجمة من الإنجليزية</small></figure>')
+                  f'<figcaption>— <bdi>{E(n)}</bdi> · {E(w)} · خرائط جوجل</figcaption></figure>')
     return f'''<section class="rv2" aria-labelledby="rv-h"><div class="rv-c"><h2 id="rv-h" class="tt">ماذا يقول<br><em>مراجعونا</em></h2>
 <a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b> <span aria-hidden="true">★★★★★</span> من 941 تقييمًا على جوجل</a></div>
 <div class="rv-t" aria-label="تقييمات جوجل"><div class="rv-r">{cards}{cards.replace("<figure ", "<figure aria-hidden=\"true\" ")}</div></div></section>'''
