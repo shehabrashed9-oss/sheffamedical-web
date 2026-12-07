@@ -1937,3 +1937,15 @@ html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 [data-theme="dark"] .drc.wc .dtop .dep{background:#12303F;border-color:#24506A;color:#C9E6F2}
 @media (max-width:599px){.drg .drc.wc .dtop{gap:6px}.drg .drc.wc .dtop .dep{font-size:10.5px;padding:4px 8px;border-radius:10px}.drg .drc.wc .dtop .dep,.drg .drc.wc .dtop .yrb{flex:1 1 100%;justify-content:center}}
 .drc.wc .yrb span{white-space:nowrap}
+/* brand green accents on doctor cards */
+.drc.wc .pv{background:linear-gradient(135deg,#D3E4EE,rgba(211,228,238,0) 45%,#D6EBCB)}
+.drc.wc:hover .pv{background:linear-gradient(135deg,var(--pr),#5CC3EA 45%,var(--grn));box-shadow:0 0 26px -6px rgba(96,161,70,.45)}
+.drc.wc .yrb{background:linear-gradient(135deg,#EEF8E9,#DDF0D3);border-color:rgba(96,161,70,.38)}
+.drc.wc .yrb b{color:var(--grnd)}
+.drc.wc .yrb span{color:#2F5E24}
+.drc.wc .dt p .si{color:var(--grnd)}
+.drc.wc .dtg .si{color:var(--grnd)}
+.drc.wc .tt{color:#33752A}
+[data-theme="dark"] .drc.wc .yrb{background:#183020;border-color:#2F5E24}
+[data-theme="dark"] .drc.wc .yrb b{color:#9BD88A}[data-theme="dark"] .drc.wc .yrb span{color:#CDEBC3}
+[data-theme="dark"] .drc.wc .dt p .si,[data-theme="dark"] .drc.wc .tt{color:#9BD88A}
