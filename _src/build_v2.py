@@ -213,7 +213,6 @@ def booking():
 <div class="fd"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="er" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
 <button class="pill bk-go" type="submit">{WA_I} إرسال الطلب على واتساب</button>
-<p class="bk-nt">لا تُحفظ بياناتك في الموقع؛ تُرسل مباشرة في رسالة واتساب إلى خدمة العملاء.</p>
 </form></div></section>'''
 
 

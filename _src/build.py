@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210i'  # cache-buster for site.css / site.js
+V = '20261210j'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -159,24 +159,29 @@ def topbar(cur='/'):
 
 
 def header(cur):
-    def a(u, t, k, menu=False):
-        on = ' aria-current="page"' if (cur == u or (u != '/' and cur.startswith(u))) else ''
-        return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
-    extra = [('/e-services/', 'الخدمات الإلكترونية', 'cal'), ('/tools/', 'الحاسبات الطبية', 'lab'), ('/insurance/', 'التأمين والتقسيط', 'shield'), ('/articles/', 'مقالات طبية', 'file'), ('/faq/', 'الأسئلة الشائعة', 'info'),
-             ('/feedback/', 'الشكاوى والاقتراحات', 'mail'), ('/careers/', 'الوظائف', 'users')]
-    more_on = ' aria-current="true"' if any(cur.startswith(u) for u, _, _ in extra) else ''
-    nav = ''.join(a(*n) for n in NAV[1:]) + (
-        f'<details class="nav-more"><summary{more_on}>المزيد<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-        f'<div class="nm-p">{"".join(a(*n, menu=True) for n in extra)}</div></details>')
-    menu = ''.join(a(*n, menu=True) for n in NAV + extra)
-    return f'''<header class="hd">{topbar(cur if cur in EN_URLS else "/")}<div class="wrap">
-<div class="bar"><a class="logo" href="/" aria-label="مجمع الشفاء الكامل الطبي العام — الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="111" height="74"></a>
-<nav class="nav" aria-label="القائمة الرئيسية">{nav}</nav>
-<a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="اتصل بنا {PHONE}">{ic("phone")}</a>
-<a class="btn pri cta" href="/e-services/" data-book>{ic("cal")}احجز الآن</a>
-<button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="فتح القائمة"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
-<nav class="menu" id="menu" aria-label="القائمة">{menu}<div class="m-tools"><button type="button" class="tb-th" data-theme-toggle aria-label="الوضع الليلي" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button>{f'<a class="tb-lang" href="/en{cur if cur in EN_URLS else "/"}" hreflang="en" lang="en">English</a>' if EN_URLS else ""}</div><a class="btn pri" href="/e-services/" data-book style="margin-top:6px;justify-content:center">{ic("cal")}احجز موعدك</a></nav>
-</div></header>'''
+    """The /v2/ floating pill nav on every page (styles: assets/v2k.css, scoped under .v2k)."""
+    import build_v2 as v2
+    main = [('/departments/', 'الأقسام'), ('/doctors/', 'الأطباء'), ('/offers/', 'العروض'), ('/packages/', 'الباقات والأسعار'),
+            ('/insurance/', 'التأمين'), ('/contact/', 'تواصل معنا')]
+
+    def link(u, t):
+        on = ' aria-current="page"' if cur.startswith(u) else ''
+        return f'<a href="{u}"{on}>{E(t)}</a>'
+    a = ''.join(link(u, t) for u, t in main)
+    more = ''.join(link(u, t) for u, t in v2.MORE)
+    en = f'/en{cur if cur in EN_URLS else "/"}'
+    prefs = (f'<div class="nv-pf"><div class="nv-lang" role="group" aria-label="اللغة"><span aria-current="true">عربي</span>'
+             f'<a href="{en}" hreflang="en" lang="en">English</a></div>'
+             f'<button type="button" class="nv-th" data-theme-toggle aria-pressed="false">{v2.MOON}{v2.SUN}<span>الوضع الليلي</span></button></div>')
+    return (f'<div class="v2k v2k-nv"><header class="nv" data-nv><a class="nv-lg" href="/" aria-label="مجمع الشفاء – الرئيسية"><img src="/assets/logo.svg" alt="مجمع الشفاء" width="96" height="40"></a>'
+            f'<nav class="nv-l" aria-label="القائمة الرئيسية">{a}'
+            f'<div class="nv-mr"><button type="button" class="nv-mb" aria-expanded="false" aria-controls="nvmore">المزيد <i aria-hidden="true"></i></button>'
+            f'<div class="nv-mp" id="nvmore" hidden><div class="nv-mg">{more}</div></div></div></nav>'
+            f'<div class="nv-tp">{prefs}</div>'
+            f'<a class="nv-cta" href="/e-services/" data-book>احجز الآن {v2.arrow()}</a>'
+            f'<button class="nv-m" type="button" aria-expanded="false" aria-controls="nvd" aria-label="القائمة"><span></span><span></span></button>'
+            f'<div class="nv-d" id="nvd" hidden>{a}<details class="nv-dm"><summary>المزيد</summary>{more}</details>{prefs}'
+            f'<a class="nv-cta" href="/e-services/" data-book>احجز موعدك {v2.arrow()}</a></div></header></div>')
 
 
 def ft_fold(items, more='عرض المزيد', less='عرض أقل', keep=3):
@@ -194,19 +199,8 @@ def footer():
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     links = [f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:]] + [
         f'<li><a href="{u}">{t}</a></li>' for u, t in [('/e-services/', 'الخدمات الإلكترونية'), ('/tools/', 'الحاسبات الطبية'), ('/insurance/', 'التأمين والتقسيط'), ('/articles/', 'مقالات طبية'), ('/faq/', 'الأسئلة الشائعة'), ('/feedback/', 'الشكاوى والاقتراحات'), ('/careers/', 'الوظائف')]]
-    return f'''<footer class="ft"><div class="wrap"><div class="g">
-<div class="ab"><div class="ft-brand"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="مجمع الشفاء الكامل الطبي العام" width="87" height="58" loading="lazy"></span><div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="134" height="45" loading="lazy"></div></div>
-<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}: طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال.</p></div>
-<div><h2>الأقسام</h2>{ft_fold(deps)}</div>
-<div><h2>روابط سريعة</h2>{ft_fold(links)}</div>
-<div><h2>اتصال مباشر</h2><ul class="cl">
-<li>{ic("phone")}<span><small>الهاتف</small><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a></span></li>
-<li><i class="br" aria-hidden="true">&#xf1d2;</i><span><small>واتساب</small><a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><bdi class="n">{WA_TXT}</bdi></a></span></li>
-<li>{ic("pin")}<span><small>الموقع</small><a href="{MAPS}" target="_blank" rel="noopener">{E(ADDRESS)}</a></span></li>
-<li>{ic("mail")}<span><small>البريد الإلكتروني</small><a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
-<div><h2>ساعات العمل</h2><ul class="hr">{hrs}<li>{E(HOURS_CLINICS)}</li></ul>
-<h2 style="margin-top:22px">تابعنا</h2><div class="soc">{soc}</div></div>
-</div><div class="bt"><span>© <span class="n">{date.today().year}</span> مجمع الشفاء الكامل الطبي العام، ينبع</span><span>أسعار الباقات غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span></div></div></footer>
+    import build_v2 as v2
+    return f'''<div class="v2k">{v2.footer()}</div>
 <nav class="dock" aria-label="تواصل سريع"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false"><i class="br" aria-hidden="true">&#xf1d2;</i><span>احجز عبر واتساب</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="اتصال {PHONE}">{ic("phone")}<span>اتصال</span></a></nav>
 {book_sheet()}
@@ -275,6 +269,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <link rel="stylesheet" href="/assets/site.css?v={V}">
 <link rel="stylesheet" href="/assets/book.css?v={V}">
 <link rel="stylesheet" href="/assets/chat.css?v={V}">
+<link rel="stylesheet" href="/assets/v2k.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:site_name" content="مجمع الشفاء الكامل الطبي العام">
@@ -287,7 +282,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 {GTM}
 <script type="application/ld+json">{ldj}</script>
 </head>
-<body>
+<body{' class="home"' if url == "/" else ""}>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 {header(url)}
@@ -299,6 +294,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <script src="/assets/motion.js?v={V}" defer></script>
 <script src="/assets/book.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
+<script src="/assets/v2k.js?v={V}" defer></script>
 </body>
 </html>
 '''
@@ -449,7 +445,6 @@ def booking(pre=None, pre_doc=None):
 <div class="fld"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="err" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
 <div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>إرسال الطلب على واتساب</button></div>
-<p class="note">لا تُحفظ بياناتك في الموقع؛ تُرسل مباشرة في رسالة واتساب إلى خدمة العملاء.</p>
 </form></div></div></section>'''
 
 
@@ -522,7 +517,7 @@ def book_sheet():
 <dl class="bs-sum" data-sum></dl><p class="bs-err" role="alert"></p>
 <button type="button" class="bs-go wa" data-send><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button>
 <a class="bs-alt" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="book_sheet">{ic("phone")}أو اتصل: <bdi class="n">{PHONE}</bdi></a>
-<p class="bs-note">لا تُحفظ بياناتك في الموقع. تُرسل في رسالة واتساب إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p></div>
+</div>
 <div data-step="4" hidden><div class="bs-ok"><span class="ic">{ic("check")}</span><h3>جهّزنا رسالتك على واتساب</h3>
 <p>اضغط «إرسال» في واتساب، ويرد عليك فريق خدمة العملاء لتأكيد الموعد. إذا لم يفتح واتساب، استخدم الزر بالأسفل.</p>
 <a class="bs-go wa" data-walink href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="book_sheet">فتح واتساب مرة أخرى</a>
@@ -658,10 +653,17 @@ def build_home():
 
     faq, fld = faq_block([FAQ_BOOK, ('هل المجمع مفتوح على مدار الساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل على مدار 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
                           FAQ_INS, FAQ_TABBY, FAQ_WHERE])
+    import build_v2 as v2
+    vfaq, vld = v2.faq()
+    vld.pop('@context', None)
+    k = lambda h: f'<div class="v2k">{h}</div>'
     page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف في ينبع مفتوح 24 ساعة',
          'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، وعيادات الأسنان والجلدية والليزر والنساء والعيون. للحجز 014 322 5499.',
-         hero + fx_sec(svc, ('stethoscope', 'a'), ('heart', 'b')) + fx_sec(pk, ('tube', 'a'), ('capsule', 'b')) + fx_sec(dr, ('clipboard', 'a'), ('leaves', 'b'))
-         + fx_sec(ins, ('shield', 'a')) + call + fx_sec(about, ('drop', 'b')) + fx_sec(arts, ('eye', 'a')) + fx_sec(faq, ('tooth', 'b')) + booking() + revs + cnt, ld=fld, prio='1.0')
+         k(v2.hero()) + svc + k(v2.services()) + pk + dr + ins + about + arts
+         + k(v2.reviews()) + k(vfaq) + k(v2.booking()) + k(v2.contact()) + k(v2.cta()), ld=[vld], prio='1.0')
+    page('/offers/', 'العروض | مجمع الشفاء الكامل الطبي – ينبع',
+         'عروض مجمع الشفاء الكامل الطبي بينبع على التحاليل والنساء والولادة والأسنان والعيون والأنف والأذن، بالسعر المعتمد.',
+         k(v2.offers()), prio='0.8')
 
 
 def build_departments_hub():
@@ -1081,7 +1083,7 @@ def build_feedback():
 <div class="fld"><label for="wf-msg">ملاحظتك</label><textarea id="wf-msg" name="msg" rows="5" data-l="الملاحظة" required></textarea></div>
 <p class="err" role="alert">اكتب ملاحظتك لإكمال الإرسال.</p>
 <div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>إرسال على واتساب</button></div>
-<p class="note">لا تُحفظ بياناتك في الموقع؛ تُرسل مباشرة في رسالة واتساب.</p></form></div></div></section>'''
+</form></div></div></section>'''
     page('/feedback/', 'الشكاوى والاقتراحات – مجمع الشفاء الكامل الطبي في ينبع', 'أرسل شكوى أو اقتراحًا أو شكرًا إلى مجمع الشفاء الكامل الطبي في ينبع، تصل مباشرة إلى خدمة العملاء على واتساب.',
          body, crumbs=[('/', 'الرئيسية'), ('/feedback/', 'الشكاوى والاقتراحات')], prio='0.4')
 
@@ -1158,6 +1160,8 @@ def build_sitemap():
 
 
 if __name__ == '__main__':
+    import scope_v2
+    scope_v2.main()
     try:
         from build_chat import build_chat
         build_chat(DOC, PKGITEMS, SVC)
