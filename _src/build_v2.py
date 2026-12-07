@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2d'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2e'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
