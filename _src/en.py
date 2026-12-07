@@ -460,6 +460,17 @@ _DOC_EN_UPD = {
         quals=['Bachelor of Medicine and Surgery, Ain Shams University (2004)', 'Master of Ophthalmology, Ain Shams University (2008)'],
         bio='An ophthalmology specialist with a master\'s degree from Ain Shams University, who worked at the International Eye Hospital and Rod El-Farag Ophthalmic Hospital. She focuses on '
             'children\'s eye tests and squint, cataract and glaucoma follow-up, retina checks for diabetes and blood pressure, and allergy, dry eye and eyelid problems.'),
+    'dr-hadeel': dict(years='24 years',
+        hl=['Normal and high-risk pregnancy follow-up', 'Gynaecological ultrasound and foetal age', 'IUD insertion and removal', 'Pap smear', 'Ovarian cysts',
+            'Menstrual disorders', 'Ovulation tracking and contraception', 'Recurrent vaginal infections', 'Early screening for uterine and breast tumours', 'Gynaecological cosmetic care'],
+        quals=['Egyptian Fellowship in Obstetrics, Gynaecology, Endoscopy and Infertility, Kasr Al-Ainy, Cairo', 'Master of Obstetrics, Gynaecology and Infertility', 'Bachelor of Medicine and Surgery'],
+        exp=['Consultant obstetrician and gynaecologist in Cairo hospitals', 'Normal and high-risk pregnancy follow-up before and after delivery',
+             'Normal and caesarean deliveries, including repeat caesareans', 'Gynaecological surgery, including hysterectomy, fibroids, vaginal repair and ectopic pregnancy',
+             'Gynaecological laparoscopy and diagnostic procedures', 'Delayed fertility and ultrasound, including transvaginal scans'],
+        courses=['Intensive course in 3D and 4D ultrasound', 'Diploma in hospital management', 'Course in gynaecological laparoscopic surgery'],
+        bio='Holder of the Egyptian Fellowship in Obstetrics, Gynaecology, Endoscopy and Infertility, she served as a consultant in Cairo hospitals and has 24 years of experience. '
+            'She follows normal and high-risk pregnancies and offers ultrasound, IUD insertion and removal, Pap smears, and care for menstrual disorders and ovarian cysts, '
+            'with careful diagnosis and clear communication with her patients.'),
     'dr-magdy': dict(hl=['Knee and joint osteoarthritis', 'Injuries and bone disease', 'Hyaluronic acid injections', 'PRP injections', 'Fracture reduction', 'Minor procedures'], years='40 years',
         quals=['Bachelor of Medicine and Surgery, Ain Shams University (1979)', 'Master of Orthopaedics and Trauma, Cairo University (1987)'],
         bio='An orthopaedic specialist with 40 years of experience and a master\'s degree in orthopaedics and trauma from Cairo University. He treats osteoarthritis, injuries and bone disease '

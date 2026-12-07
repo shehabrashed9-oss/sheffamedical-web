@@ -482,8 +482,10 @@ def build_doctors():
 <h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(e["title"])}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}Book with {E(e["short"])}</a>
 <a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a></div></div></section>'''
-        qs = ''.join(f'<li>{ic("check")}<span>{E(q)}</span></li>' for q in e.get('quals', []))
-        qcard = f'<div class="card qcard"><h2>Qualifications</h2><ul class="qual">{qs}</ul></div>' if qs else ''
+        def lst(h, items, icon):
+            return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(q)}</span></li>' for q in items) + '</ul>' if items else ''
+        qs = lst('Qualifications', e.get('quals'), 'check') + lst('Experience', e.get('exp'), 'doc') + lst('Courses and certificates', e.get('courses'), 'file')
+        qcard = f'<div class="card qcard"><h2>Qualifications and experience</h2>{qs}</div>' if qs else ''
         tags = ''.join(f'<span>{E(t)}</span>' for t in e['hl'])
         prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof">
 <div class="card"><h2>About</h2><p>{E(e["bio"])}</p><h2 style="margin-top:18px">Main services</h2><div class="tags">{tags}</div>
