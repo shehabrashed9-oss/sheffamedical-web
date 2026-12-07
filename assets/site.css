@@ -1822,3 +1822,44 @@ html:not([data-theme="dark"]) .artl small{color:#4f6a7e}
 html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 .wh .dots button{box-sizing:content-box;padding:7px;margin:0 -4px}
 .wh .dots button::before{inset:0}
+
+/* ---- doctors directory: search, department chips, gender filter (reference: SGH / Mouwasat / CCAD) ---- */
+.dfl{display:grid;gap:12px;margin-bottom:20px}
+.dsr{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:54px;border-radius:16px;background:#fff;border:1px solid #DCE6EE;box-shadow:0 8px 24px -18px rgba(11,42,66,.35);transition:border-color .2s,box-shadow .2s}
+.dsr .si{color:var(--pr);font-size:18px}
+.dsr input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;color:inherit;outline:0}
+.dsr:focus-within{border-color:var(--pr);box-shadow:0 0 0 3px rgba(44,159,211,.18)}
+.dch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.dch::-webkit-scrollbar{display:none}
+.dch button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid #DCE6EE;background:#fff;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.dch button:hover{border-color:var(--pr)}
+.dch button[aria-pressed="true"]{background:var(--pr);border-color:var(--pr);color:#fff}
+.dch button:focus-visible{outline:2.5px solid var(--pr);outline-offset:2px}
+.dct{font-size:14px;color:#55687A;font-weight:500}
+.dnone{padding:28px 16px;text-align:center;color:var(--ink2);font-size:16px}
+.dnone a{color:var(--pr);font-weight:700;text-decoration:underline}
+.drc[hidden]{display:none!important}
+.drc .fc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.drc .fc span{display:inline-block;padding:3px 10px;border-radius:999px;background:#EEF6FA;font-size:12px;font-weight:600;color:#3A5568;line-height:1.6}
+/* ---- doctor profile: facts row, jump links, sticky side card ---- */
+.dfacts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0}
+.dfacts li{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14px;font-weight:500}
+.dfacts li .si{font-size:14px;color:#8CD9F4}
+.dfacts b{font-weight:700}
+.djump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:16px}
+.djump::-webkit-scrollbar{display:none}
+.djump a{flex:none;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+.djump a:hover{background:rgba(255,255,255,.12)}
+.pcol{display:grid;gap:14px;align-content:start}
+@media (min-width:900px){.pside{position:sticky;top:96px}}
+.prof .card{scroll-margin-top:96px}
+.dnote{margin:16px 0 0;padding:14px 16px;border-inline-start:4px solid var(--pr);background:#EEF6FA;border-radius:12px}
+.dnote b{display:block;font-size:14px;color:var(--pr);margin-bottom:4px}
+[data-theme="dark"] .dsr,[data-theme="dark"] .dch button{background:#0B1218;border-color:#2A3A46;color:#E6EEF4}
+[data-theme="dark"] .dch button[aria-pressed="true"]{background:var(--pr);border-color:var(--pr);color:#fff}
+[data-theme="dark"] .drc .fc span,[data-theme="dark"] .dnote{background:#13212B;color:#C9D8E2}
+[data-theme="dark"] .dct{color:#9FB3C2}
+@media (min-width:900px){.dch{flex-wrap:wrap;overflow:visible}}
+.ph .btns .btn.gh{color:#fff;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08)}
+.ph .btns .btn.gh .si{color:#8CD9F4}
+.ph .btns .btn.gh:hover{background:rgba(255,255,255,.16)}

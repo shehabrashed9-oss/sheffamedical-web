@@ -12,7 +12,9 @@ SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC))
 import build  # noqa: E402  (has a __main__ guard; importing builds nothing)
 import en  # noqa: E402
-from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT  # noqa: E402
+from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT, rank  # noqa: E402
+
+RANK_EN = {0: 'Consultant', 1: 'Specialist', 2: 'Registrar', 3: 'Doctor'}
 from content import (DEPTS as AR_DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, MAPS, MAP_EMBED,  # noqa: E402
                      SOCIAL, REVIEWS)
 
@@ -266,17 +268,23 @@ def dept_rcard(s):
             f'<span class="bd"><b>{E(d["name"])}</b><span>{E(d["blurb"])}</span>{h}</span></a>')
 
 
+def tline(d):
+    """One title format everywhere: «Rank | Specialty»."""
+    return f'{RANK_EN.get(rank(d)[0], "Doctor")} | {D[d["dept"]]["name"]}'
+
+
 def doc_card(d):
     e = DE[d['slug']]
     dep = D[d['dept']]['name']
     wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} ({dep}) at Al Shifa Medical Complex.')
-    return (f'<article class="card drc"><a class="top" href="/en/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
+    q = ' '.join([e['name'], e['title'], dep] + e['hl'])
+    return (f'<article class="card drc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}"><a class="top" href="/en/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
             + (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
                else f'<span class="av{" f" if d["g"] == "f" else ""}">{initials(e["name"])}</span>') + '</a>'
             f'<span class="dep">{E(dep)}</span>'
-            f'<div class="bd"><h3><a href="/en/doctors/{d["slug"]}/">{E(e["name"])}</a></h3><p class="tt">{E(e["title"])}</p>'
-            + (f'<p class="yr">{ic("check")}<span>{E(e["years"])} experience</span></p>' if e.get('years') else '') +
-            f''
+            f'<div class="bd"><h3><a href="/en/doctors/{d["slug"]}/">{E(e["name"])}</a></h3><p class="tt">{E(tline(d))}</p>'
+            + (f'<p class="yr">{ic("check")}<span>{E(e["years"])} experience</span></p>' if e.get('years') else '')
+            + '<p class="fc">' + ''.join(f'<span>{E(t)}</span>' for t in e['hl'][:3]) + '</p>' +
             f'<p class="dy">{ic("cal")}<span>{E(e["days"])}</span></p></div>'
             f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a>'
             f'<a class="btn wa" href="/en/doctors/{d["slug"]}/">Profile</a></div></article>')
@@ -465,7 +473,15 @@ def build_dept(s):
 
 
 def build_doctors():
-    groups = f'<h2 class="sr-only">All doctors</h2>{doc_grid(list(DOC.values()))}'
+    used = [k for k in DEPT_ORDER if any(x['dept'] == k for x in DOC.values())]
+    chips = ''.join(f'<button type="button" data-d="{k}" aria-pressed="false">{E(D[k]["name"])}</button>' for k in used)
+    tools = (f'<div class="dfl" data-dfl data-en><label class="dsr">{ic("search")}<input type="search" placeholder="Search by doctor name, specialty or condition" aria-label="Find a doctor"></label>'
+             f'<div class="dch" role="group" aria-label="Department"><button type="button" data-d="" aria-pressed="true">All departments</button>{chips}</div>'
+             '<div class="dch dg" role="group" aria-label="Doctor gender"><button type="button" data-g="" aria-pressed="true">All</button>'
+             '<button type="button" data-g="m" aria-pressed="false">Male doctor</button><button type="button" data-g="f" aria-pressed="false">Female doctor</button></div>'
+             f'<p class="dct" aria-live="polite"><bdi class="n">{len(DOC)}</bdi> doctors</p></div>')
+    groups = (f'<h2 class="sr-only">All doctors</h2>{tools}{doc_grid(list(DOC.values()))}'
+              '<p class="dnone" hidden>No doctor matches this search. Try another word, or <a href="#book">request an appointment</a> and we will help you choose.</p>')
     body = page_head('Doctors at Al Shifa', f'{len(DOC)} doctors in general practice, internal medicine, paediatrics, obstetrics and gynaecology, ophthalmology, ENT, orthopaedics, dermatology and dentistry.',
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} doctors</span>', vis=visual(icon='doc'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
@@ -474,30 +490,40 @@ def build_doctors():
          body, crumbs=[('/en/', 'Home'), ('/en/doctors/', 'Doctors')])
     for d in DOC.values():
         e, dep = DE[d['slug']], D[d['dept']]
-        yrs = f'<p class="dyr"><b class="n">{E(e["years"])}</b> of experience</p>' if e.get('years') else ''
+        facts = ''.join(f'<li>{ic(i)}<span>{t}</span></li>' for i, t in [
+            ('check', f'<b>{E(e["years"])}</b> of experience' if e.get('years') else ''),
+            ('cal', E(e['days'])), ('users', 'Speaks ' + E(e['langs']) if e.get('langs') else '')] if t)
+        yrs = f'<ul class="dfacts">{facts}</ul>'
         avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="320" height="320">' if d['x'].get('photo')
                else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(e["title"])}</p>{yrs}</div></div>
+<h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(tline(d))}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}Book with {E(e["short"])}</a>
-<a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a></div></div></section>'''
+<a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a>
+<a class="btn gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="doctor">{ic("phone")}Call</a></div>
+<nav class="djump" aria-label="Profile sections"><a href="#about">About</a><a href="#help">Can help with</a>{'<a href="#quals">Qualifications</a>' if (e.get('quals') or e.get('exp') or e.get('courses')) else ''}<a href="#times">Times</a></nav></div></section>'''
         def lst(h, items, icon):
             return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(q)}</span></li>' for q in items) + '</ul>' if items else ''
         qs = lst('Qualifications', e.get('quals'), 'check') + lst('Experience', e.get('exp'), 'doc') + lst('Courses and certificates', e.get('courses'), 'file')
-        qcard = f'<div class="card qcard"><h2>Qualifications and experience</h2>{qs}</div>' if qs else ''
+        qcard = f'<div class="card qcard" id="quals"><h2>Qualifications and experience</h2>{qs}</div>' if qs else ''
+        note = f'<blockquote class="dnote"><b>In the doctor\'s words</b><p>{E(e["note"])}</p></blockquote>' if e.get('note') else ''
         tags = ''.join(f'<span>{E(t)}</span>' for t in e['hl'])
-        prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof">
-<div class="card"><h2>About</h2><p>{E(e["bio"])}</p><h2 style="margin-top:18px">Main services</h2><div class="tags">{tags}</div>
-<a class="btn gh" style="margin-top:12px" href="/en/{d["dept"]}/">All {E(dep["name"])} services {fwd()}</a></div>
-<div class="card"><h2>Working days</h2><ul class="sched"><li>{ic("cal")}<span><b>Days</b><span>{E(e["days"])}</span></span></li>
+        prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof"><div class="pcol">
+<div class="card" id="about"><h2>About</h2><p>{E(e["bio"])}</p>{note}</div>
+<div class="card" id="help"><h2>Can help with</h2><div class="tags">{tags}</div>
+<a class="btn gh" style="margin-top:12px" href="/en/{d["dept"]}/">All {E(dep["name"])} services {fwd()}</a></div>{qcard}</div>
+<div class="pcol pside"><div class="card" id="times"><h2>Times and location</h2><ul class="sched"><li>{ic("cal")}<span><b>Days</b><span>{E(e["days"])}</span></span></li>
 <li>{ic("clock")}<span><b>Hours</b><span class="n">{E(e["hours"])}</span></span></li>
 <li>{ic("pin")}<span><b>Location</b><span>{en.NAME}, {E(en.ADDRESS)}</span></span></li></ul>
-<p style="font-size:14px;margin-top:12px">Times may change; please contact us to confirm your appointment before you come.</p></div>{qcard}</div></div></section>'''
+<p style="font-size:14px;margin-top:12px">Times may change; please contact us to confirm your appointment before you come.</p>
+<a class="btn pri" style="margin-top:14px;width:100%" href="#book">{ic("cal")}Book with {E(e["short"])}</a></div></div></div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>Other doctors in this department</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
         ld = [{'@type': 'Physician', 'name': e['name'], 'alternateName': d['name'], 'description': e['bio'], 'url': f'{SITE}/en/doctors/{d["slug"]}/',
                'telephone': PHONE_TEL, 'jobTitle': e['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': e['hl']}]
+        if d['x'].get('photo'):
+            ld[0]['image'] = f'{SITE}/assets/doctors/{d["x"]["photo"]}.webp'
         desc = e['bio'] if len(e['bio']) <= 158 else e['bio'][:155].rsplit(' ', 1)[0] + '…'
         page(f'/en/doctors/{d["slug"]}/', f'{e["short"]} – {e["title"]} in Yanbu | Al Shifa Medical Complex', desc,
              head + prof + more + booking(pre_doc=d['slug']), ld=ld,

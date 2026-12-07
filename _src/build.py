@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209g'  # cache-buster for site.css / site.js
+V = '20261209i'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -39,7 +39,25 @@ def _yrs(d):
     return 2026 - n if 'منذ' in y else n
 
 
-DOC = dict(sorted(DOC.items(), key=lambda kv: -_yrs(kv[1])))
+# Professional rank, read from the title's first word (consultant first, then specialist, registrar, doctor).
+RANKS = [('استشاري', 0), ('أخصائي', 1), ('نائب', 2), ('طبيب', 3)]
+
+
+def rank(d):
+    t = d['title']
+    for w, n in RANKS:
+        if t.startswith(w):
+            return n, t.split()[0]
+    return 4, t
+
+
+def tline(d):
+    """One title format everywhere: «اللقب | التخصص»."""
+    return f'{rank(d)[1]} | {DEPTS[d["dept"]]["name"]}'
+
+
+# Order: by department (site order), then rank, then years of experience.
+DOC = dict(sorted(DOC.items(), key=lambda kv: (DEPT_ORDER.index(kv[1]['dept']) if kv[1]['dept'] in DEPT_ORDER else 99, rank(kv[1])[0], -_yrs(kv[1]))))
 PAGES = []  # (url, priority)
 
 
@@ -339,23 +357,25 @@ def pkg_grid(keys):
     return '<div class="pg">' + ''.join(pkg_card(k) for k in keys) + '</div>'
 
 
-def doc_av(d, cls='av lf'):
-    """The doctor's own photo when one was sent, otherwise the department icon."""
+def doc_av(d, cls='av'):
+    """The doctor's own photo when one was sent, otherwise the first letter of the name (never a stock picture)."""
     p = d['x'].get('photo')
     if p:
         return f'<img class="av dph" src="/assets/doctors/{p}.webp" alt="" width="320" height="320" loading="lazy">'
-    return f'<span class="{cls}">{ic(DEPTS[d["dept"]]["icon"])}</span>'
+    return f'<span class="{cls}{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
 
 
 def doc_card(d):
     """Al-Wasj style doctor card: tinted top with avatar and department badge, name, title, days, two actions."""
     dep = DEPTS[d['dept']]['name']
     wa = wa_link(f'السلام عليكم، أرغب في حجز موعد مع {d["name"]} ({dep}) في مجمع الشفاء.')
-    return (f'<article class="card drc"><a class="top" href="/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
+    q = ' '.join([d['name'], d['title'], dep] + d['hl'])
+    return (f'<article class="card drc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}"><a class="top" href="/doctors/{d["slug"]}/" tabindex="-1" aria-hidden="true">'
             + doc_av(d) + '</a>'
             f'<span class="dep">{E(dep)}</span>'
-            f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(d["title"])}</p>'
-            + (f'<p class="yr">{ic("check")}<span>خبرة {E(d["x"]["years"])}</span></p>' if d['x'].get('years') else '') +
+            f'<div class="bd"><h3><a href="/doctors/{d["slug"]}/">{E(d["name"])}</a></h3><p class="tt">{E(tline(d))}</p>'
+            + (f'<p class="yr">{ic("check")}<span>خبرة {E(d["x"]["years"])}</span></p>' if d['x'].get('years') else '')
+            + '<p class="fc">' + ''.join(f'<span>{E(t)}</span>' for t in d['hl'][:3]) + '</p>' +
             f'<p class="dy">{ic("cal")}<span>{E(d["days"])}</span></p></div>'
             f'<div class="ac"><a class="btn pri" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a>'
             f'<a class="btn wa" href="/doctors/{d["slug"]}/">الملف</a></div></article>')
@@ -706,7 +726,15 @@ def build_service(slug):
 
 
 def build_doctors():
-    groups = f'<h2 class="sr-only">كل الأطباء</h2>{doc_grid(list(DOC.values()))}'
+    used = [k for k in DEPT_ORDER if any(x['dept'] == k for x in DOC.values())]
+    chips = ''.join(f'<button type="button" data-d="{k}" aria-pressed="false">{E(DEPTS[k]["name"])}</button>' for k in used)
+    tools = (f'<div class="dfl" data-dfl><label class="dsr">{ic("search")}<input type="search" placeholder="ابحث باسم الطبيب أو التخصص أو الحالة" aria-label="ابحث عن طبيب"></label>'
+             f'<div class="dch" role="group" aria-label="القسم"><button type="button" data-d="" aria-pressed="true">كل الأقسام</button>{chips}</div>'
+             '<div class="dch dg" role="group" aria-label="الطبيب أو الطبيبة"><button type="button" data-g="" aria-pressed="true">الكل</button>'
+             '<button type="button" data-g="m" aria-pressed="false">طبيب</button><button type="button" data-g="f" aria-pressed="false">طبيبة</button></div>'
+             f'<p class="dct" aria-live="polite"><bdi class="n">{len(DOC)}</bdi> طبيبًا وطبيبة</p></div>')
+    groups = (f'<h2 class="sr-only">كل الأطباء</h2>{tools}{doc_grid(list(DOC.values()))}'
+              '<p class="dnone" hidden>لا يوجد طبيب بهذا البحث. جرّب كلمة أخرى، أو <a href="#book">اطلب موعدًا</a> ونساعدك في اختيار الطبيب المناسب.</p>')
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} طبيبًا وطبيبة</span>', visual=visual(photo='corridor'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
@@ -715,25 +743,33 @@ def build_doctors():
     for d in DOC.values():
         dep = DEPTS[d['dept']]
         x = d['x']
-        yrs = f'<p class="dyr"><b class="n">{E(x["years"])}</b> خبرة</p>' if x.get('years') else ''
+        facts = ''.join(f'<li>{ic(i)}<span>{t}</span></li>' for i, t in [
+            ('check', f'خبرة <b>{E(x["years"])}</b>' if x.get('years') else ''),
+            ('cal', E(d['days'])), ('users', 'يتحدث ' + E(x['langs']) if x.get('langs') else '')] if t)
+        yrs = f'<ul class="dfacts">{facts}</ul>'
         avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="320" height="320">' if x.get('photo')
                else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">{avx}<div><span class="kick">{E(dep["name"])}</span>
-<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:500">{E(d["title"])}</p>{yrs}</div></div>
+<h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(tline(d))}</p>{yrs}</div></div>
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
-<a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></div></section>'''
+<a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a>
+<a class="btn gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="doctor">{ic("phone")}اتصال</a></div>
+<nav class="djump" aria-label="أقسام الملف"><a href="#about">نبذة</a><a href="#help">يساعدك في</a>{'<a href="#quals">المؤهلات والخبرة</a>' if (x.get('quals') or x.get('exp') or x.get('courses')) else ''}<a href="#times">المواعيد</a></nav></div></section>'''
         tags = ''.join(f'<span>{E(t)}</span>' for t in d['hl'])
         def lst(h, items, icon):
             return f'<h3>{h}</h3><ul class="qual">' + ''.join(f'<li>{ic(icon)}<span>{E(i)}</span></li>' for i in items) + '</ul>' if items else ''
         quals = (lst('المؤهلات العلمية', x.get('quals'), 'check') + lst('الخبرات العملية', x.get('exp'), 'doc') + lst('الدورات والشهادات', x.get('courses'), 'file'))
-        qcard = f'<div class="card qcard"><h2>المؤهلات والخبرة</h2>{quals}</div>' if quals else ''
-        prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof">
-<div class="card"><h2>نبذة</h2><p>{E(d["bio"])}</p><h2 style="margin-top:18px">أبرز الخدمات</h2><div class="tags">{tags}</div>
-<a class="btn gh" style="margin-top:12px" href="/{d["dept"]}/">كل خدمات {E(dep["name"])} {ic("left")}</a></div>
-<div class="card"><h2>أيام العمل</h2><ul class="sched"><li>{ic("cal")}<span><b>الأيام</b><span>{E(d["days"])}</span></span></li>
+        qcard = f'<div class="card qcard" id="quals"><h2>المؤهلات والخبرة</h2>{quals}</div>' if quals else ''
+        note = f'<blockquote class="dnote"><b>كلمة الطبيب</b><p>{E(x["note"])}</p></blockquote>' if x.get('note') else ''
+        prof = f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prof"><div class="pcol">
+<div class="card" id="about"><h2>نبذة</h2><p>{E(d["bio"])}</p>{note}</div>
+<div class="card" id="help"><h2>يساعدك في</h2><div class="tags">{tags}</div>
+<a class="btn gh" style="margin-top:12px" href="/{d["dept"]}/">كل خدمات {E(dep["name"])} {ic("left")}</a></div>{qcard}</div>
+<div class="pcol pside"><div class="card" id="times"><h2>المواعيد والمكان</h2><ul class="sched"><li>{ic("cal")}<span><b>الأيام</b><span>{E(d["days"])}</span></span></li>
 <li>{ic("clock")}<span><b>الفترات</b><span class="n">{E(d["hours"])}</span></span></li>
 <li>{ic("pin")}<span><b>المكان</b><span>مجمع الشفاء، {E(ADDRESS)}</span></span></li></ul>
-<p style="font-size:14px;margin-top:12px">المواعيد قابلة للتغيير؛ تواصل معنا لتأكيد الموعد قبل الحضور.</p></div>{qcard}</div></div></section>'''
+<p style="font-size:14px;margin-top:12px">المواعيد قابلة للتغيير؛ تواصل معنا لتأكيد الموعد قبل الحضور.</p>
+<a class="btn pri" style="margin-top:14px;width:100%" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a></div></div></div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>أطباء آخرون في القسم</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
         mine = [a for a in ARTICLES if a['doc'] == d['slug']]
@@ -741,6 +777,8 @@ def build_doctors():
             more = f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "مقالات في التخصص", "", ("/articles/", "كل المقالات"))}<div class="grid arts">{"".join(art_card(a) for a in mine)}</div></div></section>' + more
         ld = [{'@type': 'Physician', 'name': d['name'], 'description': d['bio'], 'url': f'{SITE}/doctors/{d["slug"]}/', 'telephone': PHONE_TEL,
                'jobTitle': d['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': d['hl']}]
+        if x.get('photo'):
+            ld[0]['image'] = f'{SITE}/assets/doctors/{x["photo"]}.webp'
         if x.get('quals'):
             ld[0]['hasCredential'] = [{'@type': 'EducationalOccupationalCredential', 'name': q} for q in x['quals']]
         title = f'{d["short"]} – {d["title"]} في ينبع | مجمع الشفاء الكامل الطبي'

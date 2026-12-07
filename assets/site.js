@@ -377,3 +377,30 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&d.open){d.o
 var tick=false;function run(){tick=false;var h=innerHeight;els.forEach(function(e,i){var r=e.parentNode.getBoundingClientRect();if(r.bottom<-50||r.top>h+50)return;
 var k=(i%2?-.07:.09);e.style.transform='translate3d(0,'+((r.top+r.height/2-h/2)*k).toFixed(1)+'px,0)';});}
 addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(run);}},{passive:true});run();})();
+
+/* doctors directory: search by name/specialty/condition, department chips, doctor gender */
+(function(){
+  var f=document.querySelector('[data-dfl]');if(!f)return;
+  var en=f.hasAttribute('data-en'),sec=f.parentNode,cards=[].slice.call(sec.querySelectorAll('.drg > .drc')),
+      none=sec.querySelector('.dnone'),ct=f.querySelector('.dct'),inp=f.querySelector('input'),st={d:'',g:'',q:''};
+  function norm(s){return (s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^د\.?\s*|\sد\.?\s/g,' ').trim()}
+  cards.forEach(function(c){c._q=norm(c.getAttribute('data-q'))});
+  function run(){
+    var words=norm(st.q).split(/\s+/).filter(Boolean),n=0;
+    cards.forEach(function(c){
+      var ok=(!st.d||c.getAttribute('data-dept')===st.d)&&(!st.g||c.getAttribute('data-g')===st.g)&&words.every(function(w){return c._q.indexOf(w)>-1});
+      c.hidden=!ok;if(ok)n++;
+    });
+    if(none)none.hidden=n>0;
+    if(ct)ct.innerHTML='<bdi class="n">'+n+'</bdi> '+(en?(n===1?'doctor':'doctors'):(n===cards.length?'طبيبًا وطبيبة':(n===1?'طبيب مطابق':'أطباء مطابقون')));
+  }
+  f.querySelectorAll('.dch').forEach(function(g){
+    g.addEventListener('click',function(e){
+      var b=e.target.closest('button');if(!b)return;
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      if(b.hasAttribute('data-d'))st.d=b.getAttribute('data-d');else st.g=b.getAttribute('data-g');
+      run();
+    });
+  });
+  if(inp)inp.addEventListener('input',function(){st.q=inp.value;run()});
+})();
