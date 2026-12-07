@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209s'  # cache-buster for site.css / site.js
+V = '20261209t'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -380,8 +380,7 @@ def doc_card(d):
            f'<span>{"أعوام" if 3 <= n <= 10 else "عامًا"} من الخبرة</span></span>') if n else ''
     rows = ([('badge', x['quals'][0])] if x.get('quals') else []) + [('shield', '، '.join(d['hl'][:2])), ('cal', d['days'])]
     did = f'dd-{d["slug"]}'
-    rk = rank(d)  # department sits in the details menu, so the card line shows the rank only
-    tt = f'<p class="tt">{E(rk[1])}</p>' if rk[0] != 3 else ''
+    tt = f'<p class="tt">{E(d["title"])}</p>'  # full title: rank + specialty, e.g. «أخصائي الباطنة», «طبيب عام»
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
             f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{doc_av(d)}</span>'
             f'</a>'

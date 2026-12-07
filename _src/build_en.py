@@ -289,8 +289,7 @@ def doc_card(d):
           else f'<span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
     rows = ([('badge', e['quals'][0])] if e.get('quals') else []) + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
     did = f'dd-{d["slug"]}'
-    rk = rank(d)[0]
-    tt = f'<p class="tt">{RANK_EN[rk]}</p>' if rk != 3 else ''
+    tt = f'<p class="tt">{E(e["title"])}</p>'
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
             f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{av}</span>'
             f'</a>'
