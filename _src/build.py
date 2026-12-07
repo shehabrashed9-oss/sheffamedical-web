@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261209b'  # cache-buster for site.css / site.js
+V = '20261209d'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -519,6 +519,22 @@ def visual(photo=None, icon=None):
     return f'<div class="icon-hero">{ic(icon)}</div>' if icon else ''
 
 
+# 3D objects that float slowly in section backgrounds (decorative, hidden from screen readers)
+FX3D = {'general-practice': 'stethoscope', 'emergency': 'heart', 'internal-medicine': 'heart', 'pediatrics': 'leaves', 'obgyn': 'leaves',
+        'ophthalmology': 'eye', 'ent': 'shield', 'orthopedics': 'shield', 'dermatology': 'drop', 'dental': 'tooth', 'lab': 'tube',
+        'radiology': 'shield', 'labor-checks': 'clipboard'}
+
+
+def fx(*objs):
+    """objs: (name, slot) pairs; slot a = top end corner, b = bottom start corner."""
+    return ''.join(f'<span class="fx {slot}" aria-hidden="true"><img src="/assets/3d/{n}.webp" alt="" loading="lazy" width="160" height="160"></span>' for n, slot in objs)
+
+
+def fx_sec(html, *objs):
+    """Put floating objects behind one home section."""
+    return html.replace('<section class="sec', '<section class="fxs sec', 1).replace('<div class="wrap">', fx(*objs) + '<div class="wrap">', 1)
+
+
 def hours_chip(h24):
     if h24:
         return live_chip()
@@ -614,7 +630,8 @@ def build_home():
                           FAQ_INS, FAQ_TABBY, FAQ_WHERE])
     page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف في ينبع مفتوح 24 ساعة',
          'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، وعيادات الأسنان والجلدية والليزر والنساء والعيون. للحجز 014 322 5499.',
-         hero + svc + pk + dr + ins + call + about + arts + faq + booking() + revs + cnt, ld=fld, prio='1.0')
+         hero + fx_sec(svc, ('stethoscope', 'a'), ('heart', 'b')) + fx_sec(pk, ('tube', 'a'), ('capsule', 'b')) + fx_sec(dr, ('clipboard', 'a'), ('leaves', 'b'))
+         + fx_sec(ins, ('shield', 'a')) + call + fx_sec(about, ('drop', 'b')) + fx_sec(arts, ('eye', 'a')) + fx_sec(faq, ('tooth', 'b')) + booking() + revs + cnt, ld=fld, prio='1.0')
 
 
 def build_departments_hub():
@@ -642,7 +659,7 @@ def build_dept(s):
     chips = hours_chip(d['h24'])
     if docs:
         chips += f'<span class="chip">{ic("doc")}{E("، ".join(x["short"] for x in docs))}</span>'
-    body = page_head(d['h1'], d['desc'], chips=chips, visual=visual(d['photo'], d['icon']), kick=d['name'])
+    body = page_head(d['h1'], d['desc'], chips=chips, visual=visual(d['photo'], d['icon']), kick=d['name']).replace('<div class="wrap">', fx((FX3D.get(s, 'leaves'), 'h')) + '<div class="wrap">', 1)
     body += services_block([(n, d['groups'], None) for n in d['svc']], title=f'خدمات {d["name"]}')
     if d['extra']:
         t, dep, groups = d['extra'][:3]
