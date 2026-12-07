@@ -282,7 +282,7 @@ def doc_card(d):
     q = ' '.join([e['name'], e['title'], dep] + e['hl'])
     n = _yrs(d)
     yrb = (f'<span class="yrb"><b class="n">{n}{"+" if "over" in e.get("years", "").lower() or "more" in e.get("years", "").lower() else ""}</b>'
-           f'<span>years of<br>experience</span></span>') if n else ''
+           f'<span>years of experience</span></span>') if n else ''
     av = (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
           else f'<span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
     rows = ([('badge', e['quals'][0])] if e.get('quals') else []) + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]

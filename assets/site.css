@@ -1936,3 +1936,4 @@ html:not([data-theme="dark"]) .ws b small{color:#367a2a}
 .drc.wc .dtop .yrb{flex:1 1 auto;margin:0}
 [data-theme="dark"] .drc.wc .dtop .dep{background:#12303F;border-color:#24506A;color:#C9E6F2}
 @media (max-width:599px){.drg .drc.wc .dtop{gap:6px}.drg .drc.wc .dtop .dep{font-size:10.5px;padding:4px 8px;border-radius:10px}.drg .drc.wc .dtop .dep,.drg .drc.wc .dtop .yrb{flex:1 1 100%;justify-content:center}}
+.drc.wc .yrb span{white-space:nowrap}
