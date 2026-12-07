@@ -2,6 +2,8 @@ DirectoryIndex index.html
 Options -Indexes
 ErrorDocument 404 /404.html
 RedirectMatch 404 ^/_src(/|$)
+# internal notes, never public (also kept out of git by .gitignore)
+RedirectMatch 404 ^/audit(/|$)
 AddType font/woff2 .woff2
 AddType image/webp .webp
 
@@ -15,7 +17,7 @@ AddType image/webp .webp
   Header always unset X-Powered-By
 </IfModule>
 
-<FilesMatch "^\.|\.(env|ini|log|sh|sql|bak|zip)$">
+<FilesMatch "^\.|\.(env|ini|log|sh|sql|bak|zip|md)$">
   Require all denied
 </FilesMatch>
 
@@ -27,4 +29,21 @@ AddType image/webp .webp
   ExpiresByType image/png "access plus 30 days"
   ExpiresByType image/svg+xml "access plus 30 days"
   ExpiresByType text/html "access plus 0 seconds"
+  # every CSS/JS/JSON URL carries ?v=<build>, so a long lifetime is safe; the JSON chat data is refreshed daily anyway
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType application/json "access plus 1 day"
+</IfModule>
+
+# text compression (does nothing if the host already compresses)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# old coming-soon pages left in the repository: keep them out of search results
+<IfModule mod_headers.c>
+  <FilesMatch "^(desktop|mobile)\.html$">
+    Header set X-Robots-Tag "noindex"
+  </FilesMatch>
 </IfModule>

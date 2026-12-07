@@ -29,7 +29,7 @@ SUN = ('<svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" c
        'M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>')
 MAIN = [('/departments/', 'الأقسام'), ('/doctors/', 'الأطباء'), ('/v2/offers/', 'العروض'), ('/packages/', 'الباقات والأسعار'),
         ('/insurance/', 'التأمين'), ('/contact/', 'تواصل معنا')]
-MORE = [('/about/', 'من نحن'), ('/corporate/', 'خدمات الشركات'), ('/labor-checks/', 'فحص العمالة والإقامة'),
+MORE = [('/about/', 'من نحن'), ('/corporate/', 'خدمات الشركات'), ('/labor-checks/', 'فحوصات العمالة والرخص'),
         ('/e-services/', 'الخدمات الإلكترونية'), ('/tools/', 'الحاسبات الطبية'), ('/articles/', 'مقالات طبية'),
         ('/faq/', 'الأسئلة الشائعة'), ('/careers/', 'الوظائف'), ('/feedback/', 'الشكاوى والاقتراحات')]
 
@@ -61,18 +61,18 @@ def hero():
     def logo(k):
         return next((f'{k}.{x}' for x in ('svg', 'webp', 'png') if (ROOT / 'assets' / 'insurers' / f'{k}.{x}').exists()), None)
     li = [(logo(k), n) for k, n, _ in INSURERS if logo(k)]
-    ins = ''.join(f'<li><img src="/assets/insurers/{f}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for f, n in li)
-    ins += ''.join(f'<li aria-hidden="true"><img src="/assets/insurers/{f}" alt="" width="96" height="40" loading="lazy"></li>' for f, n in li)
+    ins = ''.join(f'<li><img src="/assets/insurers/{f}?v={build.V}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for f, n in li)
+    ins += ''.join(f'<li aria-hidden="true"><img src="/assets/insurers/{f}?v={build.V}" alt="" width="96" height="40" loading="lazy"></li>' for f, n in li)
     return f'''<section class="hx" data-hero aria-labelledby="h1"><div class="hx-p">
-<div class="hx-bg" aria-hidden="true"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy"></div>
+<div class="hx-bg" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="/packages/img/building-dusk-s.webp"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy" decoding="async"></picture></div>
 <h1 id="h1">رعاية <em>طبية متكاملة</em><br>في مكان واحد بينبع</h1>
 <div class="hx-g">
-<div class="hx-st"><span class="hx-ic" aria-hidden="true">{ic("clock")}</span><b class="n">24</b><span>ساعة يوميًا</span><small>طب عام وطوارئ ومختبر وأشعة</small></div>
-<div class="hx-mid"><figure class="hx-im"><img class="a" src="/packages/img/gp.webp" alt="طبيب عام يفحص مراجعًا في مجمع الشفاء" width="900" height="1612" fetchpriority="high"></figure><div class="hx-cb"><span>منشأة صحية معتمدة من</span><img src="/assets/brands/cbahi-t.png" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="512" height="167" loading="lazy"></div></div>
+<div class="hx-st"><span class="hx-ic" aria-hidden="true">{ic("clock")}</span><b class="n">24</b><span>ساعة</span><small>السبت – الخميس · طب عام وطوارئ ومختبر وأشعة</small></div>
+<div class="hx-mid"><figure class="hx-im"><img class="a" src="/packages/img/gp.webp" alt="طبيب عام يفحص مراجعًا في مجمع الشفاء" width="900" height="1612" fetchpriority="high"></figure><div class="hx-cb"><span>منشأة صحية معتمدة من</span><img src="/assets/brands/cbahi-t.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="420" height="137" decoding="async"></div></div>
 <div class="hx-sd"><p>{len(DEPT_ORDER)} قسمًا وعيادة، و{len(DOC)} طبيبًا وطبيبة، وأسعار باقات منشورة قبل زيارتك.</p>
-<a class="pill" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_hero">احجز موعدك {arrow()}</a></div>
+<a class="pill" href="/e-services/" data-book data-sec="v2_hero">احجز موعدك {arrow()}</a></div>
 </div>
-<div class="hx-ins"><span>نتعامل مع {NINS} شركة تأمين، منها:</span><div class="hx-mq"><ul>{ins}</ul></div></div>
+<div class="hx-ins"><span>نتعاقد مع {NINS} شركة تأمين، منها:</span><div class="hx-mq"><ul>{ins}</ul></div></div>
 </div></section>'''
 
 
@@ -114,21 +114,21 @@ def stack():
 
 
 SERV = [  # (3d icon, title, chips, line, link)
-    ('tube', 'المختبر', ['صورة الدم', 'السكر', 'الغدة الدرقية', 'الفيتامينات'], 'مختبر يعمل على مدار الساعة، وباقات تحاليل بالسعر والكود.', '/lab/'),
-    ('xray', 'الأشعة', ['الأشعة السينية', 'السونار', 'الأشعة بالصبغة'], 'أشعة وسونار على مدار الساعة في نفس المجمع.', '/radiology/'),
+    ('tube', 'المختبر', ['صورة الدم', 'السكر', 'الغدة الدرقية', 'الفيتامينات'], 'مختبر يعمل 24 ساعة من السبت إلى الخميس، وباقات تحاليل بالسعر والكود.', '/lab/'),
+    ('xray', 'الأشعة', ['الأشعة السينية', 'السونار', 'الأشعة بالصبغة'], 'أشعة وسونار 24 ساعة من السبت إلى الخميس في نفس المجمع.', '/radiology/'),
     ('tooth', 'الأسنان', ['التنظيف', 'الحشوات', 'علاج العصب', 'أسنان الأطفال'], 'تنظيف الجير والحشوات والخلع وعلاج أسنان الأطفال.', '/dental/'),
     ('drop', 'الليزر والتجميل', ['ليزر النساء', 'ليزر الرجال', 'البوتوكس', 'الفيلر'], 'ليزر إزالة الشعر والبوتوكس والفيلر وجلسات النضارة.', '/dermatology/'),
-    ('eye', 'العيون', ['فحص النظر', 'قياس الضغط', 'العدسات'], 'كشف وفحوصات العيون والعدسات اللاصقة.', '/ophthalmology/'),
-    ('heart', 'النساء والولادة', ['متابعة الحمل', 'السونار', 'تأخر الإنجاب'], 'متابعة الحمل والسونار ووسائل منع الحمل.', '/obgyn/'),
-    ('stethoscope', 'الطب العام والطوارئ', ['الكشف', 'المحاليل', 'البخار', 'تخطيط القلب'], 'طبيب عام وطوارئ على مدار 24 ساعة للكبار والأطفال.', '/general-practice/'),
-    ('clipboard', 'فحوصات العمالة والرخص', ['الإقامة', 'الرخصة', 'الشهادة الصحية'], 'الفحوصات الطبية للعمالة ورخص القيادة.', '/labor-checks/'),
+    ('eye', 'العيون', ['قياس النظر', 'ضغط العين', 'العدسات اللاصقة'], 'كشف وفحوصات العيون والعدسات اللاصقة.', '/ophthalmology/'),
+    ('heart', 'النساء والولادة', ['متابعة الحمل', 'السونار', 'تأخر الحمل'], 'متابعة الحمل والسونار ووسائل منع الحمل.', '/obgyn/'),
+    ('stethoscope', 'الطب العام والطوارئ', ['الكشف', 'المحاليل', 'البخار', 'تخطيط القلب'], 'طبيب عام وطوارئ 24 ساعة من السبت إلى الخميس للكبار والأطفال.', '/general-practice/'),
+    ('clipboard', 'فحوصات العمالة والرخص', ['الإقامة', 'البلدية', 'رخصة القيادة'], 'الفحوصات الطبية للعمالة ورخص القيادة.', '/labor-checks/'),
 ]
 
 
 def services():
     cards = ''.join(f'<a class="sv" href="{u}"><span class="sv-i"><img src="/assets/3d/{i}.webp" alt="" width="200" height="200" loading="lazy"></span>'
                     f'<b>{E(t)}</b><ul class="chips">{"".join(f"<li>{E(c)}</li>" for c in ch)}</ul><p>{E(p)}</p></a>' for i, t, ch, p, u in SERV)
-    return f'''<section class="hz" data-hz aria-labelledby="hz-h"><div class="hz-s"><div class="wrap"><h2 id="hz-h" class="tt sm">خدماتنا</h2></div>
+    return f'''<section class="hz" data-hz aria-labelledby="hz-h"><div class="hz-s"><div class="wrap"><div class="row"><h2 id="hz-h" class="tt sm">خدماتنا</h2><a class="lk" href="/departments/">كل الأقسام {arrow()}</a></div></div>
 <div class="hz-v"><div class="hz-t">{cards}</div></div></div></section>'''
 
 
@@ -145,7 +145,7 @@ def doctors():
 def steps():
     st = [('اختر القسم أو الطبيب', 'تصفّح الأقسام والأطباء والباقات وأسعارها قبل زيارتك.'),
           ('تواصل معنا', f'احجز عبر واتساب <bdi class="n" dir="ltr">{WA_TXT}</bdi> أو اتصل على <bdi class="n" dir="ltr">{PHONE}</bdi>'),
-          ('احضر موعدك', 'الطب العام والطوارئ والمختبر والأشعة على مدار 24 ساعة، والعيادات صباحًا ومساءً.')]
+          ('احضر موعدك', 'الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والعيادات صباحًا ومساءً.')]
     li = ''.join(f'<li><span class="sp-n">الخطوة {i + 1}</span><h3>{E(t)}</h3><p>{p}</p></li>' for i, (t, p) in enumerate(st))
     fl = ''.join(f'<img class="fl f{i}" src="/assets/3d/{n}.webp" alt="" width="160" height="160" loading="lazy">' for i, n in enumerate(['capsule', 'stethoscope', 'heart', 'tube', 'drop']))
     return f'''<section class="sp" aria-labelledby="sp-h"><div class="sp-p"><div class="sp-fl" aria-hidden="true">{fl}</div>
@@ -159,12 +159,12 @@ def reviews():
         cards += (f'<figure class="rq" style="--r:{(-4, 3, -2, 5, -3)[i % 5]}deg"><span class="q" aria-hidden="true">&#8221;</span><blockquote>{E(ta)}</blockquote>'
                   f'<figcaption>— <bdi>{E(n)}</bdi> · {E(w)} · خرائط جوجل</figcaption></figure>')
     return f'''<section class="rv2" aria-labelledby="rv-h"><div class="rv-c"><h2 id="rv-h" class="tt">ماذا يقول<br><em>مراجعونا</em></h2>
-<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b> <span aria-hidden="true">★★★★★</span> من 941 تقييمًا على جوجل</a></div>
+<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b> من 5 · بناءً على 941 تقييمًا على جوجل</a></div>
 <div class="rv-t" aria-label="تقييمات جوجل"><div class="rv-r">{cards}{cards.replace("<figure ", "<figure aria-hidden=\"true\" ")}</div></div></section>'''
 
 
 def faq():
-    items = [FAQ_BOOK, ('هل المجمع مفتوح على مدار الساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل على مدار 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً إلى 12 منتصف الليل.'),
+    items = [FAQ_BOOK, ('ما مواعيد عمل المجمع؟', 'الطب العام والطوارئ والمختبر والأشعة تعمل 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً إلى 12 منتصف الليل.'),
              FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT]
     q = ''.join(f'<details><summary>{E(a)}<span class="qa" aria-hidden="true">{ic("left")}</span></summary><p>{E(b)}</p></details>' for a, b in items)
     ld = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [
@@ -174,7 +174,7 @@ def faq():
 
 def cta():
     return f'''<section class="ct" aria-labelledby="ct-h"><div class="wrap"><h2 id="ct-h" class="tt">صحتك تبدأ<br>من هنا</h2>
-<p class="sub">{E(ADDRESS)} · مفتوح 24 ساعة</p>
+<p class="sub">{E(ADDRESS)} · 24 ساعة من السبت إلى الخميس</p>
 <div class="ct-b"><a class="pill" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_cta">{WA_I} احجز عبر واتساب</a>
 <a class="pill gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_cta">{ic("phone")} <bdi class="n">{PHONE}</bdi></a></div></div>
 <div class="wv" aria-hidden="true"></div></section>'''
@@ -184,7 +184,7 @@ def footer():
     hrs = ''.join(f'<li><span>{E(a)}</span> <b class="n">{E(b)}</b></li>' for a, b in HOURS)
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     return f'''<footer class="fo"><div class="wrap fo-g">
-<div><img src="/assets/logo.svg" alt="مجمع الشفاء" width="120" height="50"><p>مجمع الشفاء الكامل الطبي العام<br>{E(ADDRESS)}</p><div class="fo-s">{soc}</div></div>
+<div><img src="/assets/logo.svg" alt="مجمع الشفاء" width="120" height="50"><p>مجمع الشفاء الكامل الطبي العام<br>{E(ADDRESS)}</p><div class="fo-cb"><span>منشأة صحية معتمدة من</span><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy" decoding="async"></div><div class="fo-s">{soc}</div></div>
 <div><b>تواصل</b><a href="tel:{PHONE_TEL}"><bdi class="n">{PHONE}</bdi></a><a href="{BOOK}" target="_blank" rel="noopener">واتساب <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">الموقع على الخريطة</a></div>
 <div><b>ساعات العمل</b><ul>{hrs}</ul><small>{E(HOURS_CLINICS)}</small></div>
 <div><b>روابط</b><a href="/departments/">الأقسام</a><a href="/doctors/">الأطباء</a><a href="/packages/">الباقات والأسعار</a><a href="/insurance/">التأمين</a><a href="/articles/">المقالات</a></div>
@@ -199,7 +199,7 @@ def booking():
     hrs = ' · '.join(f'{a}: {b}' for a, b in HOURS)
     return f'''<section class="bk" id="book" aria-labelledby="bk-h"><div class="bk-p"><div class="sp-fl" aria-hidden="true">{fl}</div>
 <div class="bk-s"><span class="bk-k">احجز موعدك</span><h2 id="bk-h">اطلب موعدك<br>في دقيقة</h2>
-<p>اكتب بياناتك واضغط إرسال، تفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
+<p>اكتب بياناتك واضغط إرسال، فتُفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
 <ul><li>{ic("phone")}<span>اتصال: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{WA_I}<span>واتساب: <a href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
@@ -208,11 +208,11 @@ def booking():
 <div class="fd"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
 <div class="fd h"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
 <div class="fd h"><label for="bf-doc">الطبيب <em>(اختياري)</em></label><select id="bf-doc" name="doctor"></select></div>
-<div class="fd h"><label for="bf-day">اليوم المفضل <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
-<div class="fd h"><span class="lb">الفترة <em>(اختياري)</em></span><div class="sg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحية"><span>صباحية</span></label><label><input type="radio" name="period" value="مسائية"><span>مسائية</span></label></div></div>
+<div class="fd h"><label for="bf-day">اليوم المناسب <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
+<div class="fd h"><span class="lb">الفترة <em>(اختياري)</em></span><div class="sg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحًا"><span>صباحًا</span></label><label><input type="radio" name="period" value="مساءً"><span>مساءً</span></label></div></div>
 <div class="fd"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="er" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
-<button class="pill bk-go" type="submit">{WA_I} إرسال الطلب على واتساب</button>
+<button class="pill bk-go" type="submit">{WA_I} أرسل الطلب على واتساب</button>
 </form></div></section>'''
 
 
@@ -228,7 +228,7 @@ def contact():
 <a class="cc" href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_contact"><span class="cc-i wa">{WA_I}</span><span><b>محادثة واتساب</b><bdi class="n">{WA_TXT}</bdi></span>{arrow()}</a>
 <div class="cc"><span class="cc-i">{ic("clock")}</span><span><b>ساعات العمل</b><ul>{hrs}</ul><small>{E(HOURS_CLINICS)}</small></span></div>
 <div class="cc"><span class="cc-i">{ic("users")}</span><span><b>تابعنا</b><span class="cc-s">{soc}</span></span></div></div>
-<div class="co-m"><iframe src="{MAP_EMBED}" title="موقع مجمع الشفاء على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div class="co-m">{build.map_ph()}
 <a class="co-o" href="{MAPS}" target="_blank" rel="noopener">{ic("pin")} افتح في خرائط جوجل</a></div></div></div></section>'''
 
 
@@ -307,7 +307,7 @@ def offers():
                       f'{f"<span class=\"of-c n\">كود {E(o['code'])}</span>" if o["code"] else ""}</div>'
                       f'<h3>{E(o["name"])}</h3>{f"<p>{E(o['inc'])}</p>" if o["inc"] else ""}'
                       f'<div class="of-f"><b class="of-p"><span class="n">{E(o["price"])}</span> {sar()}</b>'
-                      f'<a class="of-w" href="{wa_link(msg)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_offers">{WA_I} احجز</a></div></article>')
+                      f'<a class="of-w" href="{wa_link(msg)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_offers">{WA_I} احجز العرض</a></div></article>')
         blocks += (f'<section class="ofs" id="of-{k}" aria-labelledby="of-{k}-h"><div class="ofs-h"><h2 id="of-{k}-h" class="tt sm">{E(t)}</h2>'
                    f'<a class="lk" href="/packages/{k}/">التفاصيل والشروط {arrow()}</a></div><div class="of-g">{cards}</div></section>')
     more = ''
@@ -320,7 +320,7 @@ def offers():
         more += f'<a class="of-l" href="{u}"><b>{E(t)}</b><small>{E(d)}</small>{arrow()}</a>'
     body = f'''<section class="oh"><div class="oh-p"><span class="oh-k">العروض</span>
 <h1>عروض <em>مجمع الشفاء</em></h1>
-<p class="sub">{total} عرضًا على التحاليل والنساء والولادة والأسنان والعيون والأنف والأذن، بالسعر المعتمد وكود كل عرض. احجز أي عرض مباشرة عبر واتساب.</p>
+<p class="sub">{total} عرضًا على التحاليل والنساء والولادة والأسنان والعيون والأنف والأذن، بالسعر المعتمد وكود كل عرض. احجز أي عرض مباشرة عبر واتساب، والتقسيط متاح عبر تابي وتمارا.</p>
 <ul class="of-t">{tabs}</ul></div></section>
 <div class="wrap">{blocks}
 <section class="ofs" aria-labelledby="of-more-h"><div class="ofs-h"><h2 id="of-more-h" class="tt sm">قوائم أسعار أخرى</h2></div><div class="of-ls">{more}</div></section>

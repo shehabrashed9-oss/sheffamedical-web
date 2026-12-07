@@ -7,11 +7,15 @@
   var prog = function (el) { var r = el.getBoundingClientRect(), span = r.height - innerHeight; return span > 0 ? clamp(-r.top / span, 0, 1) : 0; };
 
   /* mobile menu */
-  var mb = document.querySelector('.nv-m'), dr = document.getElementById('nvd');
-  if (mb && dr) mb.addEventListener('click', function () {
-    var o = mb.getAttribute('aria-expanded') === 'true';
-    mb.setAttribute('aria-expanded', String(!o)); dr.hidden = o;
-  });
+  (function () {
+    var nb = document.querySelector('.nv-m'), nd = document.getElementById('nvd');
+    if (!nb || !nd) return;
+    var set = function (o) { nb.setAttribute('aria-expanded', String(o)); nd.hidden = !o; };
+    nb.addEventListener('click', function (e) { e.stopPropagation(); set(nd.hidden); });
+    document.addEventListener('click', function (e) { if (!nd.hidden && !nd.contains(e.target) && !e.target.closest('#book-sheet')) set(false); });
+    nd.addEventListener('click', function (e) { var a = e.target.closest('a[href]'); if (a && !a.hasAttribute('data-book')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !nd.hidden && !document.documentElement.classList.contains('bs-on')) { set(false); nb.focus(); } });
+  })();
 
   var hero = document.querySelector('[data-hero]'), hp = hero && hero.querySelector('.hx-p');
   var show = document.querySelector('[data-show]');
@@ -26,7 +30,7 @@
     drs.style.height = (innerHeight + drMax) + 'px';
   }
   drSize();
-  function hzSize() { if (!hz || RM) return; hz.style.height = wide() ? '' : (innerHeight + Math.max(0, hzt.scrollWidth - innerWidth)) + 'px'; }
+  function hzSize() { if (!hz || RM) return; var st = hz.querySelector('.hz-s'); hz.style.height = wide() ? '' : ((st ? st.offsetHeight : innerHeight) + Math.max(0, hzt.scrollWidth - innerWidth)) + 'px'; }
   hzSize();
 
   /* department showcase */
@@ -86,7 +90,7 @@
     steps.forEach(function (s) { var r = s.getBoundingClientRect(); s.classList.toggle('on', r.top < mid && r.bottom > innerHeight * .2); });
   }
   function req() { if (!tick) { tick = true; requestAnimationFrame(frame); } }
-  addEventListener('scroll', req, { passive: true }); addEventListener('resize', function () { cur = -1; drSize(); hzSize(); req(); });
+  addEventListener('scroll', req, { passive: true }); var lastW = innerWidth; addEventListener('resize', function () { if (innerWidth !== lastW || wide()) { lastW = innerWidth; cur = -1; drSize(); hzSize(); } req(); });
   frame();
 
   /* doctors rail: drag with the mouse */
@@ -110,16 +114,17 @@
   /* the theme toggle itself is handled by site.js; keep the visible label of the nav buttons in step */
   var root = document.documentElement;
   function syncTheme() { var dk = root.dataset.theme === 'dark'; [].forEach.call(document.querySelectorAll('.v2k [data-theme-toggle]'), function (b) {
-    var l = b.querySelector('span'); if (l) l.textContent = dk ? 'الوضع النهاري' : 'الوضع الليلي'; b.removeAttribute('aria-label'); }); }
+    var en = root.lang === 'en', l = b.querySelector('span'); if (l) l.textContent = dk ? (en ? 'Light mode' : 'الوضع النهاري') : (en ? 'Dark mode' : 'الوضع الليلي'); b.removeAttribute('aria-label'); b.removeAttribute('aria-pressed'); }); }
   new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); setTimeout(syncTheme, 0);
 
   /* booking form -> ready WhatsApp message (nothing is stored on the site) */
   var bf = document.querySelector('form.bf2');
   if (bf) {
+    var EN = document.documentElement.lang === 'en', T = EN ? { any: 'Any available doctor', hi: 'Hello, I would like to book an appointment at Al Shifa Medical Complex:', name: 'Name: ', dept: 'Department: ', doc: 'Doctor: ', day: 'Preferred day: ', per: 'Time of day: ', notes: 'Notes: ' } : { any: 'أي طبيب متاح', hi: 'السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', name: 'الاسم: ', dept: 'القسم: ', doc: 'الطبيب: ', day: 'اليوم المناسب: ', per: 'الفترة: ', notes: 'ملاحظات: ' };
     var dep = bf.elements.dept, doc = bf.elements.doctor, docs = JSON.parse(bf.dataset.docs || '{}'), day = bf.elements.day;
     var fillDocs = function () {
       var list = docs[dep.value] || [], keep = doc.value;
-      doc.innerHTML = '<option value="">أي طبيب متاح</option>' + list.map(function (n) { return '<option>' + n + '</option>'; }).join('');
+      doc.innerHTML = '<option value="">' + T.any + '</option>' + list.map(function (n) { return '<option>' + n + '</option>'; }).join('');
       doc.value = list.indexOf(keep) > -1 ? keep : '';
       doc.closest('.fd').hidden = !list.length;
     };
@@ -136,13 +141,13 @@
       if (bad.length) { er.classList.add('on'); bad[0].focus(); return; }
       er.classList.remove('on');
       var per = bf.querySelector('input[name="period"]:checked');
-      var L = ['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' + bf.elements.name.value.trim(), 'القسم: ' + dep.value];
-      if (doc.value) L.push('الطبيب: ' + doc.value);
-      if (day && day.value) L.push('اليوم المفضل: ' + day.value);
-      if (per) L.push('الفترة: ' + per.value);
-      var nt = bf.elements.notes.value.trim(); if (nt) L.push('ملاحظات: ' + nt);
+      var L = [T.hi, T.name + bf.elements.name.value.trim(), T.dept + dep.value];
+      if (doc.value) L.push(T.doc + doc.value);
+      if (day && day.value) L.push(T.day + day.value);
+      if (per) L.push(T.per + per.value);
+      var nt = bf.elements.notes.value.trim(); if (nt) L.push(T.notes + nt);
       (window.dataLayer = window.dataLayer || []).push({ event: 'contact_click', channel: 'whatsapp', form: 'booking', department: dep.value, page_section: 'v2_booking_form' });
-      window.open('https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
+      var wl = document.createElement('a'); wl.href = 'https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\n')); wl.target = '_blank'; wl.rel = 'noopener'; document.body.appendChild(wl); wl.click(); wl.remove();
     });
   }
 

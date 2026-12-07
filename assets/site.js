@@ -4,6 +4,8 @@ var WA='966545580231';
 var root=document.documentElement,RTL=root.dir==='rtl',EN=root.lang==='en';
 var still=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 var raf=window.requestAnimationFrame?function(f){return requestAnimationFrame(f);}:function(f){return setTimeout(f,16);};
+/* open WhatsApp through a real link click: in-app browsers (Snapchat, TikTok, Instagram) can block window.open silently */
+function waGo(u){var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();}
 
 /* menu */
 var hd=document.querySelector('.hd'),bg=document.querySelector('.burger');
@@ -23,7 +25,10 @@ if(hd&&bg){
 
 /* dark mode toggle (remembered on this device), with a short colour-only crossfade while switching */
 var thx;
-function th(){var d=root.dataset.theme==='dark';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',EN?(d?'Light mode':'Dark mode'):(d?'الوضع النهاري':'الوضع الليلي'));});}
+/* the label names the action ("Light mode" while dark is on), so no aria-pressed: "Light mode, pressed" would contradict it.
+   The phone browser bar follows the theme too (theme-color). */
+function th(){var d=root.dataset.theme==='dark';document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.removeAttribute('aria-pressed');b.setAttribute('aria-label',EN?(d?'Light mode':'Dark mode'):(d?'الوضع النهاري':'الوضع الليلي'));});
+  var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',d?'#0D1318':'#F4FAFD');}
 document.querySelectorAll('[data-theme-toggle]').forEach(function(b){b.addEventListener('click',function(){
   if(!still){root.classList.add('theme-x');clearTimeout(thx);thx=setTimeout(function(){root.classList.remove('theme-x');},320);}
   var d=root.dataset.theme!=='dark';if(d)root.dataset.theme='dark';else delete root.dataset.theme;try{localStorage.setItem('theme',d?'dark':'light');}catch(e){}th();});});th();
@@ -268,6 +273,19 @@ if(hd){
     sfill.style.transform='scaleX('+(m>0?Math.min(1,Math.max(0,y/m)):0).toFixed(4)+')';
     var a=y>8,b=m>vh*.8;if(a!==rd){rd=a;root.classList.toggle('ss-read',a);}if(b!==lg){lg=b;root.classList.toggle('ss-long',b);}
   });
+}else{
+  /* v2 menu (header.nv): the old header code above never runs, so measure the menu for --hdh (sticky bars, scroll-padding)
+     and add html.sc-dn while reading downwards, so the phone chat button steps aside (chat.css); it comes back on scroll up,
+     near the top and near the page bottom. Off under reduced motion. */
+  var nv=document.querySelector('header.nv');
+  if(nv){
+    var nvM=function(){var cs=getComputedStyle(nv);if(cs.position==='sticky'||cs.position==='fixed')root.style.setProperty('--hdh',Math.round(nv.offsetHeight+(parseFloat(cs.top)||0))+'px');};
+    nvM();window.addEventListener('resize',nvM,{passive:true});
+    if(!still){var nAcc=0,nDn=false,nSet=function(v){if(v!==nDn){nDn=v;root.classList.toggle('sc-dn',v);}};
+      SH.onScroll(function(y,dy,m){
+        if(y<300||y>=m-120){nAcc=0;nSet(false);return;}
+        if(dy&&(dy>0)!==(nAcc>0))nAcc=0;nAcc+=dy;if(nAcc>24)nSet(true);else if(nAcc<-10)nSet(false);});}
+  }
 }
 
 /* floating WhatsApp menu */
@@ -298,7 +316,7 @@ document.querySelectorAll('form.wf').forEach(function(w){
       if((el.type==='radio'&&!el.checked)||!el.value.trim())return;
       L.push(el.dataset.l+': '+el.value.trim());});
     dl.push({event:'contact_click',channel:'whatsapp',form:'feedback',page_section:'feedback_form'});
-    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+    waGo('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')));
   });
 });
 
@@ -325,11 +343,11 @@ if(f){
       'الاسم: '+f.elements.name.value.trim(),
       'القسم: '+dep.value];
     if(doc.value)L.push('الطبيب: '+doc.value);
-    if(d&&d.value)L.push('اليوم المفضل: '+d.value);
+    if(d&&d.value)L.push('اليوم المناسب: '+d.value);
     if(per)L.push('الفترة: '+per.value);
     var n=f.elements.notes.value.trim();if(n)L.push('ملاحظات: '+n);
     dl.push({event:'contact_click',channel:'whatsapp',form:'booking',department:dep.value,page_section:'booking_form'});
-    window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener');
+    waGo('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')));
   });
 }
 
@@ -424,4 +442,14 @@ addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(r
 document.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('.drc .dtg');if(!b)return;
   var c=b.closest('.drc'),o=c.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');
+});
+
+/* map placeholder: load the Google Maps embed only when the visitor taps it (no Maps scripts on page load) */
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[data-map]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();
+  var f=document.createElement('iframe');f.src=a.getAttribute('data-map');f.title=a.getAttribute('data-title')||'';
+  f.setAttribute('referrerpolicy','no-referrer-when-downgrade');f.setAttribute('allowfullscreen','');
+  if(a.closest('.co-m'))f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0';
+  a.replaceWith(f);
 });

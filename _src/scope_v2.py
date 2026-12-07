@@ -111,7 +111,7 @@ def rename(body, names):
 SYNC = """  /* the theme toggle itself is handled by site.js; keep the visible label of the nav buttons in step */
   var root = document.documentElement;
   function syncTheme() { var dk = root.dataset.theme === 'dark'; [].forEach.call(document.querySelectorAll('.v2k [data-theme-toggle]'), function (b) {
-    var l = b.querySelector('span'); if (l) l.textContent = dk ? 'الوضع النهاري' : 'الوضع الليلي'; b.removeAttribute('aria-label'); }); }
+    var en = root.lang === 'en', l = b.querySelector('span'); if (l) l.textContent = dk ? (en ? 'Light mode' : 'الوضع النهاري') : (en ? 'Dark mode' : 'الوضع الليلي'); b.removeAttribute('aria-label'); b.removeAttribute('aria-pressed'); }); }
   new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] }); setTimeout(syncTheme, 0);
 
 """
@@ -128,6 +128,29 @@ def main():
     js = (ROOT / 'assets' / 'v2.js').read_text(encoding='utf-8')
     a, b = js.index('  /* dark mode:'), js.index('  /* booking form')
     js = js[:a] + SYNC + js[b:]  # site.js already owns [data-theme-toggle]
+    # phone menu: v2.js declares `var mb` twice in one function (burger .nv-m, then desktop "More" .nv-mb), so the burger
+    # handler ended up flipping aria-expanded on the hidden "More" button. Give the drawer its own scope and close it on
+    # Escape, on a tap outside it and on a link tap inside it ([data-book] is left to book.js, which closes the drawer itself).
+    js = js.replace("""  var mb = document.querySelector('.nv-m'), dr = document.getElementById('nvd');
+  if (mb && dr) mb.addEventListener('click', function () {
+    var o = mb.getAttribute('aria-expanded') === 'true';
+    mb.setAttribute('aria-expanded', String(!o)); dr.hidden = o;
+  });
+""", """  (function () {
+    var nb = document.querySelector('.nv-m'), nd = document.getElementById('nvd');
+    if (!nb || !nd) return;
+    var set = function (o) { nb.setAttribute('aria-expanded', String(o)); nd.hidden = !o; };
+    nb.addEventListener('click', function (e) { e.stopPropagation(); set(nd.hidden); });
+    document.addEventListener('click', function (e) { if (!nd.hidden && !nd.contains(e.target) && !e.target.closest('#book-sheet')) set(false); });
+    nd.addEventListener('click', function (e) { var a = e.target.closest('a[href]'); if (a && !a.hasAttribute('data-book')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !nd.hidden && !document.documentElement.classList.contains('bs-on')) { set(false); nb.focus(); } });
+  })();
+""", 1)
+    assert "querySelector('.nv-m'), dr" not in js and js.count("var mb = ") == 1
+    # booking form: if the browser blocks window.open (in-app browsers), a real link click still opens WhatsApp
+    js = js.replace("window.open('https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\\n')), '_blank', 'noopener');",
+                    "var wl = document.createElement('a'); wl.href = 'https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\\n')); wl.target = '_blank'; wl.rel = 'noopener'; document.body.appendChild(wl); wl.click(); wl.remove();")
+    assert 'window.open' not in js
     js = js.replace("document.querySelectorAll('.sk .tt,.sk .sub,.hz .tt,.fq .tt,.ct .tt,.ct .sub,.sv,.fq-l details,.ct-b,.sp-h,.co-h,.cc')",
                     "document.querySelectorAll('.v2k .sk .tt,.v2k .sk .sub,.v2k .hz .tt,.v2k .fq .tt,.v2k .ct .tt,.v2k .ct .sub,.v2k .sv,.v2k .fq-l details,.v2k .ct-b,.v2k .sp-h,.v2k .co-h,.v2k .cc')")
     js = js.replace("document.querySelectorAll('.wv')", "document.querySelectorAll('.v2k .wv')")
@@ -137,8 +160,24 @@ def main():
                     "if (hp && !RM) {\n      var d = wide() ? clamp((prog(hero) - .15) / .55, 0, 1) : clamp(-hero.getBoundingClientRect().top / (hero.offsetHeight * .45), 0, 1);")
     # services rail pins and slides sideways; on phones the section is sized to the sideways travel, like the doctors rail
     js = js.replace("if (hz && hzt && wide() && !RM) {", "if (hz && hzt && !RM) {")
-    js = js.replace("  drSize();\n", "  drSize();\n  function hzSize() { if (!hz || RM) return; hz.style.height = wide() ? '' : (innerHeight + Math.max(0, hzt.scrollWidth - innerWidth)) + 'px'; }\n  hzSize();\n", 1)
-    js = js.replace("cur = -1; drSize(); req();", "cur = -1; drSize(); hzSize(); req();")
+    # the section height follows the pinned stage (100svh), not innerHeight, so it does not change when the phone's address bar
+    # hides or shows; height-only resizes on phones (address bar) do not re-measure, so nothing below the rail jumps
+    js = js.replace("  drSize();\n", "  drSize();\n  function hzSize() { if (!hz || RM) return; var st = hz.querySelector('.hz-s'); hz.style.height = wide() ? '' : ((st ? st.offsetHeight : innerHeight) + Math.max(0, hzt.scrollWidth - innerWidth)) + 'px'; }\n  hzSize();\n", 1)
+    js = js.replace("addEventListener('resize', function () { cur = -1; drSize(); req(); });",
+                    "var lastW = innerWidth; addEventListener('resize', function () { if (innerWidth !== lastW || wide()) { lastW = innerWidth; cur = -1; drSize(); hzSize(); } req(); });")
+    # booking form: same wording as the form label and the 3-step sheet («اليوم المناسب»)
+    js = js.replace("'اليوم المفضل: '", "'اليوم المناسب: '")
+    # English home (lang=en) uses the same booking form: the doctor placeholder and the WhatsApp message follow the page language
+    js = js.replace("    var dep = bf.elements.dept, doc = bf.elements.doctor,",
+                    "    var EN = document.documentElement.lang === 'en', T = EN ? { any: 'Any available doctor', hi: 'Hello, I would like to book an appointment at Al Shifa Medical Complex:', "
+                    "name: 'Name: ', dept: 'Department: ', doc: 'Doctor: ', day: 'Preferred day: ', per: 'Time of day: ', notes: 'Notes: ' } : "
+                    "{ any: 'أي طبيب متاح', hi: 'السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', name: 'الاسم: ', dept: 'القسم: ', doc: 'الطبيب: ', day: 'اليوم المناسب: ', per: 'الفترة: ', notes: 'ملاحظات: ' };\n"
+                    "    var dep = bf.elements.dept, doc = bf.elements.doctor,", 1)
+    for a, b in [("'<option value=\"\">أي طبيب متاح</option>'", "'<option value=\"\">' + T.any + '</option>'"),
+                 ("['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' +", "[T.hi, T.name +"), ("'القسم: ' + dep.value", "T.dept + dep.value"),
+                 ("L.push('الطبيب: ' +", "L.push(T.doc +"), ("L.push('اليوم المناسب: ' +", "L.push(T.day +"), ("L.push('الفترة: ' +", "L.push(T.per +"), ("L.push('ملاحظات: ' +", "L.push(T.notes +")]:
+        assert a in js, a
+        js = js.replace(a, b)
     assert js.count('hzSize') == 3 and 'wide() ? clamp' in js
     assert '.v2k .wv' in js and '.v2k .cc' in js
     (ROOT / 'assets' / 'v2k.js').write_text('/* generated by _src/scope_v2.py from assets/v2.js: do not edit by hand */\n' + js, encoding='utf-8')

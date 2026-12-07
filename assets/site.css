@@ -1575,7 +1575,6 @@ html.menu-open,html.menu-open body{overflow-anchor:none}
 .co-scale span{border-top:6px solid;padding-top:4px}
 .co-scale span:nth-child(2){border-color:#7FB7D6}.co-scale span:nth-child(3){border-color:#3F8A31}.co-scale span:nth-child(4){border-color:#C98200}.co-scale span:nth-child(5){border-color:#B42318}
 .co-scale i{position:absolute;top:0;width:14px;height:14px;margin-right:-7px;border-radius:50%;background:var(--ink);border:3px solid #fff;box-shadow:0 0 0 1px var(--ink)}
-.co-h{font-size:15.5px;font-weight:800;margin:18px 0 8px}
 .co-list{list-style:none;margin-top:12px}
 .co-list li{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(11,42,66,.08);font-size:14.5px}
 .co-list li:last-child{border-bottom:0}
@@ -2034,13 +2033,14 @@ body::before{display:none !important}
 /* hero CBAHI line on phones: white text was written for the dark hero, so give it its own dark pill to read on the light top too */
 @media (max-width:900px){.v2k .hx-cb{background:#0B2A42;padding:12px 16px;border-radius:18px;text-shadow:none;color:#fff}}
 /* WCAG AA for the v2 parts in light mode: grey text #7D8B97 -> #5F6E7A, blue #1F86C8 -> #1A74AE (white on blue 5:1); dark mode keeps its own tokens */
-.v2k{--mut:#5F6E7A;--blue:#1A74AE}
+/* html prefix: v2k.css loads after site.css, so same-weight overrides lost; html .v2k (0,1,1) still loses to [data-theme="dark"] .v2k (0,2,0) */
+html .v2k{--mut:#5F6E7A;--blue:#1A74AE}
 /* dark mode: v2 blue pills turn light blue, so their label goes dark to stay readable */
 [data-theme="dark"] .v2k .pill{color:#0D1318}
 /* ui-ux-pro-max / landing-page-design: footer social icons get a 44px tap area */
-.v2k .fo-s{gap:0}.v2k .fo-s a{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+html .v2k .fo-s{gap:0}.v2k .fo-s a{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
 /* design-taste-frontend: sticky scroll stages use the small viewport height so phones' address bar does not make them jump */
-.v2k .hz-s,.v2k .drs-s{height:100svh}
+@media (min-width:901px){html .v2k .hz-s{height:100svh}}html .v2k .drs-s{height:100svh}
 /* v2 footer on phones: columns may shrink and long lines (email) wrap, so the page never scrolls sideways */
 .v2k .fo-g>*{min-width:0}.v2k .fo a,.v2k .fo span,.v2k .fo b{overflow-wrap:anywhere}
 /* phones: services rail pins and slides sideways with the scroll, like desktop (v2k.js sizes the section); reduced motion keeps the swipe row */
@@ -2049,3 +2049,117 @@ body::before{display:none !important}
   body .v2k .hz-s{position:sticky;top:0;height:100svh;justify-content:center;gap:24px}
   body .v2k .hz-v{overflow:visible;scroll-snap-type:none}
   body .v2k .hz-t{transform:translateX(var(--x,0px))!important}}
+/* English pages (LTR) with the v2 nav/footer: the round arrow icon points left (RTL forward), so flip it */
+html[lang="en"] .v2k .ar i{transform:scaleX(-1)}
+/* mobile drawer: its CTA is dark, but the drawer link grey (.nv-d a) was winning, so the label was unreadable */
+.v2k .nv-d .nv-cta,[data-theme="dark"] .v2k .nv-d .nv-cta{color:#fff}
+/* templates pass: contact cards now use h2 (no h1 -> h3 skip); keep the old card-title size */
+.ic-card h2{font-size:18px;font-weight:700;margin:0}
+/* doctor page without a photo: no letter box, the name and buttons take the full width */
+.ph .dhero.np{grid-template-columns:1fr}
+/* CBAHI line in the v2 footer (light ground in both themes); multiply drops the logo's white box */
+.v2k .fo-cb{display:grid;gap:6px;justify-items:start;margin-top:4px}
+.v2k .fo-cb span{font-size:12.5px;color:var(--mut)}
+.v2k .fo-cb img{width:150px;height:auto;mix-blend-mode:multiply}
+/* v2 services rail: «كل الأقسام» link next to the heading */
+.v2k .hz .row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+/* click-to-load map: the button stands in for the Google Maps iframe until tapped */
+.map-ph{display:grid;place-items:center;align-content:center;gap:10px;width:100%;height:100%;min-height:280px;border:0;border-radius:inherit;background:#E8F1F7;color:#0B2A42;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.map-ph .fi,.map-ph i{font-size:28px;color:#1A74AE}
+.map-ph:hover{background:#DCEAF3}
+.map-ph:focus-visible{outline:3px solid #1A74AE;outline-offset:-3px}
+[data-theme="dark"] .map-ph{background:#1B2833;color:#E6EEF4}
+[data-theme="dark"] .map-ph:hover{background:#22323F}
+.v2k .co-m .map-ph{position:absolute;inset:0;min-height:0}
+.map-ph+iframe,.map>iframe{display:block}
+/* phones: the hero booking button comes right after the photo, above the 24-hour stat, so it is not hidden under the bottom dock */
+@media (max-width:560px){.v2k .hx-sd{order:-1}}
+/* ---- CSS engineer pass (team review). v2k.css loads last, so v2 overrides here start with "html " to outweigh it ---- */
+/* photo headers: the flex column shrank the wrap to its content; keep it as wide as the page content */
+.ph.has-bg>.wrap{width:100%}
+/* original .wrap padding/max-width leaked into v2 sections: v2 sets its own width (min(1200px,100% - 48px)) */
+html .v2k .wrap{max-width:none;padding:0}
+/* iOS: no focus zoom on the home booking form (fields under 16px zoom the page) */
+html .v2k .bf2 input:not([type=radio]),html .v2k .bf2 select,html .v2k .bf2 textarea{font-size:16px}
+/* old .sg accordion padding (inner pages) leaked into the v2 morning/evening choice */
+html .v2k .sg{padding:0}
+/* old .grate pill rules leaked into the v2 Google rating pill */
+html .v2k .grate{display:inline-block;margin:0}html .v2k .grate b{font-weight:700}
+/* v2 footer is light in both themes: the old dark-footer grey (footer small) was 2.2:1 */
+html .v2k .fo small{color:var(--mut);font-size:12.5px}
+html[data-theme="dark"] .v2k .fo{--mut:#5F6E7A}
+/* footer on phones: brand + socials and contact each take a full row, so icons and the email no longer collide or break mid-word */
+@media (max-width:560px){
+  html .v2k .fo-g>:first-child,html .v2k .fo-g>:nth-child(2){grid-column:1/-1}
+  html .v2k .fo-s{flex-wrap:wrap}
+  html .v2k .fo a[href^="mailto:"]{overflow-wrap:normal;direction:ltr;unicode-bidi:isolate}}
+/* footer links on phones and tablets: taller tap rows, smaller gaps so the footer hardly grows */
+@media (max-width:899px){
+  html .v2k .fo-g>div{gap:0}
+  html .v2k .fo-g>div>a{display:block;padding-block:8px}
+  html .v2k .fo-g>div>b{margin-bottom:4px}}
+/* keep the last footer line clear of the fixed chat launcher (phones: above the dock; desktop: bottom corner) */
+html .v2k .fo{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:899px){html .v2k .fo{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
+/* AA in light mode: offer badges (hard-coded colours in v2) */
+html .v2k .of-b{color:#176AA1}html .v2k .of-b.hot{color:#33691F}
+/* home contact cards (Arabic): numbers sit under their label instead of the far edge */
+html[lang="ar"] .v2k .cc .n{text-align:right}
+/* services cards: the reveal class cancelled the hover lift and the background ease */
+html .v2k .sv.rvl.in{transition:opacity .9s var(--ease),transform .4s var(--ease),background .3s}
+html .v2k .sv.rvl.in:hover{transform:translateY(-4px)}
+html .v2k a.cc.rvl.in{transition:opacity .9s var(--ease),transform .4s var(--ease),background .3s}
+/* reduced motion on desktop: the hero CBAHI line depends on scroll (--d never set), so show it as a pill on the photo */
+@media (prefers-reduced-motion:reduce) and (min-width:901px){
+  html .v2k .hx-cb{opacity:1;transform:none;inset:auto 0 18px 0;background:rgba(11,42,66,.9);padding:12px 16px;border-radius:18px;color:#fff}}
+/* insurance logo strip: pause on keyboard focus and touch too, not only mouse hover */
+html .v2k .hx-mq:focus-within ul,html .v2k .hx-mq:active ul{animation-play-state:paused}
+/* phone drawer: same short fade-down as the desktop "More" panel */
+@media (prefers-reduced-motion:no-preference){html .v2k .nv-d:not([hidden]){animation:v2k-mpin .22s cubic-bezier(.22,1,.36,1)}}
+/* dark mode: WhatsApp icon on the light-blue pills follows the dark label */
+[data-theme="dark"] .v2k .pill i.br{color:#0D1318}
+/* skip link above the fixed v2 menu (both were z-index 50) */
+.skip{z-index:200}
+/* dark mode: doctor-card book button is light blue, so its label and icon go dark (white was 2.6:1) */
+[data-theme="dark"] .drc.wc .bk,[data-theme="dark"] .drc.wc .bk .si{color:#0B2A42}
+[data-theme="dark"] .drg .drc.wc .dtg{color:#A8B5C0}
+/* dark mode: pressed doctors filter chip */
+[data-theme="dark"] .dch button[aria-pressed="true"]{color:#0B2A42}
+/* dark mode: female placeholder initial (the light-mode green won over the dark fix) */
+[data-theme="dark"] .drc.wc .fr span.av.f{color:#8BCB6F}
+/* dark mode: package code badge */
+html[data-theme="dark"] .pkm .code{background:rgba(140,217,244,.12);color:#BDEBFA}
+/* doctor cards on phones: details toggle and book button get a 44px tap height */
+@media (max-width:899px){.drg .drc.wc .dtg,.drg .drc.wc .bk{min-height:44px}}
+/* section "see all" links: keep the look, give a 44px tap area */
+.st .btn.gh{position:relative}.st .btn.gh::before{content:"";position:absolute;inset:-9px -4px}
+/* English (LTR): breadcrumb separator points forward */
+html[lang="en"] .crumbs li+li::before{content:"›"}
+/* English hero slideshow pause button: 44px tap target (icon re-centred) */
+.sl-pause{width:44px;height:44px}.sl-pause::before,.sl-pause::after{top:15px;height:12px}.sl-pause::before{left:16px}.sl-pause::after{left:23px}.sl-pause[aria-pressed="true"]::before{left:17px}
+/* chat.css loads without blocking: hide the launcher until it applies (chat.css sets it visible) */
+.cb-launch{visibility:hidden}
+/* one heading style down the home page: original section titles take the v2 scale and weight (the kicker label stays) */
+html .st h2{font-weight:500;font-size:clamp(28px,1.2rem + 2vw,44px);line-height:1.25;letter-spacing:0}
+html:not([data-theme="dark"]) .st h2{color:#0E1620}
+/* inner-page dark header takes the v2 block shape: inset with rounded bottom corners, like the dark v2 blocks on home */
+html .ph{margin-inline:10px;border-radius:0 0 32px 32px}
+/* ---- senior review blockers ---- */
+/* footer hours: a «day: hours» value never breaks mid-value; on phones the hours column takes its own full row */
+html .v2k .fo b.n{white-space:nowrap}
+@media (max-width:560px){html .v2k .fo-g>:nth-child(3){grid-column:1/-1}}
+/* reviews on phones: the Google rating pill stays readable above the cards, and the cards become a swipe row (one card ~85vw) */
+@media (max-width:600px){
+  html .v2k .rv2{display:block;min-height:0;padding:72px 0 48px;overflow:visible}
+  html .v2k .rv-c{position:relative;z-index:2;pointer-events:auto;padding-inline:20px}
+  html .v2k .grate{position:relative;z-index:2}
+  html .v2k .rv-t{position:static;pointer-events:auto;margin-top:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  html .v2k .rv-t::-webkit-scrollbar{display:none}
+  html .v2k .rv2 .rv-t .rv-r{animation:none;width:max-content;gap:14px;padding:10px 20px 18px;align-items:stretch}
+  html .v2k .rv-r .rq{position:static;width:85vw;max-width:360px;translate:none;rotate:none;transform:none;scroll-snap-align:center}
+  html .v2k .rv-r .rq[aria-hidden="true"]{display:none}}
+/* English home (LTR): the services rail and the drifting review cards move the other way */
+html[lang="en"] .v2k .hz-t{transform:translateX(calc(-1 * var(--x,0px)))}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference){html[lang="en"] body .v2k .hz-t{transform:translateX(calc(-1 * var(--x,0px)))!important}}
+@keyframes v2k-drift-en{to{transform:translateX(-50%)}}
+html[lang="en"] .v2k .rv-r{animation-name:v2k-drift-en}

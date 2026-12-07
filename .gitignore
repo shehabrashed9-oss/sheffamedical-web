@@ -11,3 +11,6 @@ CONTEXT.md
 NEXT.md
 NEXT2.md
 serve-local.bat
+# internal notes, not part of the site
+audit/
+PRODUCT.md

@@ -108,12 +108,21 @@ def _en(doc, *_):
             continue
         docs.append({'name': e['name'], 'short': e['short'], 'title': e['title'], 'dept': d['dept'],
                      'days': e['days'], 'hours': e['hours'], 'url': f'/en/doctors/{d["slug"]}/'})
+    # the same English FAQ answers the /en/ pages already show, so typed questions find an answer
+    faq = [{'q': q, 'a': a, 'k': s} for s in DEPT_ORDER for q, a in en.dept_faq(s)]
+    faq += [{'q': q, 'a': a} for q, a in (en.FAQ_BOOK, en.FAQ_INS, en.FAQ_TABBY, en.FAQ_WHERE, en.FAQ_VAT)]
+    seenq, faq_u = set(), []
+    for f in faq:
+        if f['q'] + f['a'] not in seenq:
+            seenq.add(f['q'] + f['a'])
+            faq_u.append(f)
     return {
         'lang': 'en', 'phone': PHONE, 'tel': PHONE_TEL, 'wa': WA, 'waTxt': WA_TXT, 'maps': MAPS,
         'address': en.ADDRESS, 'hours': [f'{a}: {b}' for a, b in en.HOURS] + [en.HOURS_CLINICS],
         'depts': depts, 'docs': docs, 'insurers': [n for _, _, n in INSURERS],
         'links': {'packages': '/packages/', 'insurance': '/en/insurance/', 'doctors': '/en/doctors/',
                   'departments': '/en/departments/', 'contact': '/en/contact/', 'articles': '/articles/'},
+        'faq': faq_u,
     }
 
 

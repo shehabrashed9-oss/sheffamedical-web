@@ -37,10 +37,6 @@ def initials(name):
 
 
 # ---------------------------------------------------------------- layout
-NAV = [('/en/', 'Home', 'home'), ('/en/about/', 'About us', 'info'), ('/en/departments/', 'Departments', 'hosp'),
-       ('/en/doctors/', 'Doctors', 'doc'), ('/packages/', 'Packages & prices (Arabic)', 'file'), ('/en/contact/', 'Contact us', 'phone')]
-MORE = [('/en/e-services/', 'E-services', 'cal'), ('/en/insurance/', 'Insurance & instalments', 'shield'), ('/en/faq/', 'FAQ', 'info')]
-
 WA_MENU = [
     ('Book an appointment', 'cal', BOOK_MSG),
     ('Ask about the price of a service', 'file', 'Hello, I would like to ask about the price of a service.'),
@@ -55,62 +51,60 @@ def ar_path(url):
     return url[3:] if url.startswith('/en/') else '/'
 
 
-def topbar(url):
-    soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="topbar" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    # no data-live: site.js would overwrite the label with Arabic text
-    return f'''<div class="tb"><div class="wrap"><div class="in">
-<span class="tb-live"><span>Open 24 hours</span></span>
-<a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<bdi class="n">{PHONE}</bdi></a>
-<span class="tb-soc">{soc}</span>
-<a class="tb-lang" href="{ar_path(url)}" hreflang="ar" lang="ar" dir="rtl">العربية</a>
-<button type="button" class="tb-th" data-theme-toggle aria-label="Dark mode" aria-pressed="false"><svg class="mo" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="su" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button></div></div></div>'''
+# v2 nav (English): same markup as build.header() / build_v2.nav(), English labels, LTR. Styles: assets/v2k.css.
+V2_MAIN = [('/en/about/', 'About us'), ('/en/departments/', 'Departments'), ('/en/doctors/', 'Doctors'),
+           ('/en/insurance/', 'Insurance'), ('/en/contact/', 'Contact us')]
+V2_MORE = [('/en/e-services/', 'E-services'), ('/en/labor-checks/', 'Worker & residency checks'), ('/en/faq/', 'FAQ'),
+           ('/packages/', 'Packages & prices (Arabic)'), ('/offers/', 'Offers (Arabic)')]
+
+
+def v2_arrow():
+    """v2 round arrow. Not fwd(): class fl is a floating decoration inside .v2k; site.css flips .v2k .ar for lang=en."""
+    return f'<span class="ar" aria-hidden="true">{ic("left")}</span>'
 
 
 def header(url):
-    def a(u, t, k, menu=False):
-        on = ' aria-current="page"' if (url == u or (u != '/en/' and url.startswith(u))) else ''
-        return f'<a href="{u}"{on}>{ic(k) if menu else ""}{t}</a>'
-    more_on = ' aria-current="true"' if any(url.startswith(m[0]) for m in MORE) else ''
-    nav = ''.join(a(*n) for n in NAV[1:]) + (
-        f'<details class="nav-more"><summary{more_on}>More<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>'
-        f'<div class="nm-p">{"".join(a(*n, menu=True) for n in MORE)}</div></details>')
-    menu = ''.join(a(*n, menu=True) for n in NAV + MORE)
-    return f'''<header class="hd">{topbar(url)}<div class="wrap">
-<div class="bar"><a class="logo" href="/en/" aria-label="{en.NAME} — home"><img src="/assets/logo.svg" alt="{en.NAME}" width="111" height="74"></a>
-<nav class="nav" aria-label="Main menu">{nav}</nav>
-<a class="hd-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="header" aria-label="Call us {PHONE}">{ic("phone")}</a>
-<a class="btn pri cta" href="/en/e-services/">{ic("cal")}Book now</a>
-<button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Open menu"><i class="si" aria-hidden="true">{I["menu"]}</i></button></div>
-<nav class="menu" id="menu" aria-label="Menu">{menu}<a class="btn pri" href="#book" style="margin-top:6px;justify-content:center">{ic("cal")}Book an appointment</a></nav>
-</div></header>'''
+    import build_v2 as v2
+
+    def link(u, t):
+        on = ' aria-current="page"' if url.startswith(u) else ''
+        ar = ' hreflang="ar"' if not u.startswith('/en/') else ''
+        return f'<a href="{u}"{on}{ar}>{E(t)}</a>'
+    a = ''.join(link(u, t) for u, t in V2_MAIN)
+    more = ''.join(link(u, t) for u, t in V2_MORE)
+    prefs = (f'<div class="nv-pf"><div class="nv-lang" role="group" aria-label="Language">'
+             f'<a href="{ar_path(url)}" hreflang="ar" lang="ar" dir="rtl">عربي</a><span aria-current="true">English</span></div>'
+             f'<button type="button" class="nv-th" data-theme-toggle aria-pressed="false">{v2.MOON}{v2.SUN}<span>Dark mode</span></button></div>')
+    return (f'<div class="v2k v2k-nv"><header class="nv" data-nv><a class="nv-lg" href="/en/" aria-label="{en.NAME} – home"><img src="/assets/logo.svg" alt="{en.NAME}" width="96" height="40"></a>'
+            f'<nav class="nv-l" aria-label="Main menu">{a}'
+            f'<div class="nv-mr"><button type="button" class="nv-mb" aria-expanded="false" aria-controls="nvmore">More <i aria-hidden="true"></i></button>'
+            f'<div class="nv-mp" id="nvmore" hidden><div class="nv-mg">{more}</div></div></div></nav>'
+            f'<div class="nv-tp">{prefs}</div>'
+            f'<a class="nv-cta" href="#book">Book now {v2_arrow()}</a>'
+            f'<button class="nv-m" type="button" aria-expanded="false" aria-controls="nvd" aria-label="Menu"><span></span><span></span></button>'
+            f'<div class="nv-d" id="nvd" hidden>{a}<details class="nv-dm"><summary>More</summary>{more}</details>{prefs}'
+            f'<a class="nv-cta" href="#book">Book an appointment {v2_arrow()}</a></div></header></div>')
 
 
 def footer():
-    deps = [f'<li><a href="/en/{s}/">{E(D[s]["name"])}</a></li>' for s in DEPT_ORDER]
-    hrs = ''.join(f'<li>{E(a)}: <span class="n">{E(b)}</span></li>' for a, b in en.HOURS)
-    soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    links = [f'<li><a href="{u}">{t}</a></li>' for u, t, _ in NAV[1:] + MORE]
-    return f'''<footer class="ft"><div class="wrap"><div class="g">
-<div class="ab"><div class="ft-brand"><span class="lg"><img class="flogo" src="/assets/logo.svg" alt="{en.NAME}" width="87" height="58" loading="lazy"></span><div class="ft-cb"><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="134" height="45" loading="lazy"></div></div>
-<p>{en.NAME}, {E(en.ADDRESS)}: general practice, emergency, laboratory and radiology around the clock, and specialist clinics for adults and children.</p></div>
-<div><h2>Departments</h2>{build.ft_fold(deps, 'Show more', 'Show less')}</div>
-<div><h2>Quick links</h2>{build.ft_fold(links, 'Show more', 'Show less')}</div>
-<div><h2>Contact</h2><ul class="cl">
-<li>{ic("phone")}<span><small>Phone</small><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a></span></li>
-<li>{WA_ICON}<span><small>WhatsApp</small><a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer"><bdi class="n">{WA_TXT}</bdi></a></span></li>
-<li>{ic("pin")}<span><small>Location</small><a href="{MAPS}" target="_blank" rel="noopener">{E(en.ADDRESS)}</a></span></li>
-<li>{ic("mail")}<span><small>Email</small><a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
-<div><h2>Opening hours</h2><ul class="hr">{hrs}<li>{E(en.HOURS_CLINICS)}</li></ul>
-<h2 style="margin-top:22px">Follow us</h2><div class="soc">{soc}</div></div>
-</div><div class="bt"><span>© <span class="n">{date.today().year}</span> {en.NAME}, Yanbu</span><span>Package prices do not include VAT <bdi class="n">15%</bdi></span></div></div></footer>
-<nav class="dock" aria-label="Quick contact"><a class="call" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock">{ic("phone")}<span>Call us: <bdi class="n">{PHONE}</bdi></span></a>
-<button type="button" class="w" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="Contact us on WhatsApp">{WA_ICON}</button></nav>
+    """v2 footer (English version of build_v2.footer()) + the bottom dock on phones + the WhatsApp menu."""
+    hrs = ''.join(f'<li><span>{E(a)}</span> <b class="n">{E(b)}</b></li>' for a, b in en.HOURS)
+    soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
+    book = wa_link(BOOK_MSG)
+    return f'''<div class="v2k"><footer class="fo"><div class="wrap fo-g">
+<div><img src="/assets/logo.svg" alt="{en.NAME}" width="120" height="50" loading="lazy"><p>{en.NAME}<br>{E(en.ADDRESS)}</p><div class="fo-s">{soc}</div></div>
+<div><b>Contact</b><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a><a href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer">WhatsApp <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">Location on the map</a></div>
+<div><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></div>
+<div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/packages/" hreflang="ar">Packages &amp; prices (Arabic)</a></div>
+</div><p class="wrap fo-c">© {en.NAME}</p></footer></div>
+<nav class="dock" aria-label="Quick contact"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false">{WA_ICON}<span>Book on WhatsApp</span></button>
+<a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="Call {PHONE}">{ic("phone")}<span>Call</span></a></nav>
 {wa_fab()}'''
 
 
 def wa_fab():
     opts = ''.join(f'<a href="{wa_link(m)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="fab:{E(l)}">{ic(k)}<span>{E(l)}</span>{fwd("go")}</a>' for l, k, m in WA_MENU)
-    opts += f'<a href="/packages/">{ic("file")}<span>Packages & prices (Arabic)</span>{fwd("go")}</a>'
+    opts += f'<a href="/packages/" hreflang="ar">{ic("file")}<span>Packages & prices (Arabic)</span>{fwd("go")}</a>'
     return f'''<div class="fab">
 <div class="fab-panel" id="fab-panel" role="dialog" aria-label="Contact us on WhatsApp" hidden>
 <div class="fab-hd">{WA_ICON}<div><b>Welcome to Al Shifa Medical Complex</b><span>Choose a service to open a ready WhatsApp message</span></div>
@@ -159,6 +153,8 @@ def place_crumbs(body, crumbs):
 def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
     """url is the English path, e.g. /en/doctors/dr-yahia/."""
     ar = ar_path(url)
+    if len(title) > 65:
+        title = title.replace(' | Al Shifa Medical Complex – Yanbu', ' | Al Shifa Yanbu').replace(' | Al Shifa Medical Complex', ' | Al Shifa Yanbu')
     graph = [clinic_ld()] if clinic else []
     graph.append({'@type': 'WebPage', '@id': SITE + url, 'url': SITE + url, 'name': title, 'description': desc, 'inLanguage': 'en',
                   'isPartOf': {'@type': 'WebSite', 'name': en.NAME, 'url': SITE + '/en/'}, 'publisher': {'@id': ORG_ID}})
@@ -177,12 +173,13 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <link rel="canonical" href="{SITE}{url}">
 <link rel="alternate" hreflang="ar" href="{SITE}{ar}"><link rel="alternate" hreflang="en" href="{SITE}{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{ar}">
 <meta name="theme-color" content="#F4FAFD">
-<script>try{{var t=localStorage.getItem('theme');if(t=='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem('theme');if(t=='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0D1318'}}}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/tajawal-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-la-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<link rel="stylesheet" href="/assets/chat.css?v={V}">
+<link rel="stylesheet" href="/assets/chat.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/chat.css?v={V}"></noscript>
+<link rel="stylesheet" href="/assets/v2k.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_GB">
 <meta property="og:locale:alternate" content="ar_SA">
@@ -195,7 +192,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 {GTM}
 <script type="application/ld+json">{ldj}</script>
 </head>
-<body>
+<body{' class="home"' if url == "/en/" else ""}>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">Skip to content</a>
 {header(url)}
@@ -206,6 +203,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script src="/assets/site.js?v={V}" defer></script>
 <script src="/assets/motion.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
+<script src="/assets/v2k.js?v={V}" defer></script>
 
 </body>
 </html>
@@ -219,16 +217,18 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 
 # ---------------------------------------------------------------- components
 def live_chip():
-    return '<span class="chip live"><span>Open 24 hours</span></span>'
+    return '<span class="chip live"><span>24 hours · Sat–Thu</span></span>'
 
 
 def hours_chip(h24):
     return live_chip() if h24 else f'<span class="chip">{ic("clock")}Saturday – Thursday · mornings and evenings</span>'
 
 
-def page_head(h1, lead, chips='', vis='', btns=True, kick=None, wa=None):
-    b = (f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}Book an appointment</a>'
-         f'<a class="btn wa" href="{wa or wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero">{WA_ICON}WhatsApp</a></div>') if btns else ''
+def page_head(h1, lead, chips='', vis='', btns=True, kick=None, wa=None, call=False):
+    bk = f'<a class="btn {"gh" if call else "pri"}" href="#book">{ic("cal")}Book an appointment</a>'
+    w = f'<a class="btn wa" href="{wa or wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero">{WA_ICON}WhatsApp</a>'
+    cl = f'<a class="btn pri" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="hero">{ic("phone")}Call now <bdi class="n">{PHONE}</bdi></a>' if call else ''
+    b = f'<div class="btns">{cl + w + bk if call else bk + w}</div>' if btns else ''
     k = f'<span class="kick">{E(kick)}</span>' if kick else ''
     m = re.search(r'<img src="([^"]+)"', vis or '')
     bg = f'<img class="bg" src="{m.group(1)}" alt="" width="900" height="1612" fetchpriority="high">' if m else ''
@@ -336,7 +336,6 @@ def booking(pre=None, pre_doc=None):
 <a class="btn wa" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="booking">{ic("phone")}Call <bdi class="n">{PHONE}</bdi></a></div>
 <p class="ebk-l">Or choose a department:</p>
 <div class="tags">{picks}</div>
-<p class="note">Nothing is stored on this website; your message goes directly to customer service on WhatsApp.</p>
 </div></div></div></section>'''
 
 
@@ -370,51 +369,118 @@ def packages_link(keys=None):
 
 
 # ---------------------------------------------------------------- pages
+# ---------------------------------------------------------------- home: the same v2 sections as the Arabic home (build_v2.py), in English
+SERV_EN = [  # same cards, chips and order as build_v2.SERV (translated only)
+    ('tube', 'Laboratory', ['Blood count', 'Blood sugar', 'Thyroid', 'Vitamins'], 'A laboratory open 24 hours from Saturday to Thursday, with lab test packages at a set price and code.', '/en/lab/'),
+    ('xray', 'Radiology', ['X-rays', 'Ultrasound', 'Contrast X-rays'], 'X-rays and ultrasound 24 hours from Saturday to Thursday, in the same complex.', '/en/radiology/'),
+    ('tooth', 'Dentistry', ['Cleaning', 'Fillings', 'Root canal treatment', "Children's teeth"], 'Scaling and cleaning, fillings, extractions and dental care for children.', '/en/dental/'),
+    ('drop', 'Laser and cosmetics', ['Laser for women', 'Laser for men', 'Botox', 'Fillers'], 'Laser hair removal, Botox, fillers and skin glow sessions.', '/en/dermatology/'),
+    ('eye', 'Ophthalmology', ['Eye test', 'Eye pressure', 'Contact lenses'], 'Eye examinations, eye tests and contact lenses.', '/en/ophthalmology/'),
+    ('heart', 'Obstetrics and gynaecology', ['Pregnancy follow-up', 'Ultrasound', 'Delayed pregnancy'], 'Pregnancy follow-up, ultrasound and contraception.', '/en/obgyn/'),
+    ('stethoscope', 'General practice and emergency', ['Examination', 'IV fluids', 'Nebuliser', 'ECG'], 'A general practitioner and emergency care 24 hours from Saturday to Thursday, for adults and children.', '/en/general-practice/'),
+    ('clipboard', 'Worker and licence checks', ['Residency', 'Municipality', 'Driving licence'], 'Medical checks for workers and driving licences.', '/en/labor-checks/'),
+]
+
+
+def v2_hero():
+    from content import INSURERS
+
+    def logo(k):
+        return next((f'{k}.{x}' for x in ('svg', 'webp', 'png') if (ROOT / 'assets' / 'insurers' / f'{k}.{x}').exists()), None)
+    li = [(logo(k), n) for k, _, n in INSURERS if logo(k)]
+    ins = ''.join(f'<li><img src="/assets/insurers/{f}?v={V}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for f, n in li)
+    ins += ''.join(f'<li aria-hidden="true"><img src="/assets/insurers/{f}?v={V}" alt="" width="96" height="40" loading="lazy"></li>' for f, n in li)
+    return f"""<section class="hx" data-hero aria-labelledby="h1"><div class="hx-p">
+<div class="hx-bg" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="/packages/img/building-dusk-s.webp"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy" decoding="async"></picture></div>
+<h1 id="h1">Complete <em>medical care</em><br>in one place in Yanbu</h1>
+<div class="hx-g">
+<div class="hx-st"><span class="hx-ic" aria-hidden="true">{ic("clock")}</span><b class="n">24</b><span>hours</span><small>Saturday – Thursday · general practice, emergency, laboratory and radiology</small></div>
+<div class="hx-mid"><figure class="hx-im"><img class="a" src="/packages/img/gp.webp" alt="A general practitioner examining a patient at Al Shifa Medical Complex" width="900" height="1612" fetchpriority="high"></figure><div class="hx-cb"><span>A healthcare facility accredited by</span><img src="/assets/brands/cbahi-t.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="420" height="137" decoding="async"></div></div>
+<div class="hx-sd"><p>{len(DEPT_ORDER)} departments and clinics, {len(DOC)} doctors, and package prices published before your visit.</p>
+<a class="pill" href="#book" data-sec="v2_hero">Book your appointment {v2_arrow()}</a></div>
+</div>
+<div class="hx-ins"><span>We work with {NINS} insurance companies, including:</span><div class="hx-mq"><ul>{ins}</ul></div></div>
+</div></section>"""
+
+
+def v2_services():
+    cards = ''.join(f'<a class="sv" href="{u}"><span class="sv-i"><img src="/assets/3d/{i}.webp" alt="" width="200" height="200" loading="lazy"></span>'
+                    f'<b>{E(t)}</b><ul class="chips">{"".join(f"<li>{E(c)}</li>" for c in ch)}</ul><p>{E(p)}</p></a>' for i, t, ch, p, u in SERV_EN)
+    return f"""<section class="hz" data-hz aria-labelledby="hz-h"><div class="hz-s"><div class="wrap"><div class="row"><h2 id="hz-h" class="tt sm">Our services</h2><a class="lk" href="/en/departments/">All departments {v2_arrow()}</a></div></div>
+<div class="hz-v"><div class="hz-t">{cards}</div></div></div></section>"""
+
+
+def v2_reviews():
+    cards = ''
+    for i, (n, w, t, _) in enumerate(REVIEWS):
+        cards += (f'<figure class="rq" style="--r:{(-4, 3, -2, 5, -3)[i % 5]}deg"><span class="q" aria-hidden="true">&#8221;</span><blockquote>{E(t)}</blockquote>'
+                  f'<figcaption>— <bdi>{E(n)}</bdi> · {E(en.REVIEW_WHEN.get(w, ""))} · Google Maps</figcaption></figure>')
+    return f"""<section class="rv2" aria-labelledby="rv-h"><div class="rv-c"><h2 id="rv-h" class="tt">What our<br><em>patients say</em></h2>
+<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b> out of 5 · based on 941 reviews on Google</a></div>
+<div class="rv-t" aria-label="Google reviews"><div class="rv-r">{cards}{cards.replace("<figure ", "<figure aria-hidden=\"true\" ")}</div></div></section>"""
+
+
+def v2_faq():
+    items = [en.FAQ_BOOK, ('What are the opening hours?', en.FAQ_OPEN[1].replace('Yes. ', '', 1)), en.FAQ_INS, en.FAQ_TABBY, en.FAQ_WHERE, en.FAQ_VAT]
+    q = ''.join(f'<details><summary>{E(a)}<span class="qa" aria-hidden="true">{ic("left")}</span></summary><p>{E(b)}</p></details>' for a, b in items)
+    ld = [{'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': a, 'acceptedAnswer': {'@type': 'Answer', 'text': b}} for a, b in items]}]
+    return f"""<section class="fq" aria-labelledby="fq-h"><div class="wrap fq-g"><h2 id="fq-h" class="tt">Frequently<br>asked questions</h2><div class="fq-l">{q}</div></div></section>""", ld
+
+
+def v2_booking():
+    """Same request form as the Arabic home: v2k.js writes the WhatsApp message in English on lang=en pages."""
+    from content import WA
+    docs = {D[k]['name']: [DE[d['slug']]['name'] for d in DOC.values() if d['dept'] == k] for k in DEPT_ORDER}
+    opts = ''.join(f'<option>{E(D[k]["name"])}</option>' for k in DEPT_ORDER)
+    fl = ''.join(f'<img class="fl f{i}" src="/assets/3d/{n}.webp" alt="" width="160" height="160" loading="lazy">' for i, n in enumerate(['heart', 'drop', 'tube', 'capsule', 'stethoscope']))
+    return f"""<section class="bk" id="book" aria-labelledby="bk-h"><div class="bk-p"><div class="sp-fl" aria-hidden="true">{fl}</div>
+<div class="bk-s"><span class="bk-k">Book an appointment</span><h2 id="bk-h">Request your<br>appointment in a minute</h2>
+<p>Fill in your details and tap send. A ready WhatsApp message to our customer service team opens, and they contact you to confirm the appointment.</p>
+<ul><li>{ic("phone")}<span>Call: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_booking"><bdi class="n">{PHONE}</bdi></a></span></li>
+<li>{WA_ICON}<span>WhatsApp: <a href="{wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
+<li>{ic("clock")}<span class="n">{E(en.HOURS_SHORT)}</span></li>
+<li>{ic("shield")}<span>We accept medical insurance, and instalments are available through Tabby and Tamara</span></li></ul></div>
+<form class="bf2" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
+<div class="fd"><label for="bf-name">Name</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fd h"><label for="bf-dept">Department</label><select id="bf-dept" name="dept" required><option value="">Choose a department</option>{opts}</select></div>
+<div class="fd h"><label for="bf-doc">Doctor <em>(optional)</em></label><select id="bf-doc" name="doctor"></select></div>
+<div class="fd h"><label for="bf-day">Preferred day <em>(optional)</em></label><input id="bf-day" name="day" type="date"></div>
+<div class="fd h"><span class="lb">Time of day <em>(optional)</em></span><div class="sg" role="radiogroup" aria-label="Time of day"><label><input type="radio" name="period" value="Morning"><span>Morning</span></label><label><input type="radio" name="period" value="Evening"><span>Evening</span></label></div></div>
+<div class="fd"><label for="bf-notes">Notes <em>(optional)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
+<p class="er" role="alert">Write your name and choose a department to send the request.</p>
+<button class="pill bk-go" type="submit">{WA_ICON} Send the request on WhatsApp</button>
+</form></div></section>"""
+
+
+def v2_contact():
+    hrs = ''.join(f'<li><span>{E(a)}</span> <b class="n">{E(b)}</b></li>' for a, b in en.HOURS)
+    soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="v2_contact" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
+    book = wa_link(BOOK_MSG)
+    return f"""<section class="co" aria-labelledby="co-h"><div class="wrap"><div class="co-h"><h2 id="co-h" class="tt sm">Get in touch directly</h2>
+<p class="sub">We are happy to answer your questions and arrange your appointments.</p></div>
+<div class="co-g"><div class="co-l">
+<a class="cc" href="{MAPS}" target="_blank" rel="noopener"><span class="cc-i">{ic("pin")}</span><span><b>Location</b><span>{E(en.ADDRESS)}</span></span>{v2_arrow()}</a>
+<a class="cc" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_contact"><span class="cc-i">{ic("phone")}</span><span><b>Call us</b><bdi class="n">{PHONE}</bdi></span>{v2_arrow()}</a>
+<a class="cc" href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_contact"><span class="cc-i wa">{WA_ICON}</span><span><b>WhatsApp chat</b><bdi class="n">{WA_TXT}</bdi></span>{v2_arrow()}</a>
+<div class="cc"><span class="cc-i">{ic("clock")}</span><span><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></span></div>
+<div class="cc"><span class="cc-i">{ic("users")}</span><span><b>Follow us</b><span class="cc-s">{soc}</span></span></div></div>
+<div class="co-m">{build.map_ph("Al Shifa Medical Complex on the map", "Show map")}
+<a class="co-o" href="{MAPS}" target="_blank" rel="noopener">{ic("pin")} Open in Google Maps</a></div></div></div></section>"""
+
+
+def v2_cta():
+    return f"""<section class="ct" aria-labelledby="ct-h"><div class="wrap"><h2 id="ct-h" class="tt">Your health<br>starts here</h2>
+<p class="sub">{E(en.ADDRESS)} · 24 hours from Saturday to Thursday</p>
+<div class="ct-b"><a class="pill" href="{wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_cta">{WA_ICON} Book on WhatsApp</a>
+<a class="pill gh" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_cta">{ic("phone")} <bdi class="n">{PHONE}</bdi></a></div></div>
+<div class="wv" aria-hidden="true"></div></section>"""
+
+
 def build_home():
+    """Same order as the Arabic home (build.build_home): v2 hero and services, packages link, doctors, insurance,
+    then v2 reviews, FAQ, booking form, contact cards with the click-to-load map, and the closing waves."""
     docs = list(DOC.values())
-    slides = [
-        dict(kick='Yanbu · Omar Ibn Al-Khattab Street', h='<h1 class="h1n">Al Shifa Medical Complex <b class="b24"><i aria-hidden="true"></i>24 hours</b></h1>',
-             p='General practice, emergency, laboratory and radiology around the clock, and specialist clinics for adults and children under one roof.',
-             img='obgyn', b2=('/en/departments/', 'Explore our departments')),
-        dict(kick='Specialist clinics', h='<p class="h">Thirteen departments and clinics<span>in one place in Yanbu</span></p>',
-             p='Internal medicine, paediatrics, obstetrics and gynaecology, ophthalmology, ENT, orthopaedics and dentistry, mornings and evenings from Saturday to Thursday.',
-             img='dental', b2=('/en/doctors/', 'Our doctors')),
-        dict(kick='Dermatology, cosmetics and laser', h='<p class="h">Laser, Botox and fillers<span>at approved, published prices</span></p>',
-             p='Laser hair removal for women and men, Botox and fillers, and skin glow sessions, with instalments available through Tabby and Tamara.',
-             img='laser', b2=('/en/dermatology/', 'Dermatology and laser')),
-        dict(kick='Laboratory, 24 hours', h='<p class="h">Lab test packages<span>with price and code</span></p>',
-             p='Blood count, blood sugar, kidney and liver function, thyroid and vitamins, in a laboratory that is open around the clock.',
-             img='lab', b2=('/en/lab/', 'The laboratory')),
-    ]
-    sl = ''
-    for i, s in enumerate(slides):
-        pri = ' fetchpriority="high"' if i == 0 else ' loading="lazy"'
-        sl += (f'<div class="sl{" on" if i == 0 else ""}" role="group" aria-roledescription="slide" aria-label="{i + 1} of {len(slides)}"{"" if i == 0 else " aria-hidden=\"true\""}>'
-               f'<img class="bg" src="/packages/img/{s["img"]}.webp" alt="" width="900" height="1612"{pri}>'
-               f'<div class="wrap tx"><span class="kick">{E(s["kick"])}</span>{s["h"]}<p class="lead">{E(s["p"])}</p>'
-               f'<div class="btns"><a class="btn pri" href="#book">{ic("cal")}Book now</a>'
-               f'<a class="btn glass" href="{s["b2"][0]}">{E(s["b2"][1])}</a></div></div></div>')
-    dots = ''.join(f'<button type="button" aria-label="Slide {i + 1}"{" aria-current=\"true\"" if i == 0 else ""}></button>' for i in range(len(slides)))
-    hero = f'''<section class="wh" aria-label="{en.NAME}" data-slider>{sl}
-<div class="wrap wh-dots"><div class="dots">{dots}</div><button type="button" class="sl-pause" aria-pressed="false" aria-label="Pause slideshow"><i class="fi" aria-hidden="true"></i></button></div></section>
-<div class="wrap wh-stats"><div class="ws"><b><bdi class="n">24</bdi><small>hours</small></b><span>Emergency, lab and radiology</span></div>
-<div class="ws"><b><bdi class="n">{len(DEPT_ORDER)}</bdi></b><span>Departments and clinics</span></div>
-<div class="ws"><b><bdi class="n">{len(docs)}</bdi></b><span>Doctors</span></div></div>
-<section class="strip"><div class="wrap"><p>Would you like to book an appointment now?</p>
-<a class="btn wht" href="#book">{ic("cal")}Book now</a></div></section>'''
-
-    about = f'''<section class="sec"><div class="wrap"><div class="about">
-<div class="ab-tx"><span class="kick">About Al Shifa</span><h2>A general medical complex in the heart of Yanbu</h2>
-<p>{en.NAME} is on {E(en.ADDRESS)}. We see patients 24 hours a day in general practice, emergency, the laboratory and radiology, and we have specialist clinics for adults and children, so you can have your consultation, tests, X-rays and treatment in one visit.</p>
-<div class="cbahi"><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="208" height="70" loading="lazy"></div><a class="btn gh" href="/en/about/">More about us {fwd()}</a></div>
-<div class="ab-cards">
-<div class="card abc"><span class="ic">{ic("clock")}</span><b>Around the clock</b><p>General practice, emergency, laboratory and radiology 24 hours from Saturday to Thursday, and on Friday from 4:00 pm.</p></div>
-<div class="card abc"><span class="ic">{ic("users")}</span><b>A multi-specialty medical team</b><p>{len(docs)} doctors in internal medicine, paediatrics, gynaecology, ophthalmology, ENT, orthopaedics, dermatology and dentistry.</p></div>
-<div class="card abc"><span class="ic">{ic("file")}</span><b>Clear prices</b><p>Package prices are published with the approved price and the code of each package, before you visit.</p></div>
-</div></div></div></section>'''
-
-    svc = (f'<section class="sec"><div class="wrap">{sec_head("Our services and clinics", "Departments and clinics", "General practice, emergency, laboratory and radiology around the clock, and specialist clinics in morning and evening sessions.", ("/en/departments/", "All departments"))}'
-           f'{rail("".join(dept_rcard(s) for s in DEPT_ORDER), "Departments and clinics")}</div></section>')
+    k = lambda h: f'<div class="v2k">{h}</div>'
     pk = packages_link()
     dr = (f'<section class="sec"><div class="wrap">{sec_head("Our medical team", "Our doctors", "", ("/en/doctors/", "All doctors"))}'
           f'{rail("".join(doc_card(d) for d in docs), "Our doctors")}</div></section>')
@@ -428,29 +494,16 @@ def build_home():
 <a class="btn pri" href="{wa_link("Hello, I would like to ask about paying in instalments with Tabby or Tamara.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments">{WA_ICON}Ask about instalments</a></div></div>
 </div><div class="insw"><h3>Our contracted insurers <small>{NINS} companies</small></h3>{build.ins_logos('en')}<p class="insnote">Don't see your company? <a href="{wa_link("Hello, I would like to check my insurance cover. Insurance company: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">Ask us on WhatsApp</a></p></div></div></section>'''
 
-    rv = ''.join(f'<figure class="card rv"><div class="rv-h"><span class="av">{E(n[0])}</span><span><b><bdi>{E(n)}</bdi></b><small>{E(en.REVIEW_WHEN.get(w, ""))} · Google</small></span><span class="gg" aria-hidden="true">G</span></div>'
-                 f'<span class="stars" role="img" aria-label="5 out of 5">★★★★★</span><blockquote>{E(t)}</blockquote></figure>' for n, w, t, _ in REVIEWS)
-    revs = (f'<section class="sec rvs"><div class="wrap">{sec_head("What patients say", "Google reviews", "", (MAPS, "All reviews on Google"))}'
-            f'<a class="grate" href="{MAPS}" target="_blank" rel="noopener"><b class="n">4.4</b><span class="stars" aria-hidden="true">★★★★★</span><small>from 941 reviews on Google</small></a>{rail(rv, "Google reviews")}</div></section>')
-    hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in en.HOURS)
-    soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="home_contact" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
-    cnt = f'''<section class="sec"><div class="wrap">{sec_head("Contact us", "Get in touch directly", "We are happy to answer your questions and arrange your appointments.")}
-<div class="cnt"><div class="cnt-l">
-<a class="card cl" href="{MAPS}" target="_blank" rel="noopener"><span class="ic">{ic("pin")}</span><span><b>Location</b><span>{E(en.ADDRESS)}</span></span></a>
-<a class="card cl" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="home_contact"><span class="ic">{ic("phone")}</span><span><b>Call us</b><bdi class="n">{PHONE}</bdi></span></a>
-<a class="card cl" href="{wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="home_contact"><span class="ic wa">{WA_ICON}</span><span><b>WhatsApp chat</b><bdi class="n">{WA_TXT}</bdi></span></a>
-<div class="card cl"><span class="ic">{ic("clock")}</span><span><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></span></div>
-<div class="card cl"><span class="ic">{ic("users")}</span><span><b>Follow us</b><span class="soc">{soc}</span></span></div></div>
-<div class="map"><iframe src="{MAP_EMBED}" title="Al Shifa Medical Complex on the map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></div></section>'''
-    faq, fld = faq_block([en.FAQ_BOOK, en.FAQ_OPEN, en.FAQ_INS, en.FAQ_TABBY, en.FAQ_WHERE])
-    page('/en/', 'Al Shifa Medical Complex – 24-Hour Medical Centre in Yanbu',
-         'Al Shifa Medical Complex in Yanbu: general practice, emergency, laboratory and radiology 24 hours a day, plus dental, dermatology, laser, gynaecology and eye clinics. Call 014 322 5499.',
-         hero + about + svc + pk + dr + ins + revs + cnt + booking() + faq, ld=fld, clinic=True)
+    vfaq, vld = v2_faq()
+    page('/en/', 'Al Shifa Medical Complex – Medical Centre and Emergency in Yanbu',
+         'Al Shifa Medical Complex in Yanbu: general practice, emergency, laboratory and radiology 24 hours from Saturday to Thursday and on Friday from 4 pm, plus dental, dermatology, laser, gynaecology and eye clinics. Call 014 322 5499.',
+         k(v2_hero()) + k(v2_services()) + pk + dr + ins + k(v2_reviews()) + k(vfaq) + k(v2_booking()) + k(v2_contact()) + k(v2_cta()),
+         ld=vld, clinic=True)
 
 
 def build_departments_hub():
     body = page_head('Departments and clinics at Al Shifa',
-                     'Thirteen departments and clinics in one place in Yanbu. General practice, emergency, laboratory, radiology and worker medicals are open 24 hours, and the specialist clinics are open Saturday to Thursday, mornings and evenings.',
+                     'Thirteen departments and clinics in one place in Yanbu. General practice, emergency, laboratory, radiology and worker medicals are open 24 hours from Saturday to Thursday (Friday from 4:00 pm), and the specialist clinics are open Saturday to Thursday, mornings and evenings.',
                      chips=live_chip(), vis=visual(icon='hosp'))
     body += f'<section class="sec" style="padding-top:12px"><div class="wrap">{dept_grid()}</div></section>' + booking()
     page('/en/departments/', 'Departments and Clinics | Al Shifa Medical Complex – Yanbu',
@@ -467,7 +520,7 @@ def build_dept(s):
     if docs:
         chips += f'<span class="chip">{ic("doc")}{E(", ".join(DE[x["slug"]]["short"] for x in docs))}</span>'
     wa = wa_link(f'Hello, I would like to book an appointment in {d["name"]} at Al Shifa Medical Complex.')
-    body = page_head(d['h1'], d['desc'], chips=chips, vis=visual(a['photo'], a['icon']), kick=d['name'], wa=wa)
+    body = page_head(d['h1'], d['desc'], chips=chips, vis=visual(a['photo'], a['icon']), kick=d['name'], wa=wa, call=(s == 'emergency'))
     body += services_block([(n, a['groups'], None) for n in a['svc']], title=f'{d["name"]} services')
     if a['extra']:
         _, dep, groups = a['extra'][:3]
@@ -504,9 +557,9 @@ def build_doctors():
             ('cal', E(e['days'])), ('users', 'Speaks ' + E(e['langs']) if e.get('langs') else '')] if t)
         yrs = f'<ul class="dfacts">{facts}</ul>'
         avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="320" height="320">' if d['x'].get('photo')
-               else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
+               else '')
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
-        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
+        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero{"" if avx else " np"}">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(e["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(e["title"])}</p>{yrs}
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}Book with {E(e["short"])}</a>
 <a class="btn wa" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor">{WA_ICON}WhatsApp</a>
@@ -534,7 +587,7 @@ def build_doctors():
         if d['x'].get('photo'):
             ld[0]['image'] = f'{SITE}/assets/doctors/{d["x"]["photo"]}.webp'
         desc = e['bio'] if len(e['bio']) <= 158 else e['bio'][:155].rsplit(' ', 1)[0] + '…'
-        page(f'/en/doctors/{d["slug"]}/', f'{e["short"]} – {e["title"]} in Yanbu | Al Shifa Medical Complex', desc,
+        page(f'/en/doctors/{d["slug"]}/', f'{e["short"]} – {e["title"]}, Yanbu | Al Shifa', desc,
              head + prof + more + booking(pre_doc=d['slug']), ld=ld,
              crumbs=[('/en/', 'Home'), ('/en/doctors/', 'Doctors'), (f'/en/doctors/{d["slug"]}/', e['short'])])
 
@@ -543,7 +596,7 @@ def build_about():
     deps = ', '.join(D[s]['name'] for s in DEPT_ORDER)
     hrs = ''.join(f'<li><b>{E(a)}:</b> <span class="n">{E(b)}</span></li>' for a, b in en.HOURS)
     lnk = 'style="color:var(--skyt);font-weight:600"'
-    body = page_head('About Al Shifa Medical Complex', 'A general medical complex on Omar Ibn Al-Khattab Street in Yanbu. We see patients 24 hours a day in general practice, emergency, the laboratory and radiology, and we have specialist clinics for adults and children.',
+    body = page_head('About Al Shifa Medical Complex', 'A general medical complex on Omar Ibn Al-Khattab Street in Yanbu. We see patients 24 hours from Saturday to Thursday in general practice, emergency, the laboratory and radiology, and we have specialist clinics for adults and children.',
                      chips=live_chip(), vis=visual('lab'), kick='About us')
     body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prose">
 <h2>What we offer</h2>
@@ -558,7 +611,7 @@ def build_about():
 <section class="sec"><div class="wrap"><div class="st"><div><span class="kick">Departments</span><h2>Our departments</h2></div></div>{dept_grid()}</div></section>'''
     body += booking()
     page('/en/about/', 'About Al Shifa Medical Complex in Yanbu',
-         'Al Shifa Medical Complex, Omar Ibn Al-Khattab Street, Yanbu: general practice, emergency, laboratory and radiology 24 hours a day, and 13 departments and clinics. Medical insurance accepted; instalments with Tabby and Tamara.',
+         'Al Shifa Medical Complex, Omar Ibn Al-Khattab Street, Yanbu: general practice, emergency, laboratory and radiology 24 hours from Saturday to Thursday, and 13 departments and clinics. Medical insurance accepted; instalments with Tabby and Tamara.',
          body, crumbs=[('/en/', 'Home'), ('/en/about/', 'About us')], clinic=True)
 
 
@@ -566,13 +619,13 @@ def build_contact():
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in en.HOURS)
     body = page_head('Contact us', 'Book an appointment or ask about a service or price by phone or WhatsApp.', chips=live_chip(), btns=False, kick=en.NAME)
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
-<a class="card ic-card" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="contact"><span class="ic">{ic("phone")}</span><h3>Phone</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{PHONE}</bdi></p><span class="more">Call now {fwd()}</span></a>
-<a class="card ic-card" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="contact"><span class="ic" style="color:var(--wa)">{WA_ICON}</span><h3>WhatsApp</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{WA_TXT}</bdi></p><span class="more">Start a chat {fwd()}</span></a>
-<a class="card ic-card" href="mailto:{EMAIL}"><span class="ic">{ic("mail")}</span><h3>Email</h3><p style="color:var(--ink)">{EMAIL}</p><span class="more">Send a message {fwd()}</span></a>
+<a class="card ic-card" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="contact"><span class="ic">{ic("phone")}</span><h2>Phone</h2><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{PHONE}</bdi></p><span class="more">Call now {fwd()}</span></a>
+<a class="card ic-card" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="contact"><span class="ic" style="color:var(--wa)">{WA_ICON}</span><h2>WhatsApp</h2><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{WA_TXT}</bdi></p><span class="more">Start a chat {fwd()}</span></a>
+<a class="card ic-card" href="mailto:{EMAIL}"><span class="ic">{ic("mail")}</span><h2>Email</h2><p style="color:var(--ink)">{EMAIL}</p><span class="more">Send a message {fwd()}</span></a>
 </div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="ig" style="grid-template-columns:1fr">
-<div class="card ic-card"><span class="ic">{ic("clock")}</span><h3>Opening hours</h3><ul>{hrs}</ul><p>{E(en.HOURS_CLINICS)}.</p></div></div>
-<div class="map" style="margin-top:12px"><iframe src="{MAP_EMBED}" title="Al Shifa Medical Complex on the map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div class="card ic-card"><span class="ic">{ic("clock")}</span><h2>Opening hours</h2><ul>{hrs}</ul><p>{E(en.HOURS_CLINICS)}.</p></div></div>
+<div class="map" style="margin-top:12px">{build.map_ph("Al Shifa Medical Complex on the map", "Show map")}</div>
 <div class="btns" style="margin-top:12px"><a class="btn wa" href="{MAPS}" target="_blank" rel="noopener">{ic("pin")}Open in Google Maps</a></div></div></section>'''
     body += booking()
     page('/en/contact/', 'Contact Us – Al Shifa Medical Complex in Yanbu',
@@ -585,9 +638,9 @@ def build_portal():
     from content import ADDRESS as _A, MAPS as _M, WA_TXT as _W
     ext = ' target="_blank" rel="noopener"'
     items = [
-        ('cal', 'Book an appointment', 'Choose the department, doctor and day that suit you, and your request reaches us on WhatsApp for confirmation.', 'Start booking', '#book', ''),
-        ('info', 'Instant assistant', 'Quick answers about opening hours, departments, doctors and insurance, around the clock.', 'Open the assistant', None, ''),
-        ('shield', 'Check your insurance cover', f'We work with {NINS} insurance companies. Send us your company and the service, and we confirm your cover before your visit.', 'Ask on WhatsApp',
+        ('cal', 'Book an appointment', 'Choose a department and send a ready WhatsApp message; our customer service team will confirm your appointment.', 'Start booking', '#book', ''),
+        ('info', 'Instant assistant', 'Quick answers about opening hours, departments, doctors and insurance, at any time.', 'Open the assistant', None, ''),
+        ('shield', 'Check your insurance cover', f'We are contracted with {NINS} insurance companies. Send us your company and the service, and we confirm your cover before your visit.', 'Ask on WhatsApp',
          wa_link('Hello, I would like to check my insurance cover. Insurance company: '), ext + ' data-ch="whatsapp" data-sec="e_services"'),
         ('file', 'Packages & prices', 'Approved package prices with the code of each package, and instalments with Tabby and Tamara. (Arabic)', 'See packages', '/packages/', ' hreflang="ar"'),
         ('users', 'Find a doctor', 'Meet our doctors, their specialties and working days, and book with the doctor you prefer.', 'All doctors', '/en/doctors/', ''),
@@ -616,7 +669,7 @@ def build_insurance():
 <div class="card ic-card"><span class="ic">{ic("file")}</span><h3>Clear prices</h3><p>Package prices are published with the approved price and the code of each package. They do not include 15% VAT. The price pages are in Arabic.</p>
 <a class="btn wa" style="margin-top:12px" href="/packages/" hreflang="ar">Packages & prices (Arabic) {fwd()}</a></div>
 </div></div></section>'''
-    body += f'<section class="sec"><div class="wrap">{sec_head("Medical insurance", "Our contracted insurers", f"We work with {NINS} insurance companies. Cover depends on your policy class and the service, so check it with us before your visit.")}{build.ins_logos("en")}</div></section>'
+    body += f'<section class="sec"><div class="wrap">{sec_head("Medical insurance", "Our contracted insurers", f"We are contracted with {NINS} insurance companies. Cover depends on your policy class and the service, so check it with us before your visit.")}{build.ins_logos("en")}</div></section>'
     faq, fld = faq_block([en.FAQ_INS, en.FAQ_TABBY, en.FAQ_VAT])
     body += faq + booking()
     page('/en/insurance/', 'Medical Insurance and Instalments – Al Shifa Medical Complex in Yanbu',

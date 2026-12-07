@@ -71,7 +71,7 @@ html.bs-on{overflow:hidden}
 @media (min-width:700px){.bs-p{border-radius:20px}}
 .bs-go,.bs-f input,.bs-sum{border-radius:14px}
 /* dark theme */
-[data-theme="dark"] .bs{--paper:#0F2232;--mist:#16304A;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.22);--skyt:#8CD9F4}
+[data-theme="dark"] .bs{--paper:#0F2232;--mist:#16304A;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.22);--skyt:#8CD9F4;--navy:#1D6A90}
 [data-theme="dark"] .bs-x,[data-theme="dark"] .bs-back,[data-theme="dark"] .bs-c,[data-theme="dark"] .bs-f input,[data-theme="dark"] .bs-sum{background:#132B40;color:#E8F1F7}
 [data-theme="dark"] .bs-c[aria-pressed="true"]{background:#8CD9F4;border-color:#8CD9F4;color:#0B2A42}
 [data-theme="dark"] .bs-dl .ic{background:#16304A}

@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210j'  # cache-buster for site.css / site.js
+V = '20261210o'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -73,6 +73,12 @@ def sar():
     return '<i class="sar" role="img" aria-label="ريال">&#xe900;</i>'
 
 
+def map_ph(title='موقع مجمع الشفاء على الخريطة', label='اعرض الخريطة'):
+    """Map placeholder: a link to Google Maps that site.js swaps for the embedded map on tap (no Maps scripts until then)."""
+    return (f'<a class="map-ph" href="{MAPS}" target="_blank" rel="noopener" data-map="{E(MAP_EMBED)}" data-title="{E(title)}">'
+            f'{ic("pin")}<span>{E(label)}</span></a>')
+
+
 def ic(k, cls=''):
     return f'<i class="si{(" " + cls) if cls else ""}" aria-hidden="true">{I[k]}</i>'
 
@@ -119,8 +125,8 @@ NAV = [('/', 'الرئيسية', 'home'), ('/about/', 'من نحن', 'info'), ('
 
 # one-line blurbs for the home services rail (taken from each department's description)
 BLURB = {
-    'general-practice': 'كشف وتشخيص وعلاج للكبار والأطفال على مدار 24 ساعة.',
-    'emergency': 'الحالات العاجلة والجروح والمحاليل وتخطيط القلب على مدار 24 ساعة.',
+    'general-practice': 'كشف وتشخيص وعلاج للكبار والأطفال 24 ساعة من السبت إلى الخميس.',
+    'emergency': 'الحالات العاجلة والجروح والمحاليل وتخطيط القلب 24 ساعة من السبت إلى الخميس.',
     'internal-medicine': 'متابعة السكر والضغط والغدة الدرقية والجهاز الهضمي.',
     'pediatrics': 'كشف ومتابعة وعلاج الالتهابات وأمراض الجهاز التنفسي عند الأطفال.',
     'obgyn': 'متابعة الحمل بالسونار، واللولب، ومتابعة الهرمونات وتأخر الحمل.',
@@ -129,7 +135,7 @@ BLURB = {
     'orthopedics': 'آلام المفاصل والظهر والكسور، والحقن المفصلية والجبس.',
     'dermatology': 'علاج الأمراض الجلدية، وليزر إزالة الشعر، والبوتوكس والفيلر.',
     'dental': 'الحشوات التجميلية وعلاج العصب والتنظيف وأسنان الأطفال.',
-    'lab': 'تحاليل الدم والسكر والهرمونات والفيتامينات على مدار 24 ساعة.',
+    'lab': 'تحاليل الدم والسكر والهرمونات والفيتامينات 24 ساعة من السبت إلى الخميس.',
     'radiology': 'الأشعة السينية والسونار للبطن والحمل والمفاصل.',
     'labor-checks': 'الكشف الطبي للإقامة والبلدية وفحوصات الرخص.',
 }
@@ -151,7 +157,7 @@ def wa_link(text=None):
 def topbar(cur='/'):
     soc = ''.join(f'<a href="{u}" target="_blank" rel="noopener" data-ch="{c}" data-sec="topbar" aria-label="{l}"><i class="br" aria-hidden="true">{g}</i></a>' for c, u, g, l in SOCIAL)
     return f'''<div class="tb"><div class="wrap"><div class="in">
-<span class="tb-live" data-live><span>مفتوح على مدار 24 ساعة</span></span>
+<span class="tb-live" data-live><span>مفتوح 24 ساعة · السبت – الخميس</span></span>
 <a class="tb-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="topbar">{ic("phone")}<bdi class="n">{PHONE}</bdi></a>
 <span class="tb-soc">{soc}</span>
 {f'<a class="tb-lang" href="/en{cur}" hreflang="en" lang="en">EN</a>' if EN_URLS else ""}
@@ -212,7 +218,7 @@ def wa_fab():
     opts += f'<a href="/packages/">{ic("file")}<span>الباقات والأسعار</span>{ic("left", "go")}</a>'
     return f'''<div class="fab">
 <div class="fab-panel" id="fab-panel" role="dialog" aria-label="تواصل معنا على واتساب" hidden>
-<div class="fab-hd"><i class="br" aria-hidden="true">&#xf1d2;</i><div><b>مرحبًا بك في مجمع الشفاء</b><span>اختر الخدمة المطلوبة، تفتح لك رسالة واتساب جاهزة</span></div>
+<div class="fab-hd"><i class="br" aria-hidden="true">&#xf1d2;</i><div><b>مرحبًا بك في مجمع الشفاء</b><span>اختر الخدمة المطلوبة، فتُفتح لك رسالة واتساب جاهزة</span></div>
 <button type="button" class="fab-x" data-fab-close aria-label="إغلاق">{ic("close")}</button></div>
 <div class="fab-list">{opts}</div>
 <p class="fab-ft"><span class="n">{E(HOURS[0][0])}: {E(HOURS[0][1])} · {E(HOURS[1][0])}: {E(HOURS[1][1])}</span></p></div>
@@ -241,8 +247,9 @@ def clinic_ld():
 
 
 def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', prio='0.7', robots=None):
-    if len(title) > 70:
-        title = title.replace(' | مجمع الشفاء الكامل الطبي', ' | مجمع الشفاء')
+    if len(title) > 62:
+        title = (title.replace(' | مجمع الشفاء الكامل الطبي – ينبع', ' | مجمع الشفاء – ينبع')
+                 .replace(' | مجمع الشفاء الكامل الطبي', ' | مجمع الشفاء').replace(' | مجمع الشفاء الطبي', ' | مجمع الشفاء'))
     graph = [clinic_ld()] if url in ('/', '/about/', '/contact/') else []
     graph.append({'@type': 'WebPage', '@id': SITE + url, 'url': SITE + url, 'name': title, 'description': desc, 'inLanguage': 'ar',
                   'isPartOf': {'@type': 'WebSite', 'name': 'مجمع الشفاء الكامل الطبي العام', 'url': SITE + '/'}, 'publisher': {'@id': ORG_ID}})
@@ -262,13 +269,13 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <link rel="canonical" href="{SITE}{url}">
 {f'<link rel="alternate" hreflang="ar" href="{SITE}{url}"><link rel="alternate" hreflang="en" href="{SITE}/en{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{url}">' if url in EN_URLS else ''}
 <meta name="theme-color" content="#F4FAFD">
-<script>try{{var t=localStorage.getItem('theme');if(t=='dark')document.documentElement.dataset.theme='dark'}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem('theme');if(t=='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0D1318'}}}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
-<link rel="stylesheet" href="/assets/book.css?v={V}">
-<link rel="stylesheet" href="/assets/chat.css?v={V}">
+<link rel="stylesheet" href="/assets/book.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/book.css?v={V}"></noscript>
+<link rel="stylesheet" href="/assets/chat.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/chat.css?v={V}"></noscript>
 <link rel="stylesheet" href="/assets/v2k.css?v={V}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_SA">
@@ -325,7 +332,7 @@ def crumb_html(crumbs):
 
 # ---------------------------------------------------------------- components
 def live_chip():
-    return '<span class="chip live" data-live><span>مفتوح على مدار 24 ساعة</span></span>'
+    return '<span class="chip live" data-live><span>مفتوح 24 ساعة · السبت – الخميس</span></span>'
 
 
 def dept_card(s):
@@ -385,7 +392,7 @@ def doc_card(d):
             f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">التفاصيل{ic("left")}</button>'
             f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb}</div>' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
             f'<a class="more" href="{url}">عرض الملف الكامل{ic("left")}</a></div>'
-            f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعد</a></article>')
+            f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعدك</a></article>')
 
 def doc_grid(docs):
     return '<div class="drg">' + ''.join(doc_card(d) for d in docs) + '</div>'
@@ -430,7 +437,7 @@ def booking(pre=None, pre_doc=None):
     hrs = ' · '.join(f'{a}: {b}' for a, b in HOURS)
     return f'''<section class="sec" id="book"><div class="wrap"><div class="card book">
 <div class="side"><span class="kick">احجز موعدك</span><h2>اطلب موعدك في دقيقة</h2>
-<p>اكتب بياناتك واضغط إرسال، تفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
+<p>اكتب بياناتك واضغط إرسال، فتُفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
 <ul><li>{ic("phone")}<span>اتصال: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li><i class="br" aria-hidden="true">&#xf1d2;</i><span>واتساب: <a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
@@ -439,12 +446,12 @@ def booking(pre=None, pre_doc=None):
 <div class="fld"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
 <div class="fld half"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
 <div class="fld half"><label for="bf-doc">الطبيب <em>(اختياري)</em></label><select id="bf-doc" name="doctor">{doc_opt}</select></div>
-<div class="fld half"><label for="bf-day">اليوم المفضل <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
+<div class="fld half"><label for="bf-day">اليوم المناسب <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
 <div class="fld half"><span style="font-size:14px;font-weight:600">الفترة <em style="font-style:normal;color:var(--mut);font-weight:400">(اختياري)</em></span>
-<div class="seg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحية"><span>صباحية</span></label><label><input type="radio" name="period" value="مسائية"><span>مسائية</span></label></div></div>
+<div class="seg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحًا"><span>صباحًا</span></label><label><input type="radio" name="period" value="مساءً"><span>مساءً</span></label></div></div>
 <div class="fld"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="err" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
-<div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>إرسال الطلب على واتساب</button></div>
+<div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button></div>
 </form></div></div></section>'''
 
 
@@ -525,9 +532,12 @@ def book_sheet():
 </div></div></div>'''
 
 
-def page_head(h1, lead, chips='', visual='', btns=True, kick=None):
-    b = (f'<div class="btns"><a class="btn pri" href="#book" data-book data-dn="{E(kick or "")}">{ic("cal")}احجز موعدك</a>'
-         f'<a class="btn wa" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div>') if btns else ''
+def page_head(h1, lead, chips='', visual='', btns=True, kick=None, call=False):
+    wa_msg = f'السلام عليكم، أرغب في حجز موعد في {kick} بمجمع الشفاء.' if kick else 'السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.'
+    bk = f'<a class="btn {"gh" if call else "pri"}" href="#book" data-book data-dn="{E(kick or "")}">{ic("cal")}احجز موعدك</a>'
+    wa = f'<a class="btn wa" href="{wa_link(wa_msg)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="hero"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a>'
+    cl = f'<a class="btn pri" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="hero">{ic("phone")}اتصل الآن <bdi class="n">{PHONE}</bdi></a>' if call else ''
+    b = f'<div class="btns">{cl + wa + bk if call else bk + wa}</div>' if btns else ''
     k = f'<span class="kick">{E(kick)}</span>' if kick else ''
     # Al-Wasj page banner: dark band, the section photo faded behind the text (or a large faint icon)
     m = re.search(r'<img src="([^"]+)"', visual or '')
@@ -552,7 +562,7 @@ FX3D = {'general-practice': 'stethoscope', 'emergency': 'heart', 'internal-medic
 
 def fx(*objs):
     """objs: (name, slot) pairs; slot a = top end corner, b = bottom start corner."""
-    return ''.join(f'<span class="fx {slot}" aria-hidden="true"><img src="/assets/3d/{n}.webp" alt="" loading="lazy" width="160" height="160"></span>' for n, slot in objs)
+    return ''.join(f'<span class="fx {slot}" aria-hidden="true"><img src="/assets/3d/{n}.webp" alt="" loading="lazy" decoding="async" width="160" height="160"></span>' for n, slot in objs)
 
 
 def fx_sec(html, *objs):
@@ -572,7 +582,7 @@ def build_home():
     wa_book = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
     slides = [
         dict(kick='ينبع البحر · شارع عمر بن الخطاب', h='<p class="h h1n" aria-hidden="true">مجمع الشفاء الطبي <b class="b24"><i aria-hidden="true"></i>24 ساعة</b></p>',
-             p='طب عام وطوارئ ومختبر وأشعة على مدار الساعة، وعيادات تخصصية للكبار والأطفال تحت سقف واحد.',
+             p='طب عام وطوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس، وعيادات تخصصية للكبار والأطفال تحت سقف واحد.',
              img='gp', cap='الطب العام', b2=('/departments/', 'تعرّف على الأقسام', 'hosp')),
         dict(kick='عيادات تخصصية', h='<p class="h">ثلاثة عشر قسمًا وعيادة<span>في مكان واحد بينبع</span></p>',
              p='الباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والأسنان، صباحًا ومساءً من السبت إلى الخميس.',
@@ -581,7 +591,7 @@ def build_home():
              p='ليزر إزالة الشعر للنساء والرجال، والبوتوكس والفيلر، وجلسات النضارة، مع إمكانية التقسيط عبر تابي وتمارا.',
              img='laser', cap='الليزر', b2=('/offers/laser/', 'أسعار الليزر', 'file')),
         dict(kick='المختبر 24 ساعة', h='<p class="h">باقات التحاليل<span>بالسعر والكود</span></p>',
-             p='صورة الدم والسكر ووظائف الكلى والكبد والغدة الدرقية والفيتامينات، في مختبر يعمل على مدار الساعة.',
+             p='صورة الدم والسكر ووظائف الكلى والكبد والغدة الدرقية والفيتامينات، في مختبر يعمل 24 ساعة من السبت إلى الخميس.',
              img='lab', cap='المختبر', b2=('/lab/packages/', 'باقات التحاليل', 'lab')),
     ]
     # Al-Wasj hero: full-bleed dark photo slides that cross-fade, text at the bottom, glass stat cards under it
@@ -605,15 +615,15 @@ def build_home():
 
     about = f'''<section class="sec"><div class="wrap"><div class="about">
 <div class="ab-tx"><span class="kick">عن مجمع الشفاء</span><h2>مجمع طبي عام في قلب ينبع</h2>
-<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}. يستقبل المراجعين على مدار 24 ساعة في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال، فتجد الكشف والتحليل والأشعة والعلاج في زيارة واحدة.</p>
+<p>مجمع الشفاء الكامل الطبي العام في {E(ADDRESS)}. يستقبل المراجعين 24 ساعة من السبت إلى الخميس في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال، فتجد الكشف والتحليل والأشعة والعلاج في زيارة واحدة.</p>
 <div class="cbahi"><img src="/assets/brands/cbahi.webp" alt="المركز السعودي لاعتماد المنشآت الصحية (سباهي)" width="208" height="70" loading="lazy"></div><a class="btn gh" href="/about/">اعرف المزيد عنا {ic("left")}</a></div>
 <div class="ab-side"><figure class="ab-ph b3d"><img src="/assets/building-3d.webp" alt="مبنى مجمع الشفاء الكامل الطبي العام في شارع عمر بن الخطاب، ينبع" width="1100" height="760" loading="lazy"><figcaption>مبنى المجمع · شارع عمر بن الخطاب، ينبع</figcaption></figure><div class="ab-cards">
-<div class="card abc"><span class="ic">{ic("clock")}</span><b>على مدار الساعة</b><p>الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والجمعة من 4 مساءً.</p></div>
+<div class="card abc"><span class="ic">{ic("clock")}</span><b>24 ساعة من السبت إلى الخميس</b><p>الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والجمعة من 4 مساءً.</p></div>
 <div class="card abc"><span class="ic">{ic("users")}</span><b>فريق طبي متعدد التخصصات</b><p>{len(docs)} طبيبًا وطبيبة في الباطنة والأطفال والنساء والعيون والأنف والأذن والعظام والجلدية والأسنان.</p></div>
 <div class="card abc"><span class="ic">{ic("file")}</span><b>أسعار واضحة</b><p>أسعار الباقات منشورة بالسعر المعتمد وكود كل باقة، قبل أن تزورنا.</p></div></div></div>
 </div></div></div></section>'''
 
-    svc = (f'<section class="sec"><div class="wrap">{sec_head("خدماتنا وعياداتنا", "الأقسام والعيادات", "الطب العام والطوارئ والمختبر والأشعة على مدار الساعة، والعيادات التخصصية في فترتين صباحية ومسائية.", ("/departments/", "كل الأقسام"))}'
+    svc = (f'<section class="sec"><div class="wrap">{sec_head("خدماتنا وعياداتنا", "الأقسام والعيادات", "الطب العام والطوارئ والمختبر والأشعة 24 ساعة من السبت إلى الخميس، والعيادات التخصصية في فترتين صباحية ومسائية.", ("/departments/", "كل الأقسام"))}'
            f'{rail("".join(dept_rcard(s) for s in DEPT_ORDER), "الأقسام والعيادات")}</div></section>')
     pk = (f'<section class="sec"><div class="wrap">{sec_head("العروض والباقات", "باقات بأسعار واضحة", "باقات التحاليل والنساء والعيون والأسنان والجلدية والليزر، بالسعر المعتمد وكود كل باقة.", ("/packages/", "كل الباقات والأسعار"))}'
           f'{rail("".join(pkg_card(k) for k in PKG), "الباقات")}'
@@ -623,7 +633,7 @@ def build_home():
 
     arts = (f'<section class="sec"><div class="wrap">{sec_head("مقالات طبية", "اقرأ قبل زيارتك", "", ("/articles/", "كل المقالات"))}'
             f'<ol class="artl">{art_list(ARTICLES[:4])}</ol></div></section>') if ARTICLES else ''
-    call = (f'<section class="strip"><div class="wrap"><div class="st-tx"><p>احجز موعدك في دقيقة</p><small>واتساب أو اتصال مباشر · مفتوح 24 ساعة</small></div>'
+    call = (f'<section class="strip"><div class="wrap"><div class="st-tx"><p>احجز موعدك في دقيقة</p><small>واتساب أو اتصال مباشر · 24 ساعة من السبت إلى الخميس</small></div>'
             f'<a class="st-ph" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="strip"><bdi class="n">{PHONE}</bdi></a>'
             f'<a class="btn wht" href="{wa_book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="strip"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></section>')
     ins = f'''<section class="sec"><div class="wrap"><div class="ins">
@@ -632,7 +642,7 @@ def build_home():
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance"><i class="br" aria-hidden="true">&#xf1d2;</i>اسأل عن تغطيتك</a></div></div>
 <div class="card insc tab"><span class="ic">{ic("check")}</span><div><span class="kick">التقسيط</span><h2>قسّط خدماتك مع تابي وتمارا</h2>
 <div class="paylg"><img src="/assets/brands/tabby.svg" alt="تابي" width="92" height="36" loading="lazy"><img src="/assets/brands/tamara.webp" alt="تمارا" width="111" height="36" loading="lazy"></div>
-<p>قسّط قيمة خدماتك على دفعات عبر تابي وتمارا. اسألنا عن الخدمات المتاحة للتقسيط.</p>
+<p>اسألنا عن الخدمات المتاحة للتقسيط قبل زيارتك.</p>
 <a class="btn pri" href="{wa_link("السلام عليكم، أرغب في الاستفسار عن التقسيط عبر تابي أو تمارا.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="installments"><i class="br" aria-hidden="true">&#xf1d2;</i>استفسر عن التقسيط</a></div></div>
 </div><div class="insw"><h3>شركات التأمين المتعاقد معها <small>{NINS} شركة</small></h3>{ins_logos()}<p class="insnote">لم تجد شركتك؟ <a href="{wa_link("السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: ")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="insurance">اسألنا على واتساب</a></p></div></div></section>'''
 
@@ -649,25 +659,27 @@ def build_home():
 <a class="card cl" href="{wa_book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="home_contact"><span class="ic wa"><i class="br" aria-hidden="true">&#xf1d2;</i></span><span><b>محادثة واتساب</b><bdi class="n">{WA_TXT}</bdi></span></a>
 <div class="card cl"><span class="ic">{ic("clock")}</span><span><b>ساعات العمل</b><ul>{hrs}</ul><small>{E(HOURS_CLINICS)}</small></span></div>
 <div class="card cl"><span class="ic">{ic("users")}</span><span><b>تابعنا</b><span class="soc">{soc}</span></span></div></div>
-<div class="map"><iframe src="{MAP_EMBED}" title="موقع مجمع الشفاء على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div></div></div></section>'''
+<div class="map">{map_ph()}</div></div></div></section>'''
 
-    faq, fld = faq_block([FAQ_BOOK, ('هل المجمع مفتوح على مدار الساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل على مدار 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
+    faq, fld = faq_block([FAQ_BOOK, ('هل المجمع مفتوح 24 ساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
                           FAQ_INS, FAQ_TABBY, FAQ_WHERE])
     import build_v2 as v2
     vfaq, vld = v2.faq()
     vld.pop('@context', None)
     k = lambda h: f'<div class="v2k">{h}</div>'
-    page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف في ينبع مفتوح 24 ساعة',
-         'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، وعيادات الأسنان والجلدية والليزر والنساء والعيون. للحجز 014 322 5499.',
-         k(v2.hero()) + svc + k(v2.services()) + pk + dr + ins + arts
+    page('/', 'مجمع الشفاء الكامل الطبي العام – مستوصف وطوارئ في ينبع',
+         'مجمع الشفاء الكامل الطبي العام في ينبع: طب عام وطوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس والجمعة من 4 مساءً، وعيادات تخصصية. للحجز 014 322 5499.',
+         k(v2.hero()) + k(v2.services()) + pk + dr + ins + arts
          + k(v2.reviews()) + k(vfaq) + k(v2.booking()) + k(v2.contact()) + k(v2.cta()), ld=[vld], prio='1.0')
     page('/offers/', 'العروض | مجمع الشفاء الكامل الطبي – ينبع',
          'عروض مجمع الشفاء الكامل الطبي بينبع على التحاليل والنساء والولادة والأسنان والعيون والأنف والأذن، بالسعر المعتمد.',
-         k(v2.offers()), prio='0.8')
+         k(v2.offers()), prio='0.8',
+         ld=[{'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u}
+                                                             for i, (u, n) in enumerate([('/', 'الرئيسية'), ('/offers/', 'العروض')])]}])
 
 
 def build_departments_hub():
-    body = page_head('أقسام وعيادات مجمع الشفاء', 'ثلاثة عشر قسمًا وعيادة في مكان واحد بينبع. الطب العام والطوارئ والمختبر والأشعة وفحوصات العمالة على مدار 24 ساعة، والعيادات التخصصية من السبت إلى الخميس صباحًا ومساءً.',
+    body = page_head('أقسام وعيادات مجمع الشفاء', 'ثلاثة عشر قسمًا وعيادة في مكان واحد بينبع. الطب العام والطوارئ والمختبر والأشعة وفحوصات العمالة 24 ساعة من السبت إلى الخميس، والعيادات التخصصية من السبت إلى الخميس صباحًا ومساءً.',
                      chips=live_chip(), visual=visual(photo='reception'))
     body += f'<section class="sec" style="padding-top:12px"><div class="wrap">{dept_grid()}</div></section>' + booking()
     page('/departments/', 'الأقسام والعيادات | مجمع الشفاء الكامل الطبي – ينبع',
@@ -691,7 +703,7 @@ def build_dept(s):
     chips = hours_chip(d['h24'])
     if docs:
         chips += f'<span class="chip">{ic("doc")}{E("، ".join(x["short"] for x in docs))}</span>'
-    body = page_head(d['h1'], d['desc'], chips=chips, visual=visual(d['photo'], d['icon']), kick=d['name']).replace('<div class="wrap">', fx((FX3D.get(s, 'leaves'), 'h')) + '<div class="wrap">', 1)
+    body = page_head(d['h1'], d['desc'], chips=chips, visual=visual(d['photo'], d['icon']), kick=d['name'], call=(s == 'emergency')).replace('<div class="wrap">', fx((FX3D.get(s, 'leaves'), 'h')) + '<div class="wrap">', 1)
     body += services_block([(n, d['groups'], None) for n in d['svc']], title=f'خدمات {d["name"]}')
     if d['extra']:
         t, dep, groups = d['extra'][:3]
@@ -748,7 +760,7 @@ def build_doctors():
     groups = (f'<h2 class="sr-only">كل الأطباء</h2>{tools}{doc_grid(list(DOC.values()))}'
               '<p class="dnone" hidden>لا يوجد طبيب بهذا البحث. جرّب كلمة أخرى، أو <a href="#book">اطلب موعدًا</a> ونساعدك في اختيار الطبيب المناسب.</p>')
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
-                     chips=f'<span class="chip">{ic("users")}{len(DOC)} طبيبًا وطبيبة</span>', visual=visual(photo='corridor'))
+                     visual=visual(photo='corridor'))
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/doctors/', 'أطباء مجمع الشفاء الكامل الطبي في ينبع', 'تعرّف على أطباء مجمع الشفاء الكامل الطبي بينبع: التخصص وأبرز الخدمات وأيام العمل، واحجز موعدك على واتساب.',
          body, crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء')], prio='0.8')
@@ -760,8 +772,8 @@ def build_doctors():
             ('cal', E(d['days'])), ('users', 'يتحدث ' + E(x['langs']) if x.get('langs') else '')] if t)
         yrs = f'<ul class="dfacts">{facts}</ul>'
         avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="320" height="320">' if x.get('photo')
-               else f'<span class="av avx{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>')
-        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
+               else '')
+        head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero{"" if avx else " np"}">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(d["title"])}</p>{yrs}
 <div class="btns" style="margin-top:18px"><a class="btn pri" href="#book">{ic("cal")}احجز مع {E(d["short"])}</a>
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في حجز موعد مع " + d["name"] + " — " + d["title"])}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a>
@@ -794,8 +806,14 @@ def build_doctors():
         if x.get('quals'):
             ld[0]['hasCredential'] = [{'@type': 'EducationalOccupationalCredential', 'name': q} for q in x['quals']]
         title = f'{d["short"]} – {d["title"]} في ينبع | مجمع الشفاء الكامل الطبي'
-        page(f'/doctors/{d["slug"]}/', title, d['bio'][:155], head + prof + more + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
+        page(f'/doctors/{d["slug"]}/', title, cut(d['bio']), head + prof + more + booking(pre=dep['name'], pre_doc=d['name']), ld=ld,
              crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء'), (f'/doctors/{d["slug"]}/', d['short'])], prio='0.7')
+
+
+def cut(s, n=155):
+    """Meta description: whole words only, ending with an ellipsis when shortened."""
+    s = ' '.join(s.split())
+    return s if len(s) <= n else s[:n].rsplit(' ', 1)[0].rstrip('،,.؛ ') + '…'
 
 
 def art_card(a):
@@ -839,7 +857,7 @@ def build_articles():
 def build_about():
     deps = '، '.join(DEPTS[s]['name'] for s in DEPT_ORDER)
     hrs = ''.join(f'<li><b>{E(a)}:</b> <span class="n">{E(b)}</span></li>' for a, b in HOURS)
-    body = page_head('عن مجمع الشفاء الكامل الطبي العام', 'مجمع طبي عام في ينبع، في شارع عمر بن الخطاب، يستقبل المراجعين على مدار 24 ساعة في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال.',
+    body = page_head('عن مجمع الشفاء الكامل الطبي العام', 'مجمع طبي عام في ينبع، في شارع عمر بن الخطاب، يستقبل المراجعين 24 ساعة من السبت إلى الخميس في الطب العام والطوارئ والمختبر والأشعة، ويضم عيادات تخصصية للكبار والأطفال.',
                      chips=live_chip(), visual=visual('lab'), kick='من نحن')
     body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prose">
 <h2>ماذا نقدّم</h2>
@@ -852,7 +870,7 @@ def build_about():
 </div></div></section>
 <section class="sec"><div class="wrap"><div class="st"><div><span class="kick">الأقسام</span><h2>أقسام المجمع</h2></div></div>{dept_grid()}</div></section>'''
     body += booking()
-    page('/about/', 'عن مجمع الشفاء الكامل الطبي العام في ينبع', 'مجمع الشفاء الكامل الطبي العام في ينبع، شارع عمر بن الخطاب: طب عام وطوارئ ومختبر وأشعة على مدار 24 ساعة، و13 قسمًا وعيادة. نقبل التأمين الطبي والتقسيط عبر تابي وتمارا.',
+    page('/about/', 'عن مجمع الشفاء الكامل الطبي العام في ينبع', 'مجمع الشفاء الكامل الطبي العام في ينبع، شارع عمر بن الخطاب: طب عام وطوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس، و13 قسمًا وعيادة. نقبل التأمين الطبي والتقسيط عبر تابي وتمارا.',
          body, crumbs=[('/', 'الرئيسية'), ('/about/', 'من نحن')], prio='0.6')
 
 
@@ -860,13 +878,13 @@ def build_contact():
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
     body = page_head('تواصل معنا', 'اطلب موعدك أو استفسر عن خدمة أو سعر على الهاتف أو واتساب، أو أرسل طلب الحجز من النموذج.', chips=live_chip(), btns=False, kick='مجمع الشفاء', visual=visual(photo='building-dusk'))
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
-<a class="card ic-card" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="contact"><span class="ic">{ic("phone")}</span><h3>اتصال</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{PHONE}</bdi></p><span class="more">اتصل الآن {ic("left")}</span></a>
-<a class="card ic-card" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="contact"><span class="ic" style="color:var(--wa)"><i class="br" aria-hidden="true">&#xf1d2;</i></span><h3>واتساب</h3><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{WA_TXT}</bdi></p><span class="more">ابدأ المحادثة {ic("left")}</span></a>
-<a class="card ic-card" href="mailto:{EMAIL}"><span class="ic">{ic("mail")}</span><h3>البريد الإلكتروني</h3><p style="color:var(--ink)">{EMAIL}</p><span class="more">أرسل رسالة {ic("left")}</span></a>
+<a class="card ic-card" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="contact"><span class="ic">{ic("phone")}</span><h2>اتصال</h2><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{PHONE}</bdi></p><span class="more">اتصل الآن {ic("left")}</span></a>
+<a class="card ic-card" href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="contact"><span class="ic" style="color:var(--wa)"><i class="br" aria-hidden="true">&#xf1d2;</i></span><h2>واتساب</h2><p class="n" style="font-size:20px;color:var(--ink)"><bdi>{WA_TXT}</bdi></p><span class="more">ابدأ المحادثة {ic("left")}</span></a>
+<a class="card ic-card" href="mailto:{EMAIL}"><span class="ic">{ic("mail")}</span><h2>البريد الإلكتروني</h2><p style="color:var(--ink)">{EMAIL}</p><span class="more">أرسل رسالة {ic("left")}</span></a>
 </div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="ig" style="grid-template-columns:1fr">
-<div class="card ic-card"><span class="ic">{ic("clock")}</span><h3>ساعات العمل</h3><ul>{hrs}</ul><p>{E(HOURS_CLINICS)}.</p></div></div>
-<div class="map" style="margin-top:12px"><iframe src="{MAP_EMBED}" title="موقع مجمع الشفاء على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div class="card ic-card"><span class="ic">{ic("clock")}</span><h2>ساعات العمل</h2><ul>{hrs}</ul><p>{E(HOURS_CLINICS)}.</p></div></div>
+<div class="map" style="margin-top:12px">{map_ph()}</div>
 <div class="btns" style="margin-top:12px"><a class="btn wa" href="{MAPS}" target="_blank" rel="noopener">{ic("pin")}افتح في خرائط جوجل</a></div></div></section>'''
     body += booking()
     page('/contact/', 'تواصل معنا – مجمع الشفاء الكامل الطبي في ينبع', 'تواصل مع مجمع الشفاء الكامل الطبي بينبع: هاتف 014 322 5499، واتساب 054 558 0231، البريد info@sheffamedical.com، شارع عمر بن الخطاب، ينبع.',
@@ -874,12 +892,12 @@ def build_contact():
 
 
 def build_corporate():
-    body = page_head('خدمات الشركات والجهات', 'نخدم الشركات والمؤسسات في ينبع بالكشف الطبي للعمالة الوافدة، وفحوصات الرخص، وباقات التحاليل للموظفين، على مدار 24 ساعة.',
+    body = page_head('خدمات الشركات والجهات', 'نخدم الشركات والمؤسسات في ينبع بالكشف الطبي للعمالة الوافدة، وفحوصات الرخص، وباقات التحاليل للموظفين، 24 ساعة من السبت إلى الخميس.',
                      chips=live_chip(), visual=visual(photo='corporate'), btns=False, kick='للشركات')
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="ig">
 <a class="card ic-card" href="/labor-checks/"><span class="ic">{ic("badge")}</span><h3>الكشف الطبي للعمالة الوافدة</h3><p>الكشف الطبي للإقامة والبلدية بنماذجه المختلفة، مع التحاليل المطلوبة في نفس المكان.</p><span class="more">التفاصيل {ic("left")}</span></a>
 <a class="card ic-card" href="/labor-checks/license/"><span class="ic">{ic("file")}</span><h3>فحوصات الرخص</h3><p>الكشف الطبي لرخصة القيادة، وفحص مناديب التوصيل، وفحص رخصة الصيد.</p><span class="more">التفاصيل {ic("left")}</span></a>
-<a class="card ic-card" href="/lab/packages/"><span class="ic">{ic("lab")}</span><h3>باقات التحاليل للموظفين</h3><p>باقات تحاليل جاهزة بأسعار واضحة، ومختبر يعمل على مدار 24 ساعة.</p><span class="more">الباقات {ic("left")}</span></a>
+<a class="card ic-card" href="/lab/packages/"><span class="ic">{ic("lab")}</span><h3>باقات التحاليل للموظفين</h3><p>باقات تحاليل جاهزة بأسعار واضحة، ومختبر يعمل 24 ساعة من السبت إلى الخميس.</p><span class="more">الباقات {ic("left")}</span></a>
 </div></div></section>
 <section class="sec"><div class="wrap"><div class="card book" style="grid-template-columns:1fr">
 <div class="side"><span class="kick">طلب تعاقد</span><h2>تريد ترتيب فحوصات لموظفي شركتك؟</h2>
@@ -888,7 +906,7 @@ def build_corporate():
 <a class="btn wa" href="{wa_link("السلام عليكم، أرغب في الاستفسار عن التعاقد لفحوصات موظفي شركتنا.")}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="corporate"><i class="br" aria-hidden="true">&#xf1d2;</i>واتساب</a></div></div></div></div></section>'''
     faq, fld = faq_block([DEPTS['labor-checks']['faq'][0], FAQ_INS, FAQ_WHERE])
     body += faq
-    page('/corporate/', 'خدمات الشركات – فحص العمالة والرخص في ينبع | مجمع الشفاء', 'خدمات مجمع الشفاء الكامل الطبي للشركات في ينبع: الكشف الطبي للعمالة الوافدة، فحوصات الرخص، وباقات التحاليل للموظفين، على مدار 24 ساعة.',
+    page('/corporate/', 'خدمات الشركات – فحص العمالة والرخص في ينبع | مجمع الشفاء', 'خدمات مجمع الشفاء الكامل الطبي للشركات في ينبع: الكشف الطبي للعمالة الوافدة، فحوصات الرخص، وباقات التحاليل للموظفين، 24 ساعة من السبت إلى الخميس.',
          body, ld=fld, crumbs=[('/', 'الرئيسية'), ('/corporate/', 'خدمات الشركات')], prio='0.7')
 
 
@@ -959,7 +977,7 @@ def build_portal():  # /e-services/ (the real patient portal is a later phase)
     ext = ' target="_blank" rel="noopener"'
     items = [
         ('cal', 'احجز موعدًا', 'اختر القسم والطبيب واليوم المناسب، وتصلنا رسالتك على واتساب لتأكيد الموعد.', 'ابدأ الحجز', '#book', ''),
-        ('info', 'المساعد الفوري', 'إجابات سريعة عن مواعيد العمل والأقسام والأطباء والتأمين، على مدار الساعة.', 'افتح المساعد', None, ''),
+        ('info', 'المساعد الفوري', 'إجابات سريعة عن مواعيد العمل والأقسام والأطباء والتأمين، في أي وقت.', 'افتح المساعد', None, ''),
         ('shield', 'تأكد من تغطية التأمين', f'نتعاقد مع {NINS} شركة تأمين. أرسل اسم شركتك والخدمة، ونؤكد لك التغطية قبل الزيارة.', 'اسأل على واتساب',
          wa_link('السلام عليكم، أرغب في التأكد من تغطية التأمين. شركة التأمين: '), ext + ' data-ch="whatsapp" data-sec="e_services"'),
         ('file', 'الباقات والأسعار', 'أسعار الباقات المعتمدة بكود كل باقة، مع إمكانية التقسيط عبر تابي وتمارا.', 'عرض الباقات', '/packages/', ''),
@@ -1072,7 +1090,7 @@ def build_feedback():
     body = page_head('الشكاوى والاقتراحات', 'رأيك يساعدنا على تحسين خدماتنا. اكتب ملاحظتك وتصلنا مباشرة في رسالة واتساب إلى إدارة خدمة العملاء.', btns=False, visual=visual(icon='info'), kick='رأيك يهمنا')
     body += f'''<section class="sec" style="padding-top:8px"><div class="wrap"><div class="card book">
 <div class="side"><span class="kick">أرسل ملاحظتك</span><h2>شكوى أو اقتراح أو شكر</h2>
-<p>اختر نوع الرسالة واكتب ملاحظتك، ثم اضغط إرسال. تفتح لك رسالة واتساب جاهزة، ويتابعها فريق خدمة العملاء.</p>
+<p>اختر نوع الرسالة واكتب ملاحظتك، ثم اضغط إرسال، فتُفتح لك رسالة واتساب جاهزة، ويتابعها فريق خدمة العملاء.</p>
 <ul><li>{ic("phone")}<span>أو اتصل: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="feedback"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{ic("mail")}<span>البريد: <a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
 <form class="wf" novalidate data-wa-intro="السلام عليكم، لدي ملاحظة لمجمع الشفاء:">
@@ -1089,7 +1107,7 @@ def build_feedback():
 
 
 def build_faq():
-    general = [FAQ_BOOK, ('هل المجمع مفتوح على مدار الساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل على مدار 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
+    general = [FAQ_BOOK, ('هل المجمع مفتوح 24 ساعة؟', 'نعم، الطب العام والطوارئ والمختبر والأشعة تعمل 24 ساعة من السبت إلى الخميس، ويوم الجمعة من 4 مساءً حتى 12 منتصف الليل. والعيادات التخصصية من السبت إلى الخميس في فترتين صباحية ومسائية.'),
                FAQ_INS, FAQ_TABBY, FAQ_VAT, FAQ_WHERE]
     allq = list(general)
     body = page_head('الأسئلة الشائعة', 'إجابات عن الحجز وساعات العمل والتأمين والتقسيط، وأسئلة كل قسم.', btns=False, visual=visual(icon='info'), kick='أسئلة')
@@ -1127,10 +1145,11 @@ def build_packages():
         nav = re.sub(r'href="\.\./([a-z]+)/"', r'href="/packages/\1/"', nav)
         vat = f'<span class="chip">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span>'
         vis = f'<figure><img src="/packages/img/{img.group(1)}.webp"></figure>' if img else visual(icon='ear')
-        body = page_head(h1, lead, chips=vat, visual=vis, kick='الباقات والأسعار', btns=False)
+        tab = f'<span class="chip">{ic("check")}التقسيط متاح عبر تابي وتمارا</span>'
+        body = page_head(h1, lead, chips=vat + tab, visual=vis, kick='الباقات والأسعار', btns=False)
         body += (f'<nav class="pktabs" aria-label="أقسام الباقات"><div class="wrap"><div class="in">{nav}</div></div></nav>'
                  f'<section class="sec pkm"><div class="wrap">{main}'
-                 f'<p class="vat" style="margin-top:18px">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></p></div></section>')
+                 f'<p class="vat" style="margin-top:18px">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></p></div></section>') + booking()
         page(f'/packages/{k}/', ttl, desc, body, crumbs=[('/', 'الرئيسية'), ('/packages/', 'الباقات والأسعار'), (f'/packages/{k}/', h1)], prio='0.7')
     hub = page_head('باقات الشفاء', 'اختر القسم لعرض الباقات والأسعار المعتمدة وكود كل باقة، واحجز على واتساب.',
                     chips=f'<span class="chip">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span>', visual=visual('lab'), kick='الباقات والأسعار', btns=False)
