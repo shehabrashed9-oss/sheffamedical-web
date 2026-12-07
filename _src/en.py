@@ -454,7 +454,7 @@ _DOC_EN_UPD = {
         quals=['British Fellowship in Paediatrics', 'Master of Paediatrics'],
         bio='A paediatric specialist since 1991, with the British Fellowship and a master\'s degree in paediatrics, working in Saudi Arabia since 1995. He offers complete child care from birth '
             'to adolescence: growth follow-up, asthma and chest infections, digestive problems, allergy, vitamin deficiency, bedwetting and short stature.'),
-    'dr-zainab': dict(name='Dr. Al-Sayeda Zainab Ibrahim Helmy', title='Ophthalmology Specialist', years='since 2004',
+    'dr-zainab': dict(name='Dr. Zainab Ibrahim Helmy', title='Ophthalmology Specialist', years='since 2004',
         hl=['Children\'s eye tests and squint', 'Computerised eye test', 'Retina checks for diabetes and blood pressure', 'Cataract and glaucoma', 'Allergy, dry eye and eyelid inflammation',
             'Corneal inflammation and foreign bodies', 'Eyelid cyst removal'],
         quals=['Bachelor of Medicine and Surgery, Ain Shams University (2004)', 'Master of Ophthalmology, Ain Shams University (2008)'],
