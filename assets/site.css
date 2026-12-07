@@ -1979,10 +1979,13 @@ html.hx-sdt .wh .sl .bg{animation-name:none}
 @keyframes b3d{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.12) translate(-2%,-1%)}}
 .ab-ph.b3d figcaption{background:rgba(11,42,66,.82)}
 @media (prefers-reduced-motion:reduce){.ab-ph.b3d img{animation:none}}
-/* site-wide grid: the very bottom layer, fixed to the screen, so text, photos and cards scroll over it */
-body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(rgba(11,42,66,.11) 1px,transparent 1px) center top/56px 56px,linear-gradient(90deg,rgba(11,42,66,.11) 1px,transparent 1px) center top/56px 56px}
-[data-theme="dark"] body::before{background:linear-gradient(rgba(140,217,244,.09) 1px,transparent 1px) center top/56px 56px,linear-gradient(90deg,rgba(140,217,244,.09) 1px,transparent 1px) center top/56px 56px}
-@media (max-width:599px){body::before{background-size:40px 40px}}
+/* site-wide grid: the very bottom layer, fixed to the screen, so text, photos and cards scroll over it.
+   Lines are faint and take a blue -> sky -> green gradient (the colour is masked by the grid pattern) */
+body::before{display:block;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background:linear-gradient(135deg,#1D6A90 0%,#8CD9F4 50%,#60A146 100%);
+  -webkit-mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);mask-image:linear-gradient(#000 1px,transparent 1px),linear-gradient(90deg,#000 1px,transparent 1px);
+  -webkit-mask-size:56px 56px;mask-size:56px 56px;-webkit-mask-position:center top;mask-position:center top}
+[data-theme="dark"] body::before{opacity:.14;background:linear-gradient(135deg,#8CD9F4 0%,#5DABC6 50%,#60A146 100%)}
+@media (max-width:599px){body::before{-webkit-mask-size:40px 40px;mask-size:40px 40px}}
 /* tinted section panels let the grid show through */
 html.js-tint .sbg{opacity:.6}
