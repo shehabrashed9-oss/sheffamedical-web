@@ -449,11 +449,11 @@ _DOC_EN_UPD = {
         quals=['Bachelor of Medicine and Surgery, Ain Shams University', 'Master of Internal Medicine, Faculty of Medicine, Ain Shams University'],
         bio='An internal medicine doctor with 13 years of experience and a master\'s degree in internal medicine from Ain Shams University. He follows diabetes, blood pressure, '
             'thyroid problems, anaemia, digestive and heart conditions with a treatment plan suited to each patient.'),
-    'dr-hesham': dict(hl=['Child growth follow-up', 'Newborns and infants', 'Asthma and chest infections', 'Food and skin allergy', 'Iron and vitamin D deficiency', 'Bedwetting',
-                          'Short stature and delayed growth', 'Digestive problems'], years='35 years',
-        quals=['British Fellowship in Paediatrics', 'Master of Paediatrics'],
-        bio='A paediatric specialist since 1991, with the British Fellowship and a master\'s degree in paediatrics, working in Saudi Arabia since 1995. He offers complete child care from birth '
-            'to adolescence: growth follow-up, asthma and chest infections, digestive problems, allergy, vitamin deficiency, bedwetting and short stature.'),
+    'dr-hesham': dict(hl=['Growth, weight and height follow-up', 'Newborn and infant follow-up', 'Cough, allergy, asthma and wheezing', 'Food and skin allergy',
+                          'Short stature and delayed growth', 'Bedwetting', 'Diarrhoea, constipation and recurrent tummy pain', 'Lab tests and follow-up'], years='over 35 years',
+        quals=['MBBCh – Alexandria University (1984)', 'Master of Paediatrics – Alexandria University (1990)', 'British Fellowship in Paediatrics – Royal College, London (2011)'],
+        bio='A paediatrics specialist with over 35 years of experience in child health, holding a master\'s degree in paediatrics from Alexandria University and the British Fellowship. '
+            'He diagnoses and treats acute and chronic illness in children and follows growth, development and nutrition, with a special focus on chest allergy, asthma, short stature and bedwetting.'),
     'dr-zainab': dict(name='Dr. Zainab Ibrahim Helmy', title='Ophthalmology Specialist', years='since 2004',
         hl=['Children\'s eye tests and squint', 'Computerised eye test', 'Retina checks for diabetes and blood pressure', 'Cataract and glaucoma', 'Allergy, dry eye and eyelid inflammation',
             'Corneal inflammation and foreign bodies', 'Eyelid cyst removal'],
