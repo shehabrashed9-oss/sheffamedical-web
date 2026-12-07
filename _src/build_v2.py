@@ -15,7 +15,7 @@ from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
 
-V = build.V + '-v2e'  # bump the suffix when v2.css or v2.js change
+V = build.V + '-v2f'  # bump the suffix when v2.css or v2.js change
 WA_I = '<i class="br" aria-hidden="true">&#xf1d2;</i>'
 BOOK = wa_link('السلام عليكم، أرغب في حجز موعد في مجمع الشفاء.')
 
@@ -120,7 +120,7 @@ def doctors():
 
 def steps():
     st = [('اختر القسم أو الطبيب', 'تصفّح الأقسام والأطباء والباقات وأسعارها قبل زيارتك.'),
-          ('تواصل معنا', f'احجز عبر واتساب <bdi class="n">{WA_TXT}</bdi> أو اتصل على <bdi class="n">{PHONE}</bdi>.'),
+          ('تواصل معنا', f'احجز عبر واتساب <bdi class="n" dir="ltr">{WA_TXT}</bdi> أو اتصل على <bdi class="n" dir="ltr">{PHONE}</bdi>'),
           ('احضر موعدك', 'الطب العام والطوارئ والمختبر والأشعة على مدار 24 ساعة، والعيادات صباحًا ومساءً.')]
     li = ''.join(f'<li><span class="sp-n">الخطوة {i + 1}</span><h3>{E(t)}</h3><p>{p}</p></li>' for i, (t, p) in enumerate(st))
     fl = ''.join(f'<img class="fl f{i}" src="/assets/3d/{n}.webp" alt="" width="160" height="160" loading="lazy">' for i, n in enumerate(['capsule', 'stethoscope', 'heart', 'tube', 'drop']))

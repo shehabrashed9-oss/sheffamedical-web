@@ -169,10 +169,13 @@ i.sar{font-family:SAR;font-style:normal;line-height:1}
 .sp{padding:0 10px}
 .sp-p{position:relative;border-radius:var(--r);background:#3D3F42;color:#fff;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:clamp(60px,10vh,110px) clamp(24px,6vw,90px);isolation:isolate}
 .sp-fl{position:absolute;inset:0;z-index:-1;pointer-events:none}
-.fl{position:absolute;width:120px;height:120px;object-fit:contain;filter:grayscale(.3) hue-rotate(170deg) saturate(1.6) blur(1px);opacity:.55;animation:flt 9s ease-in-out infinite}
-.fl.f0{top:12%;inset-inline-start:6%}.fl.f1{bottom:10%;inset-inline-start:30%;width:150px;height:150px;animation-delay:-3s;filter:grayscale(.3) hue-rotate(170deg) saturate(1.6) blur(4px)}
-.fl.f2{top:8%;inset-inline-end:8%;width:90px;height:90px;animation-delay:-5s}.fl.f3{bottom:14%;inset-inline-end:4%;animation-delay:-2s;filter:grayscale(.3) hue-rotate(170deg) saturate(1.6) blur(3px)}
-.fl.f4{top:46%;inset-inline-start:44%;width:70px;height:70px;animation-delay:-6s;filter:grayscale(.3) hue-rotate(170deg) saturate(1.6) blur(6px)}
+/* floating objects recoloured to the logo palette: sky, grey and green */
+.fl{position:absolute;width:120px;height:120px;object-fit:contain;opacity:.6;animation:flt 9s ease-in-out infinite;filter:grayscale(1) sepia(1) hue-rotate(155deg) saturate(2.6) brightness(1.08) blur(1px)}
+.fl.f0{top:12%;inset-inline-start:6%}
+.fl.f1{bottom:10%;inset-inline-start:30%;width:150px;height:150px;animation-delay:-3s;filter:grayscale(1) brightness(1.15) blur(4px)}
+.fl.f2{top:8%;inset-inline-end:8%;width:90px;height:90px;animation-delay:-5s;filter:grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.2) brightness(.95) blur(1px)}
+.fl.f3{bottom:14%;inset-inline-end:4%;animation-delay:-2s;filter:grayscale(1) sepia(1) hue-rotate(155deg) saturate(2.6) brightness(1.08) blur(3px)}
+.fl.f4{top:46%;inset-inline-start:44%;width:70px;height:70px;animation-delay:-6s;filter:grayscale(1) sepia(1) hue-rotate(55deg) saturate(2.2) brightness(.95) blur(6px)}
 @keyframes flt{0%,100%{translate:0 0;rotate:-6deg}50%{translate:0 -18px;rotate:6deg}}
 .sp-h{position:sticky;top:120px;align-self:start;display:grid;gap:28px;justify-items:start}
 .sp-h h2{font-size:clamp(36px,4.6vw,60px)}
