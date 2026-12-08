@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210u'  # cache-buster for site.css / site.js
+V = '20261210v'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -250,6 +250,24 @@ def clinic_ld():
         'sameAs': [u for _, u, _, _ in SOCIAL],
         'department': [{'@type': 'MedicalClinic', 'name': DEPTS[s]['name'], 'url': f'{SITE}/{s}/'} for s in DEPT_ORDER],
     }
+
+
+SVC_SHOW = 12  # chips shown before "show all"; long lists (the lab has 170+) fold away so the page stays short
+
+
+def svc_chips(names, en=False):
+    """Service chips: the first SVC_SHOW always visible, the rest folded into <details> (still in the HTML for search
+    engines). Lists over 30 also get a filter box that opens the fold and hides chips that do not match."""
+    li = lambda ns: ''.join(f'<li>{E(n)}</li>' for n in ns)
+    if len(names) <= SVC_SHOW + 3:
+        return f'<ul class="svc3">{li(names)}</ul>'
+    more = len(names) - SVC_SHOW
+    lab = (f'Show all {len(names)} services', 'Show fewer', 'Search the services', 'No match. Call us to ask.') if en else           (f'عرض كل الخدمات ({len(names)})', 'عرض أقل', 'ابحث عن خدمة أو تحليل', 'لا توجد نتيجة مطابقة. اتصل بنا للاستفسار.')
+    flt = (f'<label class="svcf"><span class="sr-only">{lab[2]}</span><input type="search" placeholder="{lab[2]}" autocomplete="off"></label>'
+           if len(names) > 30 else '')
+    return (f'<div class="svcw">{flt}<ul class="svc3">{li(names[:SVC_SHOW])}</ul>'
+            f'<details class="svcm"><summary><span class="o">{lab[0]}</span><span class="c">{lab[1]}</span></summary>'
+            f'<ul class="svc3">{li(names[SVC_SHOW:])}</ul></details><p class="svcn" hidden>{lab[3]}</p></div>')
 
 
 def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', prio='0.7', robots=None):
@@ -484,8 +502,7 @@ def services_block(srcs, title='الخدمات', wide_over=10):
     seen = []
     for _, names in out:
         seen += [n for n in names if n not in seen]
-    lis = ''.join(f'<li>{E(n)}</li>' for n in seen)
-    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">ماذا نقدّم</span><h2>{title}</h2></div></div><ul class="svc3">{lis}</ul></div></section>'
+    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">ماذا نقدّم</span><h2>{title}</h2></div></div>{svc_chips(seen)}</div></section>'
 
 
 def price_block(sec, flt=None, mode=None, title=None):

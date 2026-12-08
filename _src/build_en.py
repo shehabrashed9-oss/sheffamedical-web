@@ -364,8 +364,7 @@ def services_block(srcs, title='Services', wide_over=10):
     seen = []
     for _, names in out:
         seen += [n for n in names if n not in seen]
-    h = ''.join(f'<li>{E(n)}</li>' for n in seen)
-    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">What we offer</span><h2>{E(title)}</h2></div></div><ul class="svc3">{h}</ul></div></section>'
+    return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">What we offer</span><h2>{E(title)}</h2></div></div>{build.svc_chips(seen, en=True)}</div></section>'
 
 
 def packages_link(keys=None):
