@@ -283,11 +283,11 @@ def doc_card(d):
     wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} ({dep}) at Al Shifa Medical Complex.')
     q = ' '.join([e['name'], e['title'], dep] + e['hl'])
     n = _yrs(d)
-    yrb = (f'<span class="yrb"><b class="n">{n}{"+" if "over" in e.get("years", "").lower() or "more" in e.get("years", "").lower() else ""}</b>'
+    yrb = (f'<span class="yrb"><b class="n" dir="ltr">{n}{"+" if "over" in e.get("years", "").lower() or "more" in e.get("years", "").lower() else ""}</b>'
            f'<span>years of experience</span></span>') if n else ''
     av = (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
           else f'<span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
-    rows = ([('badge', e['quals'][0])] if e.get('quals') else []) + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
+    rows = [('badge', e['quals'][0] if e.get('quals') else '')] + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
     did = f'dd-{d["slug"]}'
     tt = f'<p class="tt">{E(e["title"])}</p>'
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
@@ -295,7 +295,7 @@ def doc_card(d):
             f'</a>'
             f'<div class="nm"><h3><a href="{url}">{E(e["name"])}</a></h3>{tt}</div>'
             f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">Details{fwd()}</button>'
-            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb}</div>' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb or '<span class="yrb yrb-0" aria-hidden="true"></span>'}</div>' + ''.join((f'<p>{ic(i)}<span>{E(t)}</span></p>' if t else '<p class="ph" aria-hidden="true"></p>') for i, t in rows) +
             f'<a class="more" href="{url}">View full profile{fwd()}</a></div>'
             f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card">{ic("cal")}Book</a></article>')
 

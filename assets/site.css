@@ -1647,3 +1647,25 @@ html[lang="en"] .v2k .rv-r{animation-name:v2k-drift-en}
   html[dir="ltr"] .v2k .hx-sd{justify-items:start;text-align:start}
   html[dir="ltr"] .v2k .hx-st{justify-items:start;text-align:start}
 }
+/* doctor cards: every card has the same rows at the same heights, so the grid lines up */
+.drg{align-items:stretch}
+.drg .drc.wc{display:flex;flex-direction:column}
+.drg .drc.wc h3{min-height:2.9em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+.drg .drc.wc .tt{min-height:3em;line-height:1.5;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.drg .drc.wc .dt{gap:10px}
+.drg .drc.wc .dtop{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0}
+.drg .drc.wc .dtop .dep{display:block;height:32px;line-height:30px;padding:0 10px;border-radius:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.drg .drc.wc .dtop .yrb{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 10px;border-radius:10px;margin:0}
+.drg .drc.wc .yrb b{font-size:24px;font-variant-numeric:tabular-nums}
+.drg .drc.wc .yrb-0{visibility:hidden}
+.drg .drc.wc .dt p{min-height:calc(2em * 1.55)}
+.drg .drc.wc .dt p:last-of-type{min-height:0}
+.drg .drc.wc .dt p span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.drg .drc.wc .dt p.ph{visibility:hidden}
+.drg .drc.wc .bk{margin-top:auto}
+@media (max-width:599px){
+  .drg .drc.wc .dtop .dep{height:28px;line-height:26px;font-size:11px;padding:0 6px}
+  .drg .drc.wc .dtop .yrb{height:38px;gap:5px;padding:0 6px}
+  .drg .drc.wc .yrb b{font-size:18px}
+  .drg .drc.wc .dt{gap:8px}
+}

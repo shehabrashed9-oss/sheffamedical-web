@@ -376,6 +376,9 @@ def doc_av(d, cls='av'):
     return f'<span class="{cls}{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
 
 
+YRB0 = '<span class="yrb yrb-0" aria-hidden="true"></span>'  # keeps the row when a doctor sent no years
+
+
 def doc_card(d):
     """Al-Wasj doctor card: framed square photo with the department and an experience box on it, name and
     «rank | specialty», a details box (first qualification, main focus, days, full-profile link), full-width book button."""
@@ -385,9 +388,9 @@ def doc_card(d):
     wa = wa_link(f'السلام عليكم، أرغب في حجز موعد مع {d["name"]} ({dep}) في مجمع الشفاء.')
     q = ' '.join([d['name'], d['title'], dep] + d['hl'])
     n = _yrs(d)
-    yrb = (f'<span class="yrb"><b class="n">{n}{"+" if "تزيد" in x["years"] or "أكثر" in x["years"] else ""}</b>'
+    yrb = (f'<span class="yrb"><b class="n" dir="ltr">{n}{"+" if "تزيد" in x["years"] or "أكثر" in x["years"] else ""}</b>'
            f'<span>{"أعوام" if 3 <= n <= 10 else "عامًا"} من الخبرة</span></span>') if n else ''
-    rows = ([('badge', x['quals'][0])] if x.get('quals') else []) + [('shield', '، '.join(d['hl'][:2])), ('cal', d['days'])]
+    rows = [('badge', x['quals'][0] if x.get('quals') else '')] + [('shield', '، '.join(d['hl'][:2])), ('cal', d['days'])]
     did = f'dd-{d["slug"]}'
     tt = f'<p class="tt">{E(d["title"])}</p>'  # full title: rank + specialty, e.g. «أخصائي الباطنة», «طبيب عام»
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
@@ -395,7 +398,7 @@ def doc_card(d):
             f'</a>'
             f'<div class="nm"><h3><a href="{url}">{E(d["name"])}</a></h3>{tt}</div>'
             f'<button type="button" class="dtg" aria-expanded="false" aria-controls="{did}">التفاصيل{ic("left")}</button>'
-            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb}</div>' + ''.join(f'<p>{ic(i)}<span>{E(t)}</span></p>' for i, t in rows) +
+            f'<div class="dt" id="{did}"><div class="dtop"><span class="dep">{E(dep)}</span>{yrb or YRB0}</div>' + ''.join((f'<p>{ic(i)}<span>{E(t)}</span></p>' if t else '<p class="ph" aria-hidden="true"></p>') for i, t in rows) +
             f'<a class="more" href="{url}">عرض الملف الكامل{ic("left")}</a></div>'
             f'<a class="btn bk" href="{wa}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="doctor_card" data-book data-dept="{d["dept"]}" data-doc="{E(d["name"])}">{ic("cal")}احجز موعدك</a></article>')
 
