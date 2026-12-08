@@ -142,5 +142,11 @@ var tabs=$all(document,'.tl-t');
 function mark(k){tabs.forEach(function(a){if(a.getAttribute('data-tool')===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting)mark(en.target.id)})},{rootMargin:'-40% 0px -55% 0px'});
  $all(document,'.tpane').forEach(function(p){io.observe(p)})}
-document.addEventListener('click',function(e){var a=e.target.closest('[data-go-tool]');if(a){var p=document.getElementById(a.getAttribute('data-go-tool'));if(p){e.preventDefault();p.scrollIntoView({behavior:'smooth'});var fm=p.querySelector('form');var src=a.closest('.tpane').querySelector('form');['w','h'].forEach(function(nm){if(fm.elements[nm]&&src.elements[nm])fm.elements[nm].value=src.elements[nm].value});run(fm)}}});
+// cards start closed; tapping a card's header opens it, and a tab or a #link opens its card
+function setOpen(p,on){var b=p.querySelector('.tp-b'),d=p.querySelector('.tp-body');if(!b||!d)return;b.setAttribute('aria-expanded',on?'true':'false');d.hidden=!on;p.classList.toggle('open',on)}
+var panes=$all(document,'.tpane'),hash=location.hash.slice(1);
+panes.forEach(function(p){setOpen(p,p.id===hash);var b=p.querySelector('.tp-b');if(b)b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';setOpen(p,on);if(on){var i=p.querySelector('input,select');if(i&&matchMedia('(hover:hover)').matches)i.focus({preventScroll:true})}})});
+tabs.forEach(function(a){a.addEventListener('click',function(){var p=document.getElementById(a.getAttribute('data-tool'));if(p)setOpen(p,true)})});
+window.addEventListener('hashchange',function(){var p=document.getElementById(location.hash.slice(1));if(p&&p.classList.contains('tpane'))setOpen(p,true)});
+document.addEventListener('click',function(e){var a=e.target.closest('[data-go-tool]');if(a){var p=document.getElementById(a.getAttribute('data-go-tool'));if(p){e.preventDefault();setOpen(p,true);p.scrollIntoView({behavior:'smooth'});var fm=p.querySelector('form');var src=a.closest('.tpane').querySelector('form');['w','h'].forEach(function(nm){if(fm.elements[nm]&&src.elements[nm])fm.elements[nm].value=src.elements[nm].value});run(fm)}}});
 })();

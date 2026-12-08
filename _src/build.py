@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210s'  # cache-buster for site.css / site.js
+V = '20261210t'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -1077,10 +1077,11 @@ def build_tools():
     panes = ''
     for k, i, t, h, lead in TOOLS:
         panes += (f'<section class="card tpane" id="{k}" aria-labelledby="h-{k}"><div class="tp-h"><span class="ic">{ic(i)}</span><div>'
-                  f'<h2 id="h-{k}">{h}</h2><p>{lead}</p></div></div>'
+                  f'<h2 id="h-{k}"><button class="tp-b" type="button" aria-expanded="true" aria-controls="b-{k}">{h}</button></h2>'
+                  f'<p>{lead}</p></div><span class="tp-chev" aria-hidden="true"></span></div><div class="tp-body" id="b-{k}">'
                   f'<form class="cf" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
                   f'<p class="cf-err" role="alert"></p><button class="btn pri" type="submit">احسب</button></form>'
-                  f'<div class="cf-out" aria-live="polite" hidden></div></section>')
+                  f'<div class="cf-out" aria-live="polite" hidden></div></div></section>')
     body = page_head('الحاسبات الطبية', 'حاسبات بسيطة تساعدك على متابعة صحتك: موعد الولادة، والتبويض، والوزن الصحي، والماء، والسعرات، والنوم، وخطر السكري.',
                      btns=False, visual=visual(icon='lab'), kick='أدوات مجانية')
     body += (f'<section class="sec" style="padding-top:8px"><div class="wrap"><nav class="tl-nav" aria-label="الحاسبات">{tabs}</nav>'

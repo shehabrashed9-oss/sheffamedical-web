@@ -1055,7 +1055,17 @@ html.menu-open,html.menu-open body{overflow-anchor:none}
 .tgrid{display:grid;gap:18px}
 @media (min-width:1000px){.tgrid{grid-template-columns:1fr 1fr;align-items:start}}
 .tpane{padding:22px;scroll-margin-top:calc(var(--hdh,80px) + 70px)}
-.tp-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.tp-h{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;position:relative}
+.tp-b{all:unset;cursor:pointer;color:inherit;font:inherit}
+.tp-b::after{content:"";position:absolute;inset:-8px}
+.tp-b:focus-visible{outline:none}
+.tp-h:has(.tp-b:focus-visible){outline:2px solid var(--skyt);outline-offset:6px;border-radius:12px}
+.tp-chev{flex:none;align-self:center;width:34px;height:34px;border-radius:50%;background:var(--ice);position:relative;margin-inline-start:auto;transition:transform .25s cubic-bezier(.23,1,.32,1)}
+.tp-chev::before{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border:solid var(--skyt);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.tpane:not(.open) .tp-h:has(.tp-b[aria-expanded="false"]){margin-bottom:0}
+.tpane.open .tp-chev{transform:rotate(180deg)}
+.tpane:has(.tp-b[aria-expanded="false"]){padding-block:18px}
+html[data-theme="dark"] .tp-chev{background:#123049}
 .tp-h .ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--ice);color:var(--skyt);flex:none;font-size:22px}
 .tp-h h2{font-size:19px;font-weight:800;line-height:1.4}
 .tp-h p{color:var(--mut);font-size:14.5px}
