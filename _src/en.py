@@ -417,10 +417,14 @@ DOCTORS_EN = {
         bio='A dermatology specialist who treats skin and hair problems. She offers laser hair removal, Botox and fillers, skin glow and peeling sessions, '
             'carbon laser, hair PRP and cryotherapy.',
         days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
-    'dr-maryam': dict(name='Dr. Maryam Abdel-Ghaffar Abou El-Nour', short='Dr. Maryam Abdel-Ghaffar', title='Dentist',
-        hl=['Dental check-up', 'Cosmetic fillings', 'Root canal treatment', 'Scaling', 'Dental X-rays'],
-        bio='A dentist offering check-ups, cosmetic fillings and root canal treatment, scaling and polishing, extractions, dental abscess drainage '
-            'and dental X-rays, as well as treatment of children\'s teeth.',
+    'dr-maryam': dict(name='Dr. Maryam Abdel-Ghaffar Mohamed', short='Dr. Maryam Abdel-Ghaffar', title='Senior Endodontics Specialist', years='10 years',
+        hl=['Root canal treatment and filling', 'Root canal retreatment', 'Cosmetic fillings', 'Chronic tooth inflammation', 'Teeth with immature roots', 'Root canals in baby teeth'],
+        quals=['PhD in Endodontics and Endodontic Surgery', 'Master of Endodontics'],
+        exp=['Lecturer, Endodontics Department and clinics, Faculty of Dentistry, Al-Azhar University', 'Assistant lecturer, Endodontics Department and clinics, Faculty of Dentistry, Al-Azhar University',
+             'Teaching assistant, Endodontics Department and clinics, Faculty of Dentistry'],
+        bio='A senior dental specialist with a PhD and a master\'s degree in endodontics, who taught in the Endodontics Department at the Faculty of Dentistry, Al-Azhar University. '
+            'She offers cosmetic fillings, root canal treatment for all teeth, assessment and retreatment of root canals, care for chronic tooth inflammation, '
+            'revitalisation of teeth with immature roots, and root canals in baby teeth.',
         days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
 }
 
