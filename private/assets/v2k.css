@@ -456,6 +456,8 @@ html:not(.drs-on) .v2k .drs-t{transform:none}
 [data-theme="dark"] .v2k .nv-tp .nv-lang,[data-theme="dark"] .v2k .nv-tp .nv-th{background:#E4E9ED;color:#0E1620}
 [data-theme="dark"] .v2k .nv-tp .nv-lang>*{color:#4A5866}
 [data-theme="dark"] .v2k .nv-tp .nv-lang [aria-current]{background:#fff;color:#0E1620}
+.v2k .wv-h{z-index:-1;opacity:calc(1 - var(--d) * 1.5)}
+[data-theme="dark"] .v2k .wv-h{opacity:calc(.55 - var(--d))}
 /* ---- chat assistant (assets/chat.js) restyled for this layout: black pill launcher, soft white panel, grey bubbles, pill chips ---- */
 .cb-launch{left:24px;bottom:24px;height:54px;padding:0 8px 0 20px;padding-inline:8px 20px;gap:12px;background:#0E1620;font-family:TJ,system-ui,sans-serif;font-weight:500;font-size:15px;
   box-shadow:0 16px 40px -14px rgba(11,42,66,.55);transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,background .3s}
