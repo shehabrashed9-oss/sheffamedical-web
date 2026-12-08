@@ -76,7 +76,7 @@ DEPTS = {
     'pediatrics': dict(
         name='Paediatrics',
         h1='Paediatrician in Yanbu',
-        title='Paediatrician in Yanbu – Mornings, Evenings and 24-Hour Emergency Sat–Thu | Al Shifa Medical Complex',
+        title='Paediatrician in Yanbu – Mornings, Evenings and 24-Hour Emergency | Al Shifa Medical Complex',
         meta='The paediatrics clinic at Al Shifa Medical Complex in Yanbu examines and follows up children and treats infections and breathing and stomach illnesses.',
         desc='The paediatrics clinic examines and follows up children and treats infections and respiratory and digestive illnesses, with nebuliser sessions, children\'s lab tests and ear piercing.',
         blurb='Check-ups, follow-up and treatment of infections and breathing problems in children.',

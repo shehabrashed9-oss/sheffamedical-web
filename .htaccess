@@ -1,6 +1,14 @@
 DirectoryIndex index.html
 Options -Indexes
 ErrorDocument 404 /404.html
+# reports, booking, beauty and the old private links stay closed after launch
+RedirectMatch 403 ^/(report|book|beauty|lz-91165e25|s-wva0occt3787n5)(/.*)?$
+# one address only: www goes to the main domain
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\.sheffamedical\.com$ [NC]
+  RewriteRule ^ https://sheffamedical.com%{REQUEST_URI} [R=301,L]
+</IfModule>
 RedirectMatch 404 ^/_src(/|$)
 # internal notes, never public (also kept out of git by .gitignore)
 RedirectMatch 404 ^/audit(/|$)
@@ -43,6 +51,10 @@ AddType image/webp .webp
 
 # old coming-soon pages left in the repository: keep them out of search results
 <IfModule mod_headers.c>
+  # pages are rebuilt often: browsers must check for a new copy every time
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
   <FilesMatch "^(desktop|mobile)\.html$">
     Header set X-Robots-Tag "noindex"
   </FilesMatch>

@@ -246,6 +246,7 @@ def clinic_ld():
         'openingHoursSpecification': [
             {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], 'opens': '00:00', 'closes': '23:59'},
             {'@type': 'OpeningHoursSpecification', 'dayOfWeek': 'Friday', 'opens': '16:00', 'closes': '23:59'}],
+        'hasMap': MAPS,
         'sameAs': [u for _, u, _, _ in SOCIAL],
         'department': [{'@type': 'MedicalClinic', 'name': DEPTS[s]['name'], 'url': f'{SITE}/{s}/'} for s in DEPT_ORDER],
     }
@@ -254,7 +255,10 @@ def clinic_ld():
 def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', prio='0.7', robots=None):
     if len(title) > 62:
         title = (title.replace(' | مجمع الشفاء الكامل الطبي – ينبع', ' | مجمع الشفاء – ينبع')
-                 .replace(' | مجمع الشفاء الكامل الطبي', ' | مجمع الشفاء').replace(' | مجمع الشفاء الطبي', ' | مجمع الشفاء'))
+                 .replace(' | مجمع الشفاء الكامل الطبي', ' | مجمع الشفاء').replace(' | مجمع الشفاء الطبي', ' | مجمع الشفاء')
+                 .replace(' – مجمع الشفاء في ينبع', ' | مجمع الشفاء'))
+    if len(title) > 65 and title.endswith(' | مجمع الشفاء'):  # Google cuts titles past ~65 characters
+        title = title[:-len(' | مجمع الشفاء')]
     graph = [clinic_ld()] if url in ('/', '/about/', '/contact/') else []
     graph.append({'@type': 'WebPage', '@id': SITE + url, 'url': SITE + url, 'name': title, 'description': desc, 'inLanguage': 'ar',
                   'isPartOf': {'@type': 'WebSite', 'name': 'مجمع الشفاء الكامل الطبي العام', 'url': SITE + '/'}, 'publisher': {'@id': ORG_ID}})
@@ -878,7 +882,7 @@ def build_about():
 </div></div></section>
 <section class="sec"><div class="wrap"><div class="st"><div><span class="kick">الأقسام</span><h2>أقسام المجمع</h2></div></div>{dept_grid()}</div></section>'''
     body += booking()
-    page('/about/', 'عن مجمع الشفاء الكامل الطبي العام في ينبع', 'مجمع الشفاء الكامل الطبي العام في ينبع، شارع عمر بن الخطاب: طب عام وطوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس، و13 قسمًا وعيادة. نقبل التأمين الطبي والتقسيط عبر تابي وتمارا.',
+    page('/about/', 'عن مجمع الشفاء الكامل الطبي العام في ينبع', 'مجمع الشفاء الكامل الطبي العام في ينبع، شارع عمر بن الخطاب: طوارئ ومختبر وأشعة 24 ساعة من السبت إلى الخميس، و13 قسمًا. نقبل التأمين الطبي والتقسيط عبر تابي وتمارا.',
          body, crumbs=[('/', 'الرئيسية'), ('/about/', 'من نحن')], prio='0.6')
 
 
@@ -1184,7 +1188,7 @@ def build_sitemap():
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += ''.join(f'<url><loc>{SITE}{u}</loc><lastmod>{today}</lastmod><priority>{p}</priority></url>\n' for u, p in urls)
     (ROOT / 'sitemap.xml').write_text(xml + '</urlset>\n', encoding='utf-8')
-    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /book/admin/\nDisallow: /idara/\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf-8')
+    (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

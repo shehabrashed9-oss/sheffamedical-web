@@ -157,6 +157,10 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
     ar = ar_path(url)
     if len(title) > 65:
         title = title.replace(' | Al Shifa Medical Complex – Yanbu', ' | Al Shifa Yanbu').replace(' | Al Shifa Medical Complex', ' | Al Shifa Yanbu')
+        title = title.replace(' – Al Shifa Medical Complex in Yanbu', ' | Al Shifa Yanbu')
+    for a, b in ((' | Al Shifa Yanbu', ' | Al Shifa'), (' | Al Shifa', '')):
+        if len(title) > 65 and title.endswith(a):  # Google cuts titles past ~65 characters
+            title = title[:-len(a)] + b
     graph = [clinic_ld()] if clinic else []
     graph.append({'@type': 'WebPage', '@id': SITE + url, 'url': SITE + url, 'name': title, 'description': desc, 'inLanguage': 'en',
                   'isPartOf': {'@type': 'WebSite', 'name': en.NAME, 'url': SITE + '/en/'}, 'publisher': {'@id': ORG_ID}})
