@@ -475,3 +475,6 @@ html[data-theme="dark"] .cb-launch::after{box-shadow:0 0 0 2px #E9EEF2}
 .nv-tp .nv-th span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [data-theme="dark"] .nv-tp .nv-lang,[data-theme="dark"] .nv-tp .nv-th{background:#E4E9ED;color:#0E1620}
 [data-theme="dark"] .nv-tp .nv-lang>*{color:#4A5866}[data-theme="dark"] .nv-tp .nv-lang [aria-current]{background:#fff;color:#0E1620}
+/* the closing section's living wave, also at the foot of the hero; the dark building layer covers it as the hero darkens */
+.wv-h{z-index:-1;opacity:calc(1 - var(--d) * 1.5)}
+[data-theme="dark"] .wv-h{opacity:calc(.55 - var(--d))}

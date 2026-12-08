@@ -391,7 +391,7 @@ def v2_hero():
     ins = ''.join(f'<li><img src="/assets/insurers/{f}?v={V}" alt="{E(n)}" width="96" height="40" loading="lazy"></li>' for f, n in li)
     ins += ''.join(f'<li aria-hidden="true"><img src="/assets/insurers/{f}?v={V}" alt="" width="96" height="40" loading="lazy"></li>' for f, n in li)
     return f"""<section class="hx" data-hero aria-labelledby="h1"><div class="hx-p">
-<div class="hx-bg" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="/packages/img/building-dusk-s.webp"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy" decoding="async"></picture></div>
+<div class="wv wv-h" data-scale=".7" aria-hidden="true"></div><div class="hx-bg" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="/packages/img/building-dusk-s.webp"><img src="/packages/img/building-dusk.webp" alt="" width="900" height="1612" loading="lazy" decoding="async"></picture></div>
 <h1 id="h1">Complete <em>medical care</em><br>in one place in Yanbu</h1>
 <div class="hx-g">
 <div class="hx-st"><span class="hx-ic" aria-hidden="true">{ic("clock")}</span><b class="n">24</b><span>hours</span><small>Saturday – Thursday · general practice, emergency, laboratory and radiology</small></div>
