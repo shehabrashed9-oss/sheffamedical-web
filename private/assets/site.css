@@ -1250,19 +1250,21 @@ main .card,.pk,.book>*{min-width:0;overflow-wrap:anywhere}
 .svc3 li{font-size:14px;line-height:1.45;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px}
 @media (max-width:599px){.svc3{gap:6px}.svc3 li{font-size:13px;padding:5px 11px}}
 [data-theme="dark"] .svc3 li{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
-/* long service lists: first chips visible, the rest folded behind "show all"; optional filter box */
-.svcw{display:grid;gap:10px}
-.svcf{display:block}.svcf input{width:100%;max-width:420px;font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
-.svcf input:focus-visible{outline:2px solid var(--skyt);outline-offset:2px}
-.svcm summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--skyt)}
+/* long service lists: closed behind one full-width arrow bar; filter box inside */
+.svcm{border:1px solid var(--line);border-radius:16px;background:#fff}
+.svcm summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;font-size:16px;font-weight:700;color:var(--ink)}
 .svcm summary::-webkit-details-marker{display:none}
-.svcm summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+.svcm summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--skyt);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s ease}
 .svcm[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.svcm summary:focus-visible{outline:2px solid var(--skyt);outline-offset:2px;border-radius:16px}
 .svcm .c,.svcm[open] .o{display:none}.svcm[open] .c{display:inline}
-.svcm[open]>.svc3{margin-top:2px}
-.svcw.f .svcm summary{display:none}
+.svcw{display:grid;gap:12px;padding:0 14px 16px}
+.svcf{display:block}.svcf input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg,#f4f8fc);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
+.svcf input:focus-visible{outline:2px solid var(--skyt);outline-offset:2px}
 .svcw .svc3 li[hidden]{display:none}
+.svcw .svc3{max-height:55vh;overflow-y:auto;overscroll-behavior:contain;padding:2px}
 .svcn{margin:0;font-size:14px;color:var(--ink2)}
+[data-theme="dark"] .svcm{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
 [data-theme="dark"] .svcf input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
 
 /* compact FAQ: two columns on wide screens, tighter rows */

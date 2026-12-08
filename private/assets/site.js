@@ -456,14 +456,11 @@ document.addEventListener('click',function(e){
 /* service chips filter: typing opens the folded list and hides chips that do not match */
 document.querySelectorAll('.svcw').forEach(function(w){
   var i=w.querySelector('.svcf input');if(!i)return;
-  var d=w.querySelector('.svcm'),n=w.querySelector('.svcn'),lis=w.querySelectorAll('.svc3 li');
+  var n=w.querySelector('.svcn'),lis=w.querySelectorAll('.svc3 li');
   var norm=function(t){return t.toLowerCase().replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')};
   i.addEventListener('input',function(){
     var q=norm(i.value.trim()),hit=0;
-    if(q&&d)d.open=true;
-    w.classList.toggle('f',!!q);
     lis.forEach(function(li){var ok=!q||norm(li.textContent).indexOf(q)>-1;li.hidden=!ok;if(ok)hit++});
-    if(!q&&d)d.open=false;
     n.hidden=!(q&&!hit);
   });
 });
