@@ -382,7 +382,7 @@ DOCTORS_EN = {
         bio='A general practitioner at Al Shifa Medical Complex in Yanbu, part of the 24-hour service from Saturday to Thursday. She sees general and urgent cases for adults and children, '
             'and offers examination, nebuliser sessions, injections and IV fluids, and ECG.',
         days='Every day of the week (shifts)', hours='Day and night shifts'),
-    'dr-yahia': dict(name='Dr. Yahia Zakaria Zaki', short='Dr. Yahia Zakaria', title='Internal Medicine Specialist',
+    'dr-yahia': dict(name='Dr. Yahia Zakaria Mehrez', short='Dr. Yahia Zakaria', title='Internal Medicine Specialist',
         hl=['Diabetes and blood pressure follow-up', 'Thyroid and cholesterol', 'H. pylori', 'ECG', 'Abdominal ultrasound'],
         bio='An internal medicine specialist who follows up patients with diabetes, high blood pressure, thyroid conditions and cholesterol, '
             'and diagnoses digestive diseases and H. pylori, with ECG, lab tests and ultrasound inside the complex.',
@@ -445,10 +445,20 @@ _DOC_EN_UPD = {
                'Diploma in Infection Control in Healthcare Facilities, Tanta University'],
         bio='A general practitioner with 18 years of experience in public health and infection control. She sees general and urgent cases for adults and children in the 24-hour service (Saturday to Thursday), '
             'follows respiratory, infectious and chronic diseases, and offers full and periodic check-ups for early detection.'),
-    'dr-yahia': dict(hl=['Type 1 and type 2 diabetes', 'Blood pressure', 'Thyroid and pancreas', 'Anaemia', 'Digestive diseases', 'Heart and blood vessels'], years='13 years',
-        quals=['Bachelor of Medicine and Surgery, Ain Shams University', 'Master of Internal Medicine, Faculty of Medicine, Ain Shams University'],
-        bio='An internal medicine doctor with 13 years of experience and a master\'s degree in internal medicine from Ain Shams University. He follows diabetes, blood pressure, '
-            'thyroid problems, anaemia, digestive and heart conditions with a treatment plan suited to each patient.'),
+    'dr-yahia': dict(hl=['Diabetes and blood pressure', 'Liver and kidney disease', 'Gastritis and H. pylori', 'Reflux and irritable bowel', 'Anaemia and vitamin deficiency', 'Thyroid and weight'], years='13 years',
+        quals=['Bachelor of Medicine and Surgery, Faculty of Medicine, Ain Shams University', 'Master of Internal Medicine, Faculty of Medicine, Ain Shams University'],
+        exp=['Intern for one year, El-Demerdash Hospitals, Ain Shams University', 'General practitioner for one year, Egyptian Ministry of Health units',
+             'Internal medicine resident, Ahmed Maher Teaching Hospital, Cairo (4 years)', 'Internal medicine specialist, Egyptian Ministry of Health hospitals (2017 – 2024)'],
+        courses=['Basic Life Support', 'Advanced Cardiac Life Support', 'Management of poisoning'],
+        bio='An internal medicine specialist with 13 years of experience and a master\'s degree in internal medicine from Ain Shams University. He follows chronic conditions such as diabetes, '
+            'blood pressure, liver and kidney disease, treats digestive problems such as gastritis, H. pylori, reflux and irritable bowel, as well as anaemia and vitamin deficiency, '
+            'and follows thyroid and weight problems, with lab tests and ultrasound on site.'),
+    'dr-ahmed': dict(hl=['Urgent cases', 'Wound stitching and sutures', 'Chronic disease follow-up', 'Renal colic', 'Gastroenteritis'], years='over 18 years',
+        quals=['Bachelor of Medicine and Surgery (2007)', 'First part of the master\'s degree, Ain Shams University'],
+        exp=['ICU resident, Erfan Hospital, Yanbu (about 3 years)', 'General practitioner at Al Shifa Medical Complex for 9 years', 'Company doctor, Fuchs (2020)'],
+        courses=['Basic Life Support (BLS)', 'Advanced Life Support (ALS)'],
+        bio='A general practitioner with over 18 years of experience, who graduated in medicine and surgery in 2007 and has worked in hospitals and medical centres in Yanbu for 12 years, '
+            '9 of them at Al Shifa. He sees urgent cases, stitches wounds, follows chronic diseases, and treats acute renal colic and gastroenteritis.'),
     'dr-hesham': dict(hl=['Growth, weight and height follow-up', 'Newborn and infant follow-up', 'Cough, allergy, asthma and wheezing', 'Food and skin allergy',
                           'Short stature and delayed growth', 'Bedwetting', 'Diarrhoea, constipation and recurrent tummy pain', 'Lab tests and follow-up'], years='over 35 years',
         quals=['MBBCh – Alexandria University (1984)', 'Master of Paediatrics – Alexandria University (1990)', 'British Fellowship in Paediatrics – Royal College, London (2011)'],
