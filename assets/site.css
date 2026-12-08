@@ -1679,3 +1679,6 @@ html[lang="en"] .v2k .rv-r{animation-name:v2k-drift-en}
   .drg .drc.wc .yrb b{font-size:18px}
   .drg .drc.wc .dt{gap:8px}
 }
+
+/* English price lists: the lab item code sits at the row end, aligned to the reading side */
+html[lang=en] .pkm details li bdi{text-align:right}

@@ -3,7 +3,8 @@
 (no new services, prices or claims). Pure data: build.py imports EN_URLS from here, so this
 module must never import build.
 """
-from content import DEPT_ORDER, DOCTORS
+from content import DEPT_ORDER, DOCTORS, PKG as _PKG, SERVICES as _SERVICES
+from articles import ARTICLES as _ARTICLES
 
 NAME = 'Al Shifa Medical Complex'
 NAME_AR = 'مجمع الشفاء الكامل الطبي العام'
@@ -435,7 +436,12 @@ REVIEW_WHEN = {'قبل 4 أشهر': '4 months ago', 'قبل 5 أشهر': '5 mont
 # ---------------------------------------------------------------- Arabic paths that have an English page (/en + path)
 EN_URLS = (['/', '/about/', '/contact/', '/insurance/', '/faq/', '/departments/', '/doctors/', '/e-services/']
            + [f'/{s}/' for s in DEPT_ORDER]
-           + [f'/doctors/{d[0]}/' for d in DOCTORS])
+           + [f'/doctors/{d[0]}/' for d in DOCTORS]
+           # every other Arabic page has an English twin too (en_packages, en_services, en_articles, en_pages)
+           + ['/offers/', '/packages/', '/articles/', '/tools/', '/corporate/', '/careers/', '/feedback/']
+           + [f'/packages/{k}/' for k in _PKG]
+           + [f'/{s}/' for s in _SERVICES]
+           + [f'/articles/{a["slug"]}/' for a in _ARTICLES])
 
 
 # ---------------------------------------------------------------- doctors: updates from each doctor's own form (Dec 2026)

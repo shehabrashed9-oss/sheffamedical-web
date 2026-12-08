@@ -52,10 +52,12 @@ def ar_path(url):
 
 
 # v2 nav (English): same markup as build.header() / build_v2.nav(), English labels, LTR. Styles: assets/v2k.css.
-V2_MAIN = [('/en/about/', 'About us'), ('/en/departments/', 'Departments'), ('/en/doctors/', 'Doctors'),
+# same links and order as the Arabic nav (build.header main + build_v2.MORE)
+V2_MAIN = [('/en/departments/', 'Departments'), ('/en/doctors/', 'Doctors'), ('/en/offers/', 'Offers'), ('/en/packages/', 'Packages & prices'),
            ('/en/insurance/', 'Insurance'), ('/en/contact/', 'Contact us')]
-V2_MORE = [('/en/e-services/', 'E-services'), ('/en/labor-checks/', 'Worker & residency checks'), ('/en/faq/', 'FAQ'),
-           ('/packages/', 'Packages & prices (Arabic)'), ('/offers/', 'Offers (Arabic)')]
+V2_MORE = [('/en/about/', 'About us'), ('/en/corporate/', 'Corporate services'), ('/en/labor-checks/', 'Worker & licence checks'),
+           ('/en/e-services/', 'E-services'), ('/en/tools/', 'Medical calculators'), ('/en/articles/', 'Medical articles'),
+           ('/en/faq/', 'FAQ'), ('/en/careers/', 'Careers'), ('/en/feedback/', 'Complaints & suggestions')]
 
 
 def v2_arrow():
@@ -95,7 +97,7 @@ def footer():
 <div><img src="/assets/logo.svg" alt="{en.NAME}" width="120" height="50" loading="lazy"><p>{en.NAME}<br>{E(en.ADDRESS)}</p><div class="fo-cb"><span>A healthcare facility accredited by</span><img src="/assets/brands/cbahi.webp" alt="Saudi Central Board for Accreditation of Healthcare Institutions (CBAHI)" width="208" height="70" loading="lazy" decoding="async"></div><div class="fo-s">{soc}</div></div>
 <div><b>Contact</b><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a><a href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer">WhatsApp <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">Location on the map</a></div>
 <div><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></div>
-<div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/packages/" hreflang="ar">Packages &amp; prices (Arabic)</a></div>
+<div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/en/packages/">Packages &amp; prices</a><a href="/en/offers/">Offers</a><a href="/en/tools/">Medical calculators</a><a href="/en/articles/">Medical articles</a><a href="/en/corporate/">Corporate services</a><a href="/en/feedback/">Complaints &amp; suggestions</a><a href="/en/careers/">Careers</a></div>
 </div><p class="wrap fo-c">© {en.NAME}</p></footer></div>
 <nav class="dock" aria-label="Quick contact"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false">{WA_ICON}<span>Book on WhatsApp</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="Call {PHONE}">{ic("phone")}<span>Call</span></a></nav>
@@ -104,7 +106,7 @@ def footer():
 
 def wa_fab():
     opts = ''.join(f'<a href="{wa_link(m)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="fab:{E(l)}">{ic(k)}<span>{E(l)}</span>{fwd("go")}</a>' for l, k, m in WA_MENU)
-    opts += f'<a href="/packages/" hreflang="ar">{ic("file")}<span>Packages & prices (Arabic)</span>{fwd("go")}</a>'
+    opts += f'<a href="/en/packages/">{ic("file")}<span>Packages & prices</span>{fwd("go")}</a>'
     return f'''<div class="fab">
 <div class="fab-panel" id="fab-panel" role="dialog" aria-label="Contact us on WhatsApp" hidden>
 <div class="fab-hd">{WA_ICON}<div><b>Welcome to Al Shifa Medical Complex</b><span>Choose a service to open a ready WhatsApp message</span></div>
@@ -363,9 +365,9 @@ def services_block(srcs, title='Services', wide_over=10):
 
 
 def packages_link(keys=None):
-    href = f'/packages/{keys[0]}/' if keys and len(keys) == 1 else '/packages/'
-    return (f'<section class="sec" style="padding-top:0"><div class="wrap"><a class="card dc" style="min-height:0;flex-direction:row;align-items:center" href="{href}" hreflang="ar">'
-            f'<span class="ic">{ic("file")}</span><b>Packages & prices (Arabic)</b></a></div></section>')
+    href = f'/en/packages/{keys[0]}/' if keys and len(keys) == 1 else '/en/packages/'
+    return (f'<section class="sec" style="padding-top:0"><div class="wrap"><a class="card dc" style="min-height:0;flex-direction:row;align-items:center" href="{href}">'
+            f'<span class="ic">{ic("file")}</span><b>Packages & prices</b></a></div></section>')
 
 
 # ---------------------------------------------------------------- pages
@@ -481,7 +483,11 @@ def build_home():
     then v2 reviews, FAQ, booking form, contact cards with the click-to-load map, and the closing waves."""
     docs = list(DOC.values())
     k = lambda h: f'<div class="v2k">{h}</div>'
-    pk = packages_link()
+    import en_packages, en_articles, content
+    pk = (f'<section class="sec"><div class="wrap">{sec_head("Offers and packages", "Packages with clear prices", "Lab, gynaecology, eye, dental, skin and laser packages at the approved price, each with its code.", ("/en/packages/", "All packages and prices"))}'
+          f'{rail(en_packages.pkg_cards(list(content.PKG)), "Packages")}</div></section>')
+    arts = (f'<section class="sec"><div class="wrap">{sec_head("Medical articles", "Read before your visit", "", ("/en/articles/", "All articles"))}'
+            f'<ol class="artl">{en_articles.art_list(en_articles.ARTICLES_EN[:4])}</ol></div></section>')
     dr = (f'<section class="sec"><div class="wrap">{sec_head("Our medical team", "Our doctors", "", ("/en/doctors/", "All doctors"))}'
           f'{rail("".join(doc_card(d) for d in docs), "Our doctors")}</div></section>')
     ins = f'''<section class="sec"><div class="wrap"><div class="ins">
@@ -497,7 +503,7 @@ def build_home():
     vfaq, vld = v2_faq()
     page('/en/', 'Al Shifa Medical Complex – Medical Centre and Emergency in Yanbu',
          'Al Shifa Medical Complex in Yanbu: general practice, emergency, lab and radiology 24 hours Sat–Thu, Friday from 4 pm, and specialist clinics. Call 014 322 5499.',
-         k(v2_hero()) + k(v2_services()) + pk + dr + ins + k(v2_reviews()) + k(vfaq) + k(v2_booking()) + k(v2_contact()) + k(v2_cta()),
+         k(v2_hero()) + k(v2_services()) + pk + dr + ins + arts + k(v2_reviews()) + k(vfaq) + k(v2_booking()) + k(v2_contact()) + k(v2_cta()),
          ld=vld, clinic=True)
 
 
@@ -525,8 +531,12 @@ def build_dept(s):
     if a['extra']:
         _, dep, groups = a['extra'][:3]
         body += services_block([(dep, groups, a['extra'][3] if len(a['extra']) > 3 else None)], title=d['extra_title'])
-    if a['pkgs']:
-        body += packages_link(a['pkgs'])
+    import en_services, en_packages
+    body += en_services.sub_links(s)
+    for k in a['pkgs'][:1]:
+        body += en_packages.price_block(k)
+    if len(a['pkgs']) > 1:
+        body += f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">Packages</span><h2>Department packages</h2></div></div>{en_packages.pkg_grid(a["pkgs"])}</div></section>'
     if docs:
         body += f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">Doctors</span><h2>{E(d["name"])} doctors</h2></div></div>{doc_grid(docs)}</div></section>'
     faq, fld = faq_block(en.dept_faq(s) + [en.FAQ_INS, en.FAQ_WHERE])
@@ -582,6 +592,10 @@ def build_doctors():
 <a class="btn pri" style="margin-top:14px;width:100%" href="#book">{ic("cal")}Book with {E(e["short"])}</a></div></div></div></div></section>'''
         others = [x for x in DOC.values() if x['dept'] == d['dept'] and x['slug'] != d['slug']]
         more = f'<section class="sec"><div class="wrap"><div class="st"><div><h2>Other doctors in this department</h2></div></div>{doc_grid(others)}</div></section>' if others else ''
+        import en_articles  # same "articles in the specialty" section as the Arabic profile
+        mine = [a for a in en_articles.ARTICLES_EN if a['doc'] == d['slug']]
+        if mine:
+            more = f'<section class="sec"><div class="wrap">{sec_head("Medical articles", "Articles in this specialty", "", ("/en/articles/", "All articles"))}<div class="grid arts">{"".join(en_articles.art_card(a) for a in mine)}</div></div></section>' + more
         ld = [{'@type': 'Physician', 'name': e['name'], 'alternateName': d['name'], 'description': e['bio'], 'url': f'{SITE}/en/doctors/{d["slug"]}/',
                'telephone': PHONE_TEL, 'jobTitle': e['title'], 'worksFor': {'@id': ORG_ID}, 'address': clinic_ld()['address'], 'knowsAbout': e['hl']}]
         if d['x'].get('photo'):
@@ -707,6 +721,10 @@ def main():
     build_insurance()
     build_portal()
     build_faq()
+    import en_services, en_articles, en_packages, en_pages
+    for m in (en_packages, en_services, en_articles, en_pages):
+        # the modules import build_en by name, a second copy when this file runs as __main__: record their URLs here
+        WRITTEN.extend(u for u in m.build() if u not in WRITTEN)
     missing = [u for u in en.EN_URLS if '/en' + u not in WRITTEN]
     assert not missing, f'EN_URLS without an English page: {missing}'
     print(f'{len(WRITTEN)} English pages (sitemap.xml not changed):')
