@@ -180,6 +180,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <link rel="alternate" hreflang="ar" href="{SITE}{ar}"><link rel="alternate" hreflang="en" href="{SITE}{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{ar}">
 <meta name="theme-color" content="#F4FAFD">
 <script>try{{var t=localStorage.getItem('theme');if(t=='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0D1318'}}}}catch(e){{}}</script>
+<script>try{{var s=sessionStorage;if(!s.getItem('intro')){{s.setItem('intro','1');{"if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');" if url == "/en/" else ""}}}}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/tajawal-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-la-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -199,6 +200,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script type="application/ld+json">{ldj}</script>
 </head>
 <body{' class="home"' if url == "/en/" else ""}>
+{'<div class="intro-s" aria-hidden="true"><img src="/assets/logo.svg" alt="" width="192" height="127"><i></i></div>' if url == "/en/" else ''}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">Skip to content</a>
 {header(url)}
