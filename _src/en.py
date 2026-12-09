@@ -518,4 +518,4 @@ DOCTORS_EN['dr-diaa'] = dict(name='Dr. Diaa Nabih Abdullah Abdel-Samee', short='
         'and a higher diploma in ENT surgery, and worked at Cairo University Hospitals and the teaching hospitals in Egypt. He diagnoses and treats acute and chronic sinusitis, '
         'dizziness and loss of balance, snoring and sleep apnoea, and hearing, smell and taste loss, and offers hearing and ear pressure tests, ear washing and suction, '
         'nose, ear and throat endoscopy, and nosebleed cauterisation.',
-    days='As per the clinic schedule', hours='Contact us to confirm')
+    days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm')
