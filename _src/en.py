@@ -509,3 +509,13 @@ DOCTORS_EN['dr-ghoneimy'] = dict(name='Dr. Mohamed Abdel-Rahman El-Ghoneimy', sh
     bio='A diagnostic radiology registrar with 25 years of experience and a master\'s degree from Zagazig University, who worked at Al Dar Hospital and Al Hayat National Hospital in Madinah. '
         'He performs ultrasound and plain X-ray for all body parts, colour Doppler, and joint, muscle and gland scans, and writes the radiology reports.',
     days='As per the radiology schedule', hours='Contact us to confirm')
+DOCTORS_EN['dr-diaa'] = dict(name='Dr. Diaa Nabih Abdullah Abdel-Samee', short='Dr. Diaa Nabih', title='ENT Surgery Specialist', years='22 years',
+    hl=['Acute and chronic sinusitis', 'Dizziness and loss of balance', 'Snoring and sleep apnoea', 'Hearing loss', 'Loss of smell and taste',
+        'Hearing and ear pressure tests', 'Ear washing and suction', 'Nose, ear and throat endoscopy', 'Foreign body removal from the nose and ear', 'Nosebleed cauterisation'],
+    quals=['Bachelor of Medicine and Surgery, Cairo University', 'Higher Diploma in Ear, Nose and Throat Surgery'],
+    exp=['Cairo University Hospitals', 'General Organisation for Teaching Hospitals, Egypt', '14 years of practice in Saudi Arabia'],
+    bio='A specialist in ear, nose, throat, head and neck surgery with 22 years of experience, 14 of them in Saudi Arabia. He holds a Bachelor of Medicine and Surgery from Cairo University '
+        'and a higher diploma in ENT surgery, and worked at Cairo University Hospitals and the teaching hospitals in Egypt. He diagnoses and treats acute and chronic sinusitis, '
+        'dizziness and loss of balance, snoring and sleep apnoea, and hearing, smell and taste loss, and offers hearing and ear pressure tests, ear washing and suction, '
+        'nose, ear and throat endoscopy, and nosebleed cauterisation.',
+    days='As per the clinic schedule', hours='Contact us to confirm')
