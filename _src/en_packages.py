@@ -442,18 +442,27 @@ def price_block(sec, flt=None, mode=None, title=None):
     if not items:
         return ''
     shown = items if mode == 'all' else items[:6]
-    rows, cur = '', object()
+    out, cur = '', object()
     for x in shown:
-        if x['group'] != cur and x['group']:
-            rows += f'<h3>{E(tr(x["group"]))}</h3>'
+        if x['group'] != cur:
+            out += ('</div>' if out else '') + (f'<h3 class="of-gh">{E(tr(x["group"]))}</h3>' if x['group'] else '') + '<div class="of-g">'
         cur = x['group']
-        sub = ' · '.join(t for t in [tr(x['inc']) if x['inc'] else '', f'Code {x["code"]}' if x['code'] else ''] if t)
-        rows += (f'<li><span class="nm">{E(tr(x["name"]))}{f"<small>{E(sub)}</small>" if sub else ""}</span>'
-                 f'<span class="pr"><b>{x["price"]}</b>{sar()}</span></li>')
+        name = tr(x['name'])
+        full = f'{tr(x["group"])} — {name}' if x['group'] else name
+        badge = tr(x['badge']) if x['badge'] else ''
+        inc = tr(x['inc']) if x['inc'] else ''
+        msg = f'Hello, I would like to book the offer “{full}”' + (f' (code {x["code"]})' if x['code'] else '') + ' at Al Shifa Medical Complex.'
+        hot = ' hot' if x['badge'].startswith('وفّر') else ''
+        out += (f'<article class="of"><div class="of-h">{f"<span class=\"of-b{hot}\">{E(badge)}</span>" if badge else ""}'
+                f'{f"<span class=\"of-c n\">Code {E(x['code'])}</span>" if x["code"] else ""}</div>'
+                f'<h3>{E(name)}</h3>{f"<p>{E(inc)}</p>" if inc else ""}'
+                f'<div class="of-f"><b class="of-p"><span class="n">{E(x["price"])}</span> {sar()}</b>'
+                f'<a class="of-w" href="{_wa(msg)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="prices">{B.WA_ICON} Book this offer</a></div></article>')
+    rows = f'<div class="v2k ofw">{out}</div></div>'
     more = f'<a class="btn wa" href="/en/packages/{sec}/">All {E(pkg_title(sec))} and details {B.fwd()}</a>'
     return f'''<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">Prices</span><h2>{E(title or pkg_title(sec))}</h2>
 <p>Prices from the complex's approved price list.</p></div><span class="vat">Prices exclude <bdi class="n" dir="ltr">15%</bdi> VAT</span></div>
-<ul class="card pt">{rows}</ul><div class="btns" style="margin-top:14px">{more}</div></div></section>'''
+{rows}<div class="btns" style="margin-top:18px">{more}</div></div></section>'''
 
 
 # ---------------------------------------------------------------- pages

@@ -213,8 +213,8 @@ html:not(.drs-on) .v2k .drs-s{position:relative;height:auto;overflow:visible}
 html:not(.drs-on) .v2k .drs-v{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
 html:not(.drs-on) .v2k .drs-t{transform:none}
 .v2k .dr{flex:none;width:230px;display:grid;gap:2px;scroll-snap-align:start}
-.v2k .dr-p{aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--card);margin-bottom:12px;display:grid}
-.v2k .dr-p img{width:100%;height:100%;object-fit:cover;transition:filter .5s,transform .7s var(--ease)}
+.v2k .dr-p{aspect-ratio:880/1168;border-radius:22px;overflow:hidden;background:var(--card);margin-bottom:12px;display:grid}
+.v2k .dr-p img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transition:filter .5s,transform .7s var(--ease)}
 @media (hover:hover){.v2k .dr:hover .dr-p img{filter:grayscale(1);transform:scale(1.04)}}
 .v2k .dr:active .dr-p img{filter:grayscale(1)}
 .v2k .dr-p .av{place-self:center;font-size:64px;font-weight:400;color:var(--mut)}

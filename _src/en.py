@@ -504,6 +504,12 @@ DOCTORS_EN['dr-ghoneimy'] = dict(name='Dr. Mohamed Abdel-Rahman El-Ghoneimy', sh
     bio='A diagnostic radiology registrar with 25 years of experience and a master\'s degree from Zagazig University, who worked at Al Dar Hospital and Al Hayat National Hospital in Madinah. '
         'He performs ultrasound and plain X-ray for all body parts, colour Doppler, and joint, muscle and gland scans, and writes the radiology reports.',
     days='As per the radiology schedule', hours='Contact us to confirm')
+DOCTORS_EN['dr-fathy'] = dict(name='Dr. Fathy Ibrahim Abou El-Fotouh', short='Dr. Fathy Abou El-Fotouh', title='Medical Laboratory Registrar', years='30 years',
+    hl=['All types of medical tests', 'Blood diseases', 'Immunology'],
+    quals=['Bachelor of Medicine and Surgery, Zagazig University (1991)', 'Master of Clinical Pathology and Medical Laboratories (Haematology and Immunology), Zagazig University (2001)'],
+    bio='A medical laboratory registrar with 30 years of experience and a master\'s degree in clinical pathology and medical laboratories (haematology and immunology) from Zagazig University. '
+        'He works across all types of medical tests, blood diseases and immunology.',
+    days='As per the laboratory schedule', hours='Contact us to confirm')
 DOCTORS_EN['dr-diaa'] = dict(name='Dr. Diaa Nabih Abdullah Abdel-Samee', short='Dr. Diaa Nabih', title='ENT Surgery Specialist', years='22 years',
     hl=['Acute and chronic sinusitis', 'Dizziness and loss of balance', 'Snoring and sleep apnoea', 'Hearing loss', 'Loss of smell and taste',
         'Hearing and ear pressure tests', 'Ear washing and suction', 'Nose, ear and throat endoscopy', 'Foreign body removal from the nose and ear', 'Nosebleed cauterisation'],

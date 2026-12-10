@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261211a'  # cache-buster for site.css / site.js
+V = '20261211c'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -96,12 +96,15 @@ def read_pkgs(sec):
         price = re.search(r'<span class="now"><b>([\d,]+)</b>', a).group(1)
         code = re.search(r'كود (\d+)', a)
         inc = re.search(r'<span class="inc">(.*?)</span>', a, re.S)
+        bdg = re.search(r'class="was"[^>]*>(.*?)</span>', a, re.S)
         items.append(dict(group=None, name=html.unescape(name), price=price, code=code.group(1) if code else '',
-                          inc=html.unescape(re.sub(r'<[^>]+>', '', inc.group(1))).strip() if inc else ''))
+                          inc=html.unescape(re.sub(r'<[^>]+>', '', inc.group(1))).strip() if inc else '',
+                          badge=html.unescape(re.sub(r'<[^>]+>', '', bdg.group(1))).strip() if bdg else ''))
     for p in re.finditer(r'<div class="panel"><h2 class="gh">(.*?)</h2><ul class="rows">(.*?)</ul>', h, re.S):
         g = html.unescape(re.sub(r'<[^>]+>', '', p.group(1))).strip()
-        for li in re.finditer(r'<li><div class="rn">(.*?)(?:<em.*?</em>)?</div><div class="rp">(?:<s>.*?</s>)?<b>([\d,]+)</b>', p.group(2), re.S):
-            items.append(dict(group=g, name=html.unescape(re.sub(r'<[^>]+>', '', li.group(1))).strip(), price=li.group(2), code='', inc=''))
+        for li in re.finditer(r'<li><div class="rn">(.*?)(<em.*?</em>)?</div><div class="rp">(?:<s>.*?</s>)?<b>([\d,]+)</b>', p.group(2), re.S):
+            items.append(dict(group=g, name=html.unescape(re.sub(r'<[^>]+>', '', li.group(1))).strip(), price=li.group(3), code='', inc='',
+                              badge=html.unescape(re.sub(r'<[^>]+>', '', li.group(2) or '')).strip()))
     return items
 
 
@@ -391,7 +394,7 @@ def doc_av(d, cls='av'):
     """The doctor's own photo when one was sent, otherwise the first letter of the name (never a stock picture)."""
     p = d['x'].get('photo')
     if p:
-        return f'<img class="av dph" src="/assets/doctors/{p}.webp" alt="" width="320" height="320" loading="lazy">'
+        return f'<img class="av dph" src="/assets/doctors/{p}.webp" alt="" width="660" height="876" loading="lazy">'
     return f'<span class="{cls}{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
 
 
@@ -505,6 +508,24 @@ def services_block(srcs, title='الخدمات', wide_over=10):
     return f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">ماذا نقدّم</span><h2>{title}</h2></div></div>{svc_chips(seen)}</div></section>'
 
 
+def of_card(name, price, sub='', badge='', code='', label='احجز العرض', what='عرض', full=None):
+    """One price card in the /offers/ card style (.of in assets/v2.css), with a WhatsApp booking button."""
+    msg = f'السلام عليكم، أرغب في حجز {what} «{full or name}»' + (f' {sub}' if what != 'عرض' and sub else '') + (f' (كود {code})' if code else '') + ' في مجمع الشفاء.'
+    hot = ' hot' if badge.startswith('وفّر') else ''
+    return (f'<article class="of"><div class="of-h">{f"<span class=\"of-b{hot}\">{E(badge)}</span>" if badge else ""}'
+            f'{f"<span class=\"of-c n\">كود {E(code)}</span>" if code else ""}</div>'
+            f'<h3>{E(name)}</h3>{f"<p>{E(sub)}</p>" if sub else ""}'
+            f'<div class="of-f"><b class="of-p"><span class="n">{E(price)}</span> {sar()}</b>'
+            f'<a class="of-w" href="{wa_link(msg)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="prices">'
+            f'<i class="br" aria-hidden="true">&#xf1d2;</i> {label}</a></div></article>')
+
+
+def of_grid(groups):
+    """Groups of price cards: [(group title or None, cards html)], wrapped so the /offers/ card styles apply."""
+    out = ''.join((f'<h3 class="of-gh">{E(g)}</h3>' if g else '') + f'<div class="of-g">{c}</div>' for g, c in groups)
+    return f'<div class="v2k ofw">{out}</div>'
+
+
 def price_block(sec, flt=None, mode=None, title=None):
     items = PKGITEMS[sec]
     if flt:
@@ -513,18 +534,16 @@ def price_block(sec, flt=None, mode=None, title=None):
         return ''
     limit = None if mode == 'all' else 6
     shown = items if limit is None else items[:limit]
-    rows, cur = '', object()
+    groups = []
     for x in shown:
-        if x['group'] != cur and x['group']:
-            rows += f'<h3>{E(x["group"])}</h3>'
-        cur = x['group']
-        sub = ' · '.join(t for t in [x['inc'], f'كود {x["code"]}' if x['code'] else ''] if t)
-        rows += (f'<li><span class="nm">{E(x["name"])}{f"<small>{E(sub)}</small>" if sub else ""}</span>'
-                 f'<span class="pr"><b>{x["price"]}</b>{sar()}</span></li>')
+        if not groups or groups[-1][0] != x['group']:
+            groups.append([x['group'], ''])
+        nm = f'{x["group"]} — {x["name"]}' if x['group'] else x['name']
+        groups[-1][1] += of_card(x['name'], x['price'], x['inc'], x['badge'], x['code'], full=nm)
     more = f'<a class="btn wa" href="/packages/{sec}/">كل {E(PKG[sec][0])} وتفاصيلها {ic("left")}</a>'
     return f'''<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">الأسعار</span><h2>{E(title or PKG[sec][0])}</h2>
 <p>الأسعار من قائمة أسعار المجمع المعتمدة.</p></div><span class="vat">الأسعار غير شاملة ضريبة القيمة المضافة <bdi class="n" dir="ltr">15%</bdi></span></div>
-<ul class="card pt">{rows}</ul><div class="btns" style="margin-top:14px">{more}</div></div></section>'''
+{of_grid(groups)}<div class="btns" style="margin-top:18px">{more}</div></div></section>'''
 
 
 def book_sheet():
@@ -733,6 +752,10 @@ def build_dept(s):
     if docs:
         chips += f'<span class="chip">{ic("doc")}{E("، ".join(x["short"] for x in docs))}</span>'
     body = page_head(d['h1'], d['desc'], chips=chips, visual=visual(d['photo'], d['icon']), kick=d['name'], call=(s == 'emergency')).replace('<div class="wrap">', fx((FX3D.get(s, 'leaves'), 'h')) + '<div class="wrap">', 1)
+    if d['prices']:
+        groups = [(g, ''.join(of_card(n, pr, sub, label='احجز الفحص', what='فحص') for n, sub, pr in items)) for g, items in d['prices']]
+        body += (f'<section class="sec"><div class="wrap"><div class="st"><div><span class="kick">الأسعار</span><h2>أسعار {E(d["name"])}</h2>'
+                 f'<p>الأسعار من قائمة أسعار المجمع المعتمدة.</p></div></div>{of_grid(groups)}</div></section>')
     body += services_block([(n, d['groups'], None) for n in d['svc']], title=f'خدمات {d["name"]}')
     if d['extra']:
         t, dep, groups = d['extra'][:3]
@@ -802,7 +825,7 @@ def build_doctors():
             ('check', f'خبرة <b>{E(x["years"])}</b>' if x.get('years') else ''),
             ('cal', E(d['days'])), ('users', 'يتحدث ' + E(x['langs']) if x.get('langs') else '')] if t)
         yrs = f'<ul class="dfacts">{facts}</ul>'
-        avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="320" height="320">' if x.get('photo')
+        avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="660" height="876">' if x.get('photo')
                else '')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero{"" if avx else " np"}">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(d["title"])}</p>{yrs}

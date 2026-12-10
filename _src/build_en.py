@@ -291,7 +291,7 @@ def doc_card(d):
     n = _yrs(d)
     yrb = (f'<span class="yrb"><b class="n" dir="ltr">{n}{"+" if "over" in e.get("years", "").lower() or "more" in e.get("years", "").lower() else ""}</b>'
            f'<span>years of experience</span></span>') if n else ''
-    av = (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="320" height="320" loading="lazy">' if d['x'].get('photo')
+    av = (f'<img class="av dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="" width="660" height="876" loading="lazy">' if d['x'].get('photo')
           else f'<span class="av{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(e["name"])}</span>')
     rows = [('badge', e['quals'][0] if e.get('quals') else '')] + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
     did = f'dd-{d["slug"]}'
@@ -571,7 +571,7 @@ def build_doctors():
             ('check', f'<b>{E(e["years"])}</b> of experience' if e.get('years') else ''),
             ('cal', E(e['days'])), ('users', 'Speaks ' + E(e['langs']) if e.get('langs') else '')] if t)
         yrs = f'<ul class="dfacts">{facts}</ul>'
-        avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="320" height="320">' if d['x'].get('photo')
+        avx = (f'<img class="av avx dph" src="/assets/doctors/{d["x"]["photo"]}.webp" alt="{E(e["name"])}" width="660" height="876">' if d['x'].get('photo')
                else '')
         wa = wa_link(f'Hello, I would like to book an appointment with {e["name"]} – {e["title"]}.')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero{"" if avx else " np"}">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
