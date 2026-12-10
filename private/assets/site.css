@@ -1619,7 +1619,7 @@ html[lang="en"] .crumbs li+li::before{content:"›"}
 /* chat.css loads without blocking: hide the launcher until it applies (chat.css sets it visible) */
 .cb-launch{visibility:hidden}
 /* one heading style down the home page: original section titles take the v2 scale and weight (the kicker label stays) */
-html .st h2{font-weight:500;font-size:clamp(28px,1.2rem + 2vw,44px);line-height:1.25;letter-spacing:0}
+html .st h2{font-weight:700;font-size:clamp(28px,1.2rem + 2vw,44px);line-height:1.25;letter-spacing:0}
 html:not([data-theme="dark"]) .st h2{color:#0E1620}
 /* inner-page dark header takes the v2 block shape: inset with rounded bottom corners, like the dark v2 blocks on home */
 html .ph{margin-inline:10px;border-radius:0 0 32px 32px}
@@ -1754,3 +1754,15 @@ html[data-theme="dark"] .pkm .pk .wa,html[data-theme="dark"] .pkm .wai,html[data
 .ph .dhero img.avx.dph{width:300px;height:auto;aspect-ratio:880/1168;object-fit:cover;object-position:50% 0;background:#E6F4FA}
 @media (max-width:899px){.ph .dhero img.avx.dph{width:230px;height:auto}}
 @media (max-width:599px){.ph .dhero img.avx.dph{width:100%;max-width:280px;height:auto;aspect-ratio:880/1168}}
+
+/* phones: the services (and doctors) rails are plain swipe rows, not pinned to the page scroll, so the page never feels stuck */
+@media (max-width:900px){
+  html body .v2k .hz{height:auto!important;padding:70px 0 24px}
+  html body .v2k .hz-s{position:relative;top:auto;height:auto;gap:24px;overflow:visible}
+  html body .v2k .hz-v{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:14px}
+  html body .v2k .hz-v::-webkit-scrollbar{display:none}
+  html body .v2k .hz-t{transform:none!important;will-change:auto}
+  html body .v2k .drs{height:auto!important}
+  html body .v2k .drs-s{position:relative;top:auto;height:auto;padding-block:70px 40px}
+  html body .v2k .drs-v{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+  html body .v2k .drs-t{transform:none!important;will-change:auto}}
