@@ -335,16 +335,18 @@ if(f){
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var err=f.querySelector('.err'),bad=[];
-    [f.elements.name,dep].forEach(function(el){var ok=el.value.trim()!=='';el.setAttribute('aria-invalid',ok?'false':'true');if(!ok)bad.push(el);});
+    [f.elements.name,f.elements.tel,dep].forEach(function(el){var ok=el===f.elements.tel?el.value.replace(/\D/g,'').length>=9:el.value.trim()!=='';el.setAttribute('aria-invalid',ok?'false':'true');if(!ok)bad.push(el);});
     if(bad.length){err.classList.add('on');bad[0].focus();return;}
     err.classList.remove('on');
     var per=f.querySelector('input[name="period"]:checked');
     var L=['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:',
       'الاسم: '+f.elements.name.value.trim(),
+      'رقم الجوال: '+f.elements.tel.value.trim(),
       'القسم: '+dep.value];
     if(doc.value)L.push('الطبيب: '+doc.value);
     if(d&&d.value)L.push('اليوم المناسب: '+d.value);
     if(per)L.push('الفترة: '+per.value);
+    var pay=f.querySelector('input[name="pay"]:checked');if(pay)L.push('طريقة الدفع: '+pay.value);
     var n=f.elements.notes.value.trim();if(n)L.push('ملاحظات: '+n);
     dl.push({event:'contact_click',channel:'whatsapp',form:'booking',department:dep.value,page_section:'booking_form'});
     waGo('https://wa.me/'+WA+'?text='+encodeURIComponent(L.join('\n')));
