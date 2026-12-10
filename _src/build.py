@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261211c'  # cache-buster for site.css / site.js
+V = '20261211d'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -394,7 +394,7 @@ def doc_av(d, cls='av'):
     """The doctor's own photo when one was sent, otherwise the first letter of the name (never a stock picture)."""
     p = d['x'].get('photo')
     if p:
-        return f'<img class="av dph" src="/assets/doctors/{p}.webp" alt="" width="660" height="876" loading="lazy">'
+        return f'<img class="av dph" src="/assets/doctors/{p}.webp?v=p2" alt="" width="660" height="876" loading="lazy">'
     return f'<span class="{cls}{" f" if d["g"] == "f" else ""}" aria-hidden="true">{initials(d["name"])}</span>'
 
 
@@ -825,7 +825,7 @@ def build_doctors():
             ('check', f'خبرة <b>{E(x["years"])}</b>' if x.get('years') else ''),
             ('cal', E(d['days'])), ('users', 'يتحدث ' + E(x['langs']) if x.get('langs') else '')] if t)
         yrs = f'<ul class="dfacts">{facts}</ul>'
-        avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp" alt="{E(d["name"])}" width="660" height="876">' if x.get('photo')
+        avx = (f'<img class="av avx dph" src="/assets/doctors/{x["photo"]}.webp?v=p2" alt="{E(d["name"])}" width="660" height="876">' if x.get('photo')
                else '')
         head = f'''<section class="ph"><div class="wrap"><!--crumbs--><div class="dhero{"" if avx else " np"}">{avx}<div class="dhi"><span class="kick">{E(dep["name"])}</span>
 <h1 style="margin:4px 0 2px">{E(d["name"])}</h1><p class="lead" style="color:var(--skyt);font-weight:600">{E(d["title"])}</p>{yrs}
