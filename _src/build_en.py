@@ -561,7 +561,7 @@ def build_doctors():
               '<p class="dnone" hidden>No doctor matches this search. Try another word, or <a href="#book">request an appointment</a> and we will help you choose.</p>')
     body = page_head('Doctors at Al Shifa', f'{len(DOC)} doctors in general practice, internal medicine, paediatrics, obstetrics and gynaecology, ophthalmology, ENT, orthopaedics, dermatology and dentistry.',
                      chips=f'<span class="chip">{ic("users")}{len(DOC)} doctors</span>', vis=visual(icon='doc'))
-    body = body.replace('<section class="ph', '<section class="ph hcov', 1).replace('</section>', '</section><div class="wrap"><figure class="dcov"><img src="/assets/doctors/team-cover.webp?v=1" srcset="/assets/doctors/team-cover-900.webp?v=1 900w, /assets/doctors/team-cover.webp?v=1 1600w" sizes="(max-width:1240px) 100vw, 1200px" alt="The doctors of Al Shifa Medical Complex in Yanbu" width="1600" height="900" fetchpriority="high"></figure></div>', 1)
+    body = body.replace('<section class="ph', '<section class="ph hcov', 1).replace('</section>', '</section><div class="wrap"><figure class="dcov"><img src="/assets/doctors/team-cover.webp?v=1" alt="The doctors of Al Shifa Medical Complex in Yanbu" width="1600" height="900" fetchpriority="high"></figure></div>', 1)
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/en/doctors/', 'Doctors at Al Shifa Medical Complex in Yanbu',
          'Meet the doctors at Al Shifa Medical Complex in Yanbu: each doctor\'s specialty, main services and working days, and book your appointment on WhatsApp.',
