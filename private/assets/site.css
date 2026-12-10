@@ -1699,3 +1699,58 @@ html[lang="en"] .v2k .rv-r{animation-name:v2k-drift-en}
 
 /* English price lists: the lab item code sits at the row end, aligned to the reading side */
 html[lang=en] .pkm details li bdi{text-align:right}
+
+/* every price card follows the /offers/ card (.of in v2.css): department price blocks, labour exams, /packages/ pages */
+.v2k.ofw{background:none;overflow:visible}
+.of-gh{font-size:17px;font-weight:700;color:var(--pr);margin:28px 0 12px}
+.ofw>.of-gh:first-child{margin-top:0}
+.ofw .of-f{align-self:end}
+html .pkm .grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
+html .pkm .pk{background:#F2F3F4;border:0;border-radius:24px;box-shadow:none;padding:20px 22px 18px;grid-template-areas:"b k" "h h" "d d" "p w";grid-template-rows:auto auto 1fr auto;gap:10px 0;transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+html .pkm .pk:hover{transform:translateY(-4px);box-shadow:0 24px 40px -28px rgba(11,42,66,.45);border:0}
+html .pkm .pk::before,html .pkm .rows li::before{content:"";grid-column:1/-1;align-self:start;margin-top:6px;border-top:1px solid #E7ECF0}
+html .pkm .pk::before{grid-row:4}
+html .pkm .pk h2{font-size:19px;font-weight:500;line-height:1.45;color:#0E1620}
+html .pkm .code{background:none;padding:0;font-size:11.5px;font-weight:400;color:#7D8B97;align-self:center}
+html .pkm .pk .pr{display:contents}
+html .pkm .was{grid-area:b;min-height:26px}
+html .pkm .now{grid-area:p;align-self:center;margin-top:20px;color:#0E1620}
+html .pkm .now b,html .pkm .rp b{font-size:26px;font-weight:400;letter-spacing:0;line-height:1.3}
+html .pkm .now .sar,html .pkm .rp .sar{font-size:18px;color:#4A5866}
+html .pkm .bdg,html .pkm .bdg.ltd,html .pkm .bdg.best,html .pkm .rn .bdg{font-size:12px;font-weight:500;line-height:1.75;padding:4px 11px;background:#E3F2FC;color:#1F86C8}
+html .pkm .bdg.save{background:#E6F3DF;color:#3F7F2A}
+html .pkm details{border-top:0;padding-top:0;align-self:start}
+html .pkm summary{font-size:13px;font-weight:400;color:#4A5866}
+html .pkm .pk .wa,html .pkm .wai{grid-area:w;align-self:center;justify-self:end;margin-top:20px;display:inline-flex;align-items:center;gap:8px;width:auto;min-height:0;height:40px;padding-inline:16px;border:0 !important;border-radius:999px;background:#0E1620 !important;color:#fff !important;font-size:14px;font-weight:500;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+html .pkm .pk .wa i,html .pkm .wai i.br{color:#25D366 !important;font-size:16px}
+html .pkm .pk .wa:hover,html .pkm .wai:hover,html .pkm .rows li:hover .wai{background:#0E1620 !important;color:#fff !important;transform:translateY(-2px)}
+html .pkm .rows li:hover .wai{transform:none}
+html .pkm .wai::after{content:"احجز العرض"}
+html[lang=en] .pkm .wai::after{content:"Book this offer"}
+html .pkm .panels,html .pkm .panels.one{columns:1;max-width:none}
+html .pkm .panel{background:none;border:0;border-radius:0;padding:0;margin-bottom:32px}
+html .pkm .gh{border:0;padding:0 0 14px;font-size:17px}
+html .pkm .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
+html .pkm .rows li{background:#F2F3F4;border:0;border-radius:24px;padding:20px 22px 18px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "p w";grid-template-rows:1fr auto;gap:10px 0;transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+html .pkm .rows li:hover{transform:translateY(-4px);box-shadow:0 24px 40px -28px rgba(11,42,66,.45)}
+html .pkm .rows li::before{grid-row:2}
+html .pkm .rn{grid-area:n;display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;gap:10px;font-size:19px;font-weight:500;line-height:1.45;color:#0E1620}
+html .pkm .rn .bdg{margin:0;display:inline-flex}
+html .pkm .rp{grid-area:p;align-self:center;margin-top:20px;color:#0E1620}
+html[data-theme="dark"] .pkm .pk,html[data-theme="dark"] .pkm .rows li{background:#18212A}
+html[data-theme="dark"] .pkm .panel{background:none}
+html[data-theme="dark"] .pkm .pk::before,html[data-theme="dark"] .pkm .rows li::before{border-color:#26313B}
+html[data-theme="dark"] .pkm .pk h2,html[data-theme="dark"] .pkm .rn,html[data-theme="dark"] .pkm .now,html[data-theme="dark"] .pkm .rp{color:#E9EEF2}
+html[data-theme="dark"] .pkm .now .sar,html[data-theme="dark"] .pkm .rp .sar,html[data-theme="dark"] .pkm summary{color:#A8B5C0}
+html[data-theme="dark"] .pkm .code{background:none;color:#7E8C98}
+html[data-theme="dark"] .pkm .bdg{background:rgba(90,180,236,.14) !important;color:#8CD0F5}
+html[data-theme="dark"] .pkm .bdg.save{background:rgba(96,161,70,.18) !important;color:#9BD383}
+html[data-theme="dark"] .pkm .pk .wa,html[data-theme="dark"] .pkm .wai,html[data-theme="dark"] .pkm .pk .wa:hover,html[data-theme="dark"] .pkm .wai:hover,html[data-theme="dark"] .pkm .rows li:hover .wai{background:#E9EEF2 !important;color:#0D1318 !important}
+@media (prefers-reduced-motion:reduce){html .pkm .pk:hover,html .pkm .rows li:hover,html .pkm .pk .wa:hover,html .pkm .wai:hover{transform:none}}
+
+/* doctor photos: full 3:4 half-body portrait everywhere (cards, profile, home strip) */
+.drc.wc .fr{aspect-ratio:880/1168}
+.drc.wc .fr img.av{object-position:50% 0}
+.ph .dhero img.avx.dph{width:300px;height:auto;aspect-ratio:880/1168;object-fit:cover;object-position:50% 0;background:#E6F4FA}
+@media (max-width:899px){.ph .dhero img.avx.dph{width:230px;height:auto}}
+@media (max-width:599px){.ph .dhero img.avx.dph{width:100%;max-width:280px;height:auto;aspect-ratio:880/1168}}
