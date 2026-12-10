@@ -1711,7 +1711,7 @@ html .pkm .pk:hover{transform:translateY(-4px);box-shadow:0 24px 40px -28px rgba
 html .pkm .pk::before,html .pkm .rows li::before{content:"";grid-column:1/-1;align-self:start;margin-top:6px;border-top:1px solid #E7ECF0}
 html .pkm .pk::before{grid-row:4}
 html .pkm .pk h2{font-size:19px;font-weight:500;line-height:1.45;color:#0E1620}
-html .pkm .code{background:none;padding:0;font-size:11.5px;font-weight:400;color:#7D8B97;align-self:center}
+html .pkm .code{background:none;padding:0;font-size:11.5px;font-weight:400;color:#7D8B97;align-self:center;justify-self:end}
 html .pkm .pk .pr{display:contents}
 html .pkm .was{grid-area:b;min-height:26px}
 html .pkm .now{grid-area:p;align-self:center;margin-top:20px;color:#0E1620}
