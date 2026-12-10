@@ -98,7 +98,7 @@ def footer():
 <div><b>Contact</b><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a><a href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer">WhatsApp <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">Location on the map</a></div>
 <div><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></div>
 <div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/en/packages/">Packages &amp; prices</a><a href="/en/offers/">Offers</a><a href="/en/tools/">Medical calculators</a><a href="/en/articles/">Medical articles</a><a href="/en/corporate/">Corporate services</a><a href="/en/feedback/">Complaints &amp; suggestions</a><a href="/en/careers/">Careers</a></div>
-</div><p class="wrap fo-c">© {en.NAME}</p></footer></div>
+</div><p class="wrap fo-c"><span>© {en.NAME}</span><span class="fo-dev">Designed and developed by <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer></div>
 <nav class="dock" aria-label="Quick contact"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false">{WA_ICON}<span>Book on WhatsApp</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="Call {PHONE}">{ic("phone")}<span>Call</span></a></nav>
 {wa_fab()}'''

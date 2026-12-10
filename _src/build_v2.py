@@ -188,7 +188,7 @@ def footer():
 <div><b>تواصل</b><a href="tel:{PHONE_TEL}"><bdi class="n">{PHONE}</bdi></a><a href="{BOOK}" target="_blank" rel="noopener">واتساب <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">الموقع على الخريطة</a></div>
 <div><b>ساعات العمل</b><ul>{hrs}</ul><small>{E(HOURS_CLINICS)}</small></div>
 <div><b>روابط</b><a href="/departments/">الأقسام</a><a href="/doctors/">الأطباء</a><a href="/packages/">الباقات والأسعار</a><a href="/insurance/">التأمين</a><a href="/articles/">المقالات</a></div>
-</div><p class="wrap fo-c">© مجمع الشفاء الكامل الطبي العام</p></footer>'''
+</div><p class="wrap fo-c"><span>© مجمع الشفاء الكامل الطبي العام</span><span class="fo-dev">تصميم وتطوير <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer>'''
 
 
 def booking():
