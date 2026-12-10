@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261211e'  # cache-buster for site.css / site.js
+V = '20261211f'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -814,7 +814,8 @@ def build_doctors():
     groups = (f'<h2 class="sr-only">كل الأطباء</h2>{tools}{doc_grid(list(DOC.values()))}'
               '<p class="dnone" hidden>لا يوجد طبيب بهذا البحث. جرّب كلمة أخرى، أو <a href="#book">اطلب موعدًا</a> ونساعدك في اختيار الطبيب المناسب.</p>')
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
-                     visual=visual(photo='corridor'))
+                     visual=visual(icon='doc'))
+    body = body.replace('<section class="ph', '<section class="ph hcov', 1).replace('</section>', '</section><div class="wrap"><figure class="dcov"><img src="/assets/doctors/team-cover.webp?v=1" srcset="/assets/doctors/team-cover-900.webp?v=1 900w, /assets/doctors/team-cover.webp?v=1 1600w" sizes="(max-width:1240px) 100vw, 1200px" alt="أطباء مجمع الشفاء الكامل الطبي في ينبع" width="1600" height="900" fetchpriority="high"></figure></div>', 1)
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/doctors/', 'أطباء مجمع الشفاء الكامل الطبي في ينبع', 'تعرّف على أطباء مجمع الشفاء الكامل الطبي بينبع: التخصص وأبرز الخدمات وأيام العمل، واحجز موعدك على واتساب.',
          body, crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء')], prio='0.8')
