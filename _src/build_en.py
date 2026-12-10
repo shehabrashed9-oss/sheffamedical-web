@@ -12,6 +12,7 @@ SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC))
 import build  # noqa: E402  (has a __main__ guard; importing builds nothing)
 import en  # noqa: E402
+import intro  # noqa: E402  (home-page film intro)
 from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT, rank, _yrs  # noqa: E402
 
 RANK_EN = {0: 'Consultant', 1: 'Specialist', 2: 'Registrar', 3: 'Doctor'}
@@ -184,6 +185,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <link rel="preload" href="/fonts/tajawal-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-la-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
+{intro.head_script() + intro.css_link(V) if url == "/en/" else ""}
 <link rel="stylesheet" href="/assets/chat.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/chat.css?v={V}"></noscript>
 <link rel="stylesheet" href="/assets/v2k.css?v={V}">
 <meta property="og:type" content="website">
@@ -200,6 +202,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 </head>
 <body{' class="home"' if url == "/en/" else ""}>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+{intro.overlay("en") if url == "/en/" else ""}
 <a class="skip" href="#main">Skip to content</a>
 {header(url)}
 <main id="main" tabindex="-1">
@@ -210,7 +213,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script src="/assets/motion.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 <script src="/assets/v2k.js?v={V}" defer></script>
-
+{intro.js_tag(V) if url == "/en/" else ""}
 </body>
 </html>
 '''

@@ -12,6 +12,7 @@ SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 from content import *  # noqa
+import intro  # home-page film intro
 try:
     from articles import ARTICLES
 except ImportError:
@@ -22,7 +23,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261211i'  # cache-buster for site.css / site.js
+V = '20261211j'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -301,6 +302,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={V}">
+{intro.head_script() + intro.css_link(V) if url == "/" else ""}
 <link rel="stylesheet" href="/assets/book.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/book.css?v={V}"></noscript>
 <link rel="stylesheet" href="/assets/chat.css?v={V}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="/assets/chat.css?v={V}"></noscript>
 <link rel="stylesheet" href="/assets/v2k.css?v={V}">
@@ -318,6 +320,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 </head>
 <body{' class="home"' if url == "/" else ""}>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+{intro.overlay("ar") if url == "/" else ""}
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 {header(url)}
 <main id="main" tabindex="-1">
@@ -329,6 +332,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <script src="/assets/book.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 <script src="/assets/v2k.js?v={V}" defer></script>
+{intro.js_tag(V) if url == "/" else ""}
 </body>
 </html>
 '''

@@ -14,6 +14,8 @@ RedirectMatch 404 ^/_src(/|$)
 RedirectMatch 404 ^/audit(/|$)
 AddType font/woff2 .woff2
 AddType image/webp .webp
+AddType video/mp4 .mp4
+AddType video/webm .webm
 
 <IfModule mod_headers.c>
   Header always set Strict-Transport-Security "max-age=31536000"
@@ -33,6 +35,9 @@ AddType image/webp .webp
   ExpiresActive On
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/webp "access plus 30 days"
+  # intro films and stills carry ?v=<n>, so they can be cached for a year (Cloudflare follows these headers)
+  ExpiresByType video/mp4 "access plus 1 year"
+  ExpiresByType video/webm "access plus 1 year"
   ExpiresByType image/jpeg "access plus 30 days"
   ExpiresByType image/png "access plus 30 days"
   ExpiresByType image/svg+xml "access plus 30 days"
