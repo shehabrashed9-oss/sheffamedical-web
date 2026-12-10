@@ -404,7 +404,7 @@ ARTICLES = [
          sources=[('National Eye Institute (NIH) – Dry Eye', 'https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/dry-eye'),
                   ('Cleveland Clinic – Computer Vision Syndrome', 'https://my.clevelandclinic.org/health/diseases/24802-computer-vision-syndrome')]),
 
-    dict(slug='tonsillitis', doc='dr-amin',
+    dict(slug='tonsillitis', doc='dr-diaa',
          title='التهاب اللوزتين: الأسباب والعلاج ومتى تُستأصل',
          desc='ما أسباب التهاب اللوزتين؟ وكيف يُعالَج في المنزل أو بالمضادات الحيوية؟ ومتى يُفكَّر في استئصال اللوزتين؟ دليل مبسط مع العلامات التي تستدعي الطوارئ.',
          read=5,

@@ -137,14 +137,15 @@
     bf.addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = [];
-      [bf.elements.name, dep].forEach(function (el) { var ok = el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
+      [bf.elements.name, bf.elements.tel, dep].forEach(function (el) { var ok = el === bf.elements.tel ? el.value.replace(/\D/g, '').length >= 9 : el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
       if (bad.length) { er.classList.add('on'); bad[0].focus(); return; }
       er.classList.remove('on');
-      var per = bf.querySelector('input[name="period"]:checked');
-      var L = [T.hi, T.name + bf.elements.name.value.trim(), T.dept + dep.value];
+      var per = bf.querySelector('input[name="period"]:checked'), ENL = document.documentElement.lang === 'en';
+      var L = [T.hi, T.name + bf.elements.name.value.trim(), (ENL ? 'Mobile: ' : 'رقم الجوال: ') + bf.elements.tel.value.trim(), T.dept + dep.value];
       if (doc.value) L.push(T.doc + doc.value);
       if (day && day.value) L.push(T.day + day.value);
       if (per) L.push(T.per + per.value);
+      var pay = bf.querySelector('input[name="pay"]:checked'); if (pay) L.push((ENL ? 'Payment: ' : 'طريقة الدفع: ') + pay.value);
       var nt = bf.elements.notes.value.trim(); if (nt) L.push(T.notes + nt);
       (window.dataLayer = window.dataLayer || []).push({ event: 'contact_click', channel: 'whatsapp', form: 'booking', department: dep.value, page_section: 'v2_booking_form' });
       var wl = document.createElement('a'); wl.href = 'https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\n')); wl.target = '_blank'; wl.rel = 'noopener'; document.body.appendChild(wl); wl.click(); wl.remove();

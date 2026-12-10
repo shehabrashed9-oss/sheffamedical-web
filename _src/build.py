@@ -22,7 +22,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261210x'  # cache-buster for site.css / site.js
+V = '20261211a'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -294,7 +294,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 {f'<link rel="alternate" hreflang="ar" href="{SITE}{url}"><link rel="alternate" hreflang="en" href="{SITE}/en{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{url}">' if url in EN_URLS else ''}
 <meta name="theme-color" content="#F4FAFD">
 <script>try{{var t=localStorage.getItem('theme');if(t=='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0D1318'}}}}catch(e){{}}</script>
-<script>try{{var s=sessionStorage;if(!s.getItem('intro')){{s.setItem('intro','1');{"if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');" if url == "/" else ""}}}}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/tajawal-ar-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-ar-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -315,7 +314,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <script type="application/ld+json">{ldj}</script>
 </head>
 <body{' class="home"' if url == "/" else ""}>
-{'<div class="intro-s" aria-hidden="true"><img src="/assets/logo.svg" alt="" width="192" height="127"><i></i></div>' if url == "/" else ''}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 {header(url)}
@@ -465,21 +463,24 @@ def booking(pre=None, pre_doc=None):
     doc_opt = f'<option selected>{E(pre_doc)}</option>' if pre_doc else ''
     hrs = ' · '.join(f'{a}: {b}' for a, b in HOURS)
     return f'''<section class="sec" id="book"><div class="wrap"><div class="card book">
-<div class="side"><span class="kick">احجز موعدك</span><h2>اطلب موعدك في دقيقة</h2>
+<div class="side"><span class="kick">استفسار</span><h2>استفسر في دقيقة</h2>
 <p>اكتب بياناتك واضغط إرسال، فتُفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
 <ul><li>{ic("phone")}<span>اتصال: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li><i class="br" aria-hidden="true">&#xf1d2;</i><span>واتساب: <a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
 <li>{ic("shield")}<span>نقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا</span></li></ul></div>
 <form class="bf" novalidate data-docs="{docs_attr}">
-<div class="fld"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fld half"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fld half"><label for="bf-tel">رقم الجوال</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx" required></div>
 <div class="fld half"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
 <div class="fld half"><label for="bf-doc">الطبيب <em>(اختياري)</em></label><select id="bf-doc" name="doctor">{doc_opt}</select></div>
 <div class="fld half"><label for="bf-day">اليوم المناسب <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
 <div class="fld half"><span style="font-size:14px;font-weight:600">الفترة <em style="font-style:normal;color:var(--mut);font-weight:400">(اختياري)</em></span>
 <div class="seg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحًا"><span>صباحًا</span></label><label><input type="radio" name="period" value="مساءً"><span>مساءً</span></label></div></div>
+<div class="fld"><span style="font-size:14px;font-weight:600">طريقة الدفع <em style="font-style:normal;color:var(--mut);font-weight:400">(اختياري)</em></span>
+<div class="seg" role="radiogroup" aria-label="طريقة الدفع"><label><input type="radio" name="pay" value="كاش"><span>كاش</span></label><label><input type="radio" name="pay" value="تأمين"><span>تأمين</span></label></div></div>
 <div class="fld"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
-<p class="err" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
+<p class="err" role="alert">اكتب الاسم ورقم الجوال واختر القسم لإكمال الطلب.</p>
 <div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button></div>
 </form></div></div></section>'''
 
@@ -737,6 +738,8 @@ def build_dept(s):
         t, dep, groups = d['extra'][:3]
         body += services_block([(dep, groups, d['extra'][3] if len(d['extra']) > 3 else None)], title=t)
     body += sub_links(s)
+    if d['guide']:
+        body += f'<section class="sec"><div class="wrap"><div class="prose">{d["guide"]}</div></div></section>'
     for k in d['pkgs'][:1]:
         body += price_block(k)
     if len(d['pkgs']) > 1:

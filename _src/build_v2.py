@@ -198,20 +198,22 @@ def booking():
     fl = ''.join(f'<img class="fl f{i}" src="/assets/3d/{n}.webp" alt="" width="160" height="160" loading="lazy">' for i, n in enumerate(['heart', 'drop', 'tube', 'capsule', 'stethoscope']))
     hrs = ' · '.join(f'{a}: {b}' for a, b in HOURS)
     return f'''<section class="bk" id="book" aria-labelledby="bk-h"><div class="bk-p"><div class="sp-fl" aria-hidden="true">{fl}</div>
-<div class="bk-s"><span class="bk-k">احجز موعدك</span><h2 id="bk-h">اطلب موعدك<br>في دقيقة</h2>
+<div class="bk-s"><span class="bk-k">استفسار</span><h2 id="bk-h">استفسر<br>في دقيقة</h2>
 <p>اكتب بياناتك واضغط إرسال، فتُفتح لك رسالة واتساب جاهزة إلى خدمة العملاء، ويتواصلون معك لتأكيد الموعد.</p>
 <ul><li>{ic("phone")}<span>اتصال: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{WA_I}<span>واتساب: <a href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
 <li>{ic("shield")}<span>نقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا</span></li></ul></div>
 <form class="bf2" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
-<div class="fd"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fd h"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fd h"><label for="bf-tel">رقم الجوال</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx" required></div>
 <div class="fd h"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
 <div class="fd h"><label for="bf-doc">الطبيب <em>(اختياري)</em></label><select id="bf-doc" name="doctor"></select></div>
 <div class="fd h"><label for="bf-day">اليوم المناسب <em>(اختياري)</em></label><input id="bf-day" name="day" type="date"></div>
 <div class="fd h"><span class="lb">الفترة <em>(اختياري)</em></span><div class="sg" role="radiogroup" aria-label="الفترة"><label><input type="radio" name="period" value="صباحًا"><span>صباحًا</span></label><label><input type="radio" name="period" value="مساءً"><span>مساءً</span></label></div></div>
+<div class="fd"><span class="lb">طريقة الدفع <em>(اختياري)</em></span><div class="sg" role="radiogroup" aria-label="طريقة الدفع"><label><input type="radio" name="pay" value="كاش"><span>كاش</span></label><label><input type="radio" name="pay" value="تأمين"><span>تأمين</span></label></div></div>
 <div class="fd"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
-<p class="er" role="alert">اكتب الاسم واختر القسم لإكمال الطلب.</p>
+<p class="er" role="alert">اكتب الاسم ورقم الجوال واختر القسم لإكمال الطلب.</p>
 <button class="pill bk-go" type="submit">{WA_I} أرسل الطلب على واتساب</button>
 </form></div></section>'''
 

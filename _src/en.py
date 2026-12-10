@@ -387,37 +387,32 @@ DOCTORS_EN = {
         hl=['Diabetes and blood pressure follow-up', 'Thyroid and cholesterol', 'H. pylori', 'ECG', 'Abdominal ultrasound'],
         bio='An internal medicine specialist who follows up patients with diabetes, high blood pressure, thyroid conditions and cholesterol, '
             'and diagnoses digestive diseases and H. pylori, with ECG, lab tests and ultrasound inside the complex.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
+        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
     'dr-hesham': dict(name='Dr. Mohamed Hesham Mohamed El-Deeb', short='Dr. Mohamed Hesham', title='Paediatrics Specialist',
         hl=['Paediatric consultation', 'Nebuliser sessions', 'Children\'s lab tests', 'Ear piercing'],
         bio='A paediatrics specialist who sees children for check-ups and follow-up, and treats infections and respiratory and digestive illnesses, '
             'with nebuliser sessions, children\'s lab tests and ear piercing.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
+        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
     'dr-hadeel': dict(name='Dr. Hadeel Ahmed Mansour', short='Dr. Hadeel Mansour', title='Obstetrics and Gynaecology Specialist',
         hl=['Pregnancy follow-up with ultrasound', 'IUD insertion and removal', 'Contraceptive implant', 'Cryotherapy', 'Cervical smear'],
         bio='An obstetrics and gynaecology specialist. She follows up pregnancy with ultrasound from the early weeks, and offers IUD and implant insertion and removal, '
             'cryotherapy, cervical smears, and follow-up of hormones and delayed pregnancy.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
+        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
     'dr-zainab': dict(name='Dr. Zainab Ibrahim Helmy', short='Dr. Zainab Ibrahim', title='Ophthalmology Specialist',
         hl=['Comprehensive eye examination', 'Eye pressure', 'Refraction (vision test)', 'Fundus examination', 'Chalazion removal'],
         bio='An ophthalmology specialist. She offers comprehensive eye examinations, refraction, eye pressure measurement, fundus and slit-lamp examination, '
             'chalazion removal, eyelid abscess drainage and removal of foreign bodies from the cornea.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
-    'dr-amin': dict(name='Dr. Mohamed Mohamed Amin', short='Dr. Mohamed Amin', title='Ear, Nose and Throat Specialist',
-        hl=['Hearing test', 'Middle ear pressure', 'Ear cleaning and washing', 'Ear abscess drainage', 'Nosebleed cauterisation'],
-        bio='An ear, nose and throat specialist. He offers hearing tests and middle ear pressure tests, ear cleaning and washing, ear abscess drainage, '
-            'foreign body removal, nosebleed cauterisation, and nasal and throat endoscopy.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 9 pm'),
+        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
     'dr-magdy': dict(name='Dr. Magdy El-Sayed El-Maghawry', short='Dr. Magdy El-Sayed', title='Orthopaedics Specialist',
         hl=['Joint injections', 'Joint fluid aspiration', 'Casts and splinting', 'Bone and joint X-rays'],
         bio='An orthopaedics specialist who diagnoses and treats pain in the joints, back and neck, and fractures. He offers joint injections, '
             'joint fluid aspiration, and casts and splinting, with X-rays inside the complex.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
+        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
     'dr-suhair': dict(name='Dr. Suhair Ibrahim Safa', short='Dr. Suhair Safa', title='Dermatology Specialist',
         hl=['Dermatology consultation', 'Laser hair removal', 'Botox and fillers', 'Skin glow and peels', 'Cryotherapy'],
         bio='A dermatology specialist who treats skin and hair problems. She offers laser hair removal, Botox and fillers, skin glow and peeling sessions, '
             'carbon laser, hair PRP and cryotherapy.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm'),
+        days='Saturday – Thursday', hours='Morning 10 am – 1 pm · Evening 5 – 10 pm'),
     'dr-maryam': dict(name='Dr. Maryam Abdel-Ghaffar Mohamed', short='Dr. Maryam Abdel-Ghaffar', title='Senior Endodontics Specialist', years='10 years',
         hl=['Root canal treatment and filling', 'Root canal retreatment', 'Cosmetic fillings', 'Chronic tooth inflammation', 'Teeth with immature roots', 'Root canals in baby teeth'],
         quals=['PhD in Endodontics and Endodontic Surgery', 'Master of Endodontics'],
@@ -426,7 +421,7 @@ DOCTORS_EN = {
         bio='A senior dental specialist with a PhD and a master\'s degree in endodontics, who taught in the Endodontics Department at the Faculty of Dentistry, Al-Azhar University. '
             'She offers cosmetic fillings, root canal treatment for all teeth, assessment and retreatment of root canals, care for chronic tooth inflammation, '
             'revitalisation of teeth with immature roots, and root canals in baby teeth.',
-        days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm'),
+        days='Saturday – Thursday', hours='2 pm – 10 pm'),
 }
 
 # relative dates of the Google reviews (content.REVIEWS)
@@ -518,4 +513,4 @@ DOCTORS_EN['dr-diaa'] = dict(name='Dr. Diaa Nabih Abdullah Abdel-Samee', short='
         'and a higher diploma in ENT surgery, and worked at Cairo University Hospitals and the teaching hospitals in Egypt. He diagnoses and treats acute and chronic sinusitis, '
         'dizziness and loss of balance, snoring and sleep apnoea, and hearing, smell and taste loss, and offers hearing and ear pressure tests, ear washing and suction, '
         'nose, ear and throat endoscopy, and nosebleed cauterisation.',
-    days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 4 – 10 pm')
+    days='Saturday – Thursday', hours='Morning 9 am – 12 pm · Evening 5 – 10 pm')

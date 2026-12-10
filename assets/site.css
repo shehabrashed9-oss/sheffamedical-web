@@ -202,6 +202,7 @@ h1,h2,h3{text-wrap:balance}
 .prose h2{font-size:clamp(22px,4.6vw,28px);font-weight:700;margin-top:10px}
 .prose p,.prose li{color:var(--ink2);font-size:16.5px}
 .prose ul{padding-inline-start:20px;display:grid;gap:6px}
+.prose ol{padding-inline-start:24px;display:grid;gap:6px}
 
 /* booking form */
 .book{display:grid;gap:14px;padding:22px}
@@ -1698,28 +1699,3 @@ html[lang="en"] .v2k .rv-r{animation-name:v2k-drift-en}
 
 /* English price lists: the lab item code sits at the row end, aligned to the reading side */
 html[lang=en] .pkm details li bdi{text-align:right}
-
-/* intro: the Shifa logo for under a second on the first home visit of a session (html.intro is set in <head>),
-   then the hero copy rises in. Never blocks clicks; skipped under reduced motion. */
-.intro-s{display:none}
-html.intro .intro-s{display:grid;place-content:center;justify-items:center;gap:20px;position:fixed;inset:0;z-index:9999;background:#F4FAFD;pointer-events:none;
-  animation:intro-out .5s cubic-bezier(.22,1,.36,1) .9s both}
-html.intro[data-theme="dark"] .intro-s{background:#0D1318}
-/* the logo's grey wordmark needs a light ground (same as the nav pill), so it sits on a light card in dark mode */
-html.intro .intro-s img{width:clamp(150px,30vw,210px);height:auto;animation:intro-logo .75s cubic-bezier(.22,1,.36,1) both}
-html.intro .intro-s i{display:block;width:clamp(96px,18vw,132px);height:3px;border-radius:3px;background:linear-gradient(90deg,#8CD9F4 0 33.3%,#5DABC6 0 66.6%,#60A146 0);
-  transform-origin:50% 50%;animation:intro-bar .6s cubic-bezier(.22,1,.36,1) .2s both}
-html.intro[data-theme="dark"] .intro-s img{box-sizing:content-box;padding:18px 24px;border-radius:24px;background:#F4FAFD}
-@keyframes intro-logo{from{opacity:0;transform:scale(.92) translateY(8px)}}
-@keyframes intro-bar{from{transform:scaleX(0)}}
-@keyframes intro-out{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:no-preference){
-  .v2k .hx h1,.v2k .hx-st,.v2k .hx-mid,.v2k .hx-sd,.v2k .hx-ins{animation:hxin .8s cubic-bezier(.22,1,.36,1) backwards}
-  .v2k .hx h1{animation-delay:calc(var(--hd,0s) + .05s)}
-  .v2k .hx-mid{animation-delay:calc(var(--hd,0s) + .2s)}
-  .v2k .hx-st{animation-delay:calc(var(--hd,0s) + .3s)}
-  .v2k .hx-sd{animation-delay:calc(var(--hd,0s) + .38s)}
-  .v2k .hx-ins{animation-delay:calc(var(--hd,0s) + .5s)}
-  html.intro{--hd:.95s}
-}
-@keyframes hxin{from{opacity:0;translate:0 28px}}

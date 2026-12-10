@@ -180,7 +180,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <link rel="alternate" hreflang="ar" href="{SITE}{ar}"><link rel="alternate" hreflang="en" href="{SITE}{url}"><link rel="alternate" hreflang="x-default" href="{SITE}{ar}">
 <meta name="theme-color" content="#F4FAFD">
 <script>try{{var t=localStorage.getItem('theme');if(t=='dark'){{document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0D1318'}}}}catch(e){{}}</script>
-<script>try{{var s=sessionStorage;if(!s.getItem('intro')){{s.setItem('intro','1');{"if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro');" if url == "/en/" else ""}}}}}catch(e){{}}</script>
 <link rel="icon" href="/assets/favicon.png">
 <link rel="preload" href="/fonts/tajawal-la-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/tajawal-la-800.woff2" as="font" type="font/woff2" crossorigin>
@@ -200,7 +199,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script type="application/ld+json">{ldj}</script>
 </head>
 <body{' class="home"' if url == "/en/" else ""}>
-{'<div class="intro-s" aria-hidden="true"><img src="/assets/logo.svg" alt="" width="192" height="127"><i></i></div>' if url == "/en/" else ''}
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <a class="skip" href="#main">Skip to content</a>
 {header(url)}
@@ -333,7 +331,7 @@ def booking(pre=None, pre_doc=None):
     picks = ''.join(f'<a href="{wa_link(f"Hello, I would like to book an appointment in {D[s]["name"]} at Al Shifa Medical Complex.")}" target="_blank" rel="noopener" '
                     f'data-ch="whatsapp" data-sec="booking_dept">{E(D[s]["name"])}</a>' for s in DEPT_ORDER)
     return f'''<section class="sec" id="book"><div class="wrap"><div class="card book">
-<div class="side"><span class="kick">Book an appointment</span><h2>Request your appointment in a minute</h2>
+<div class="side"><span class="kick">Enquiry</span><h2>Ask in a minute</h2>
 <p>Tap a button to open a ready WhatsApp message to our customer service team. They will contact you to confirm the appointment.</p>
 <ul><li>{ic("phone")}<span>Call: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{WA_ICON}<span>WhatsApp: <a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
@@ -441,20 +439,22 @@ def v2_booking():
     opts = ''.join(f'<option>{E(D[k]["name"])}</option>' for k in DEPT_ORDER)
     fl = ''.join(f'<img class="fl f{i}" src="/assets/3d/{n}.webp" alt="" width="160" height="160" loading="lazy">' for i, n in enumerate(['heart', 'drop', 'tube', 'capsule', 'stethoscope']))
     return f"""<section class="bk" id="book" aria-labelledby="bk-h"><div class="bk-p"><div class="sp-fl" aria-hidden="true">{fl}</div>
-<div class="bk-s"><span class="bk-k">Book an appointment</span><h2 id="bk-h">Request your<br>appointment in a minute</h2>
+<div class="bk-s"><span class="bk-k">Enquiry</span><h2 id="bk-h">Ask<br>in a minute</h2>
 <p>Fill in your details and tap send. A ready WhatsApp message to our customer service team opens, and they contact you to confirm the appointment.</p>
 <ul><li>{ic("phone")}<span>Call: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="v2_booking"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{WA_ICON}<span>WhatsApp: <a href="{wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(en.HOURS_SHORT)}</span></li>
 <li>{ic("shield")}<span>We accept medical insurance, and instalments are available through Tabby and Tamara</span></li></ul></div>
 <form class="bf2" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
-<div class="fd"><label for="bf-name">Name</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fd h"><label for="bf-name">Name</label><input id="bf-name" name="name" autocomplete="name" required></div>
+<div class="fd h"><label for="bf-tel">Mobile number</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" required></div>
 <div class="fd h"><label for="bf-dept">Department</label><select id="bf-dept" name="dept" required><option value="">Choose a department</option>{opts}</select></div>
 <div class="fd h"><label for="bf-doc">Doctor <em>(optional)</em></label><select id="bf-doc" name="doctor"></select></div>
 <div class="fd h"><label for="bf-day">Preferred day <em>(optional)</em></label><input id="bf-day" name="day" type="date"></div>
 <div class="fd h"><span class="lb">Time of day <em>(optional)</em></span><div class="sg" role="radiogroup" aria-label="Time of day"><label><input type="radio" name="period" value="Morning"><span>Morning</span></label><label><input type="radio" name="period" value="Evening"><span>Evening</span></label></div></div>
+<div class="fd"><span class="lb">Payment <em>(optional)</em></span><div class="sg" role="radiogroup" aria-label="Payment"><label><input type="radio" name="pay" value="Cash"><span>Cash</span></label><label><input type="radio" name="pay" value="Insurance"><span>Insurance</span></label></div></div>
 <div class="fd"><label for="bf-notes">Notes <em>(optional)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
-<p class="er" role="alert">Write your name and choose a department to send the request.</p>
+<p class="er" role="alert">Write your name and mobile number and choose a department to send the request.</p>
 <button class="pill bk-go" type="submit">{WA_ICON} Send the request on WhatsApp</button>
 </form></div></section>"""
 

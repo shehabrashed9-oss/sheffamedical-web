@@ -142,14 +142,15 @@
     bf.addEventListener('submit', function (e) {
       e.preventDefault();
       var bad = [];
-      [bf.elements.name, dep].forEach(function (el) { var ok = el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
+      [bf.elements.name, bf.elements.tel, dep].forEach(function (el) { var ok = el === bf.elements.tel ? el.value.replace(/\D/g, '').length >= 9 : el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
       if (bad.length) { er.classList.add('on'); bad[0].focus(); return; }
       er.classList.remove('on');
-      var per = bf.querySelector('input[name="period"]:checked');
-      var L = ['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' + bf.elements.name.value.trim(), 'القسم: ' + dep.value];
+      var per = bf.querySelector('input[name="period"]:checked'), ENL = document.documentElement.lang === 'en';
+      var L = ['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' + bf.elements.name.value.trim(), (ENL ? 'Mobile: ' : 'رقم الجوال: ') + bf.elements.tel.value.trim(), 'القسم: ' + dep.value];
       if (doc.value) L.push('الطبيب: ' + doc.value);
       if (day && day.value) L.push('اليوم المفضل: ' + day.value);
       if (per) L.push('الفترة: ' + per.value);
+      var pay = bf.querySelector('input[name="pay"]:checked'); if (pay) L.push((ENL ? 'Payment: ' : 'طريقة الدفع: ') + pay.value);
       var nt = bf.elements.notes.value.trim(); if (nt) L.push('ملاحظات: ' + nt);
       (window.dataLayer = window.dataLayer || []).push({ event: 'contact_click', channel: 'whatsapp', form: 'booking', department: dep.value, page_section: 'v2_booking_form' });
       window.open('https://wa.me/' + bf.dataset.wa + '?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');

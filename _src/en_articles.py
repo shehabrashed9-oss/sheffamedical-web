@@ -405,7 +405,7 @@ ARTICLES_EN = [
          sources=[('National Eye Institute (NIH) – Dry Eye', 'https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/dry-eye'),
                   ('Cleveland Clinic – Computer Vision Syndrome', 'https://my.clevelandclinic.org/health/diseases/24802-computer-vision-syndrome')]),
 
-    dict(slug='tonsillitis', doc='dr-amin',
+    dict(slug='tonsillitis', doc='dr-diaa',
          title='Tonsillitis: causes, treatment and when tonsils are removed',
          desc='What causes tonsillitis? How is it treated at home or with antibiotics, and when are tonsils removed? A simple guide, with the signs that need A&E.',
          read=5,
