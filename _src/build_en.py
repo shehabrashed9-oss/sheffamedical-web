@@ -379,9 +379,9 @@ SERV_EN = [  # same cards, chips and order as build_v2.SERV (translated only)
     ('tube', 'Laboratory', ['Blood count', 'Blood sugar', 'Thyroid', 'Vitamins'], 'A laboratory open 24 hours from Saturday to Thursday, with lab test packages at a set price and code.', '/en/lab/'),
     ('xray', 'Radiology', ['X-rays', 'Ultrasound', 'Contrast X-rays'], 'X-rays and ultrasound 24 hours from Saturday to Thursday, in the same complex.', '/en/radiology/'),
     ('tooth', 'Dentistry', ['Cleaning', 'Fillings', 'Root canal treatment', "Children's teeth"], 'Scaling and cleaning, fillings, extractions and dental care for children.', '/en/dental/'),
-    ('drop', 'Laser and cosmetics', ['Laser for women', 'Laser for men', 'Botox', 'Fillers'], 'Laser hair removal, Botox, fillers and skin glow sessions.', '/en/dermatology/'),
+    ('laser', 'Laser and cosmetics', ['Laser for women', 'Laser for men', 'Botox', 'Fillers'], 'Laser hair removal, Botox, fillers and skin glow sessions.', '/en/dermatology/'),
     ('eye', 'Ophthalmology', ['Eye test', 'Eye pressure', 'Contact lenses'], 'Eye examinations, eye tests and contact lenses.', '/en/ophthalmology/'),
-    ('heart', 'Obstetrics and gynaecology', ['Pregnancy follow-up', 'Ultrasound', 'Delayed pregnancy'], 'Pregnancy follow-up, ultrasound and contraception.', '/en/obgyn/'),
+    ('stroller', 'Obstetrics and gynaecology', ['Pregnancy follow-up', 'Ultrasound', 'Delayed pregnancy'], 'Pregnancy follow-up, ultrasound and contraception.', '/en/obgyn/'),
     ('stethoscope', 'General practice and emergency', ['Examination', 'IV fluids', 'Nebuliser', 'ECG'], 'A general practitioner and emergency care 24 hours from Saturday to Thursday, for adults and children.', '/en/general-practice/'),
     ('clipboard', 'Worker and licence checks', ['Residency', 'Municipality', 'Driving licence'], 'Medical checks for workers and driving licences.', '/en/labor-checks/'),
 ]
