@@ -821,7 +821,7 @@ def build_doctors():
               '<p class="dnone" hidden>لا يوجد طبيب بهذا البحث. جرّب كلمة أخرى، أو <a href="#book">اطلب موعدًا</a> ونساعدك في اختيار الطبيب المناسب.</p>')
     body = page_head('أطباء مجمع الشفاء', f'{len(DOC)} طبيبًا وطبيبة في الطب العام والباطنة والأطفال والنساء والولادة والعيون والأنف والأذن والحنجرة والعظام والجلدية والأسنان.',
                      visual=visual(icon='doc'))
-    body = body.replace('<section class="ph', '<section class="ph hcov', 1).replace('</section>', '<figure class="dcov"><img src="/assets/doctors/team-cover.webp?v=1" alt="أطباء مجمع الشفاء الكامل الطبي في ينبع" width="1600" height="900" fetchpriority="high"></figure></section>', 1)
+    body = body.replace('<section class="ph', '<section class="ph hcov', 1).replace('</section>', '<figure class="dcov"><img src="/assets/doctors/team-cover.webp?v=2" alt="أطباء مجمع الشفاء الكامل الطبي في ينبع" width="1600" height="900" fetchpriority="high"></figure></section>', 1)
     body += f'<section class="sec" style="padding-top:6px"><div class="wrap">{groups}</div></section>' + booking()
     page('/doctors/', 'أطباء مجمع الشفاء الكامل الطبي في ينبع', 'تعرّف على أطباء مجمع الشفاء الكامل الطبي بينبع: التخصص وأبرز الخدمات وأيام العمل، واحجز موعدك على واتساب.',
          body, crumbs=[('/', 'الرئيسية'), ('/doctors/', 'الأطباء')], prio='0.8')
