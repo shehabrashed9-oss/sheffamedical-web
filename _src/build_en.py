@@ -299,6 +299,8 @@ def doc_card(d):
     rows = [('badge', e['quals'][0] if e.get('quals') else '')] + [('shield', ', '.join(e['hl'][:2])), ('cal', e['days'])]
     did = f'dd-{d["slug"]}'
     tt = f'<p class="tt">{E(e["title"])}</p>'
+    if e.get('member'):  # membership line shown on the card
+        tt += f'<p class="tm">{E(e["member"])}</p>'
     return (f'<article class="card drc wc" data-dept="{d["dept"]}" data-g="{d["g"]}" data-q="{E(q)}">'
             f'<a class="pv" href="{url}" tabindex="-1" aria-hidden="true"><span class="fr">{av}</span>'
             f'</a>'

@@ -475,7 +475,7 @@ _DOC_EN_UPD = {
         quals=['Bachelor of Medicine and Surgery, Ain Shams University (2004)', 'Master of Ophthalmology, Ain Shams University (2008)'],
         bio='An ophthalmology specialist with a master\'s degree from Ain Shams University, who worked at the International Eye Hospital and Rod El-Farag Ophthalmic Hospital. She focuses on '
             'children\'s eye tests and squint, cataract and glaucoma follow-up, retina checks for diabetes and blood pressure, and allergy, dry eye and eyelid problems.'),
-    'dr-hadeel': dict(years='24 years',
+    'dr-hadeel': dict(years='24 years', member='Member of the Egyptian Fellowship of Obstetrics, Gynaecology and Gynaecological Endoscopic Surgery',
         hl=['Normal and high-risk pregnancy follow-up', 'Gynaecological ultrasound and foetal age', 'IUD insertion and removal', 'Pap smear', 'Ovarian cysts',
             'Menstrual disorders', 'Ovulation tracking and contraception', 'Recurrent vaginal infections', 'Early screening for uterine and breast tumours', 'Gynaecological cosmetic care'],
         quals=['Egyptian Fellowship in Obstetrics, Gynaecology, Endoscopy and Infertility, Kasr Al-Ainy, Cairo', 'Master of Obstetrics, Gynaecology and Infertility', 'Bachelor of Medicine and Surgery'],
