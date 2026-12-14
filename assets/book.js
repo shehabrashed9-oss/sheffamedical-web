@@ -29,7 +29,7 @@ if(bs){
     var nm=nameI.value.trim();if(nm)L.push('الاسم: '+nm);return L.join('\n');}
   function open(src){opener=src||document.activeElement;var hd=document.querySelector('.hd'),bg=document.querySelector('.burger');if(hd&&bg&&hd.dataset.open==='true'){bg.click();opener=bg;}
     /* v2 phone drawer: close it under the sheet, so closing the sheet lands on the page (focus goes back to the menu button) */
-    var nd=document.getElementById('nvd'),nb=document.querySelector('.nv-m');if(nd&&nb&&!nd.hidden){nb.click();opener=nb;}S={dept:null,doc:'',day:'',per:''};nameI.value='';err.textContent='';
+    var nd=document.getElementById('nvd'),nb=document.querySelector('.nv-m');if(nd&&nb&&!nd.hidden){nb.click();opener=nb;}S={dept:null,doc:'',day:'',per:''};nameI.value='';err.textContent='';var ag0=bs.querySelector('[data-agree]');if(ag0){ag0.checked=false;ag0.removeAttribute('aria-invalid');}
     bs.querySelectorAll('.bs-c[aria-pressed="true"]').forEach(function(b){b.setAttribute('aria-pressed','false');});
     var pre=src&&(src.dataset.dept||''),pn=src&&(src.dataset.dn||''),pd=src&&(src.dataset.doc||'');
     DEPS.forEach(function(d){if(d.s===pre||(pn&&d.n===pn))S.dept=d;});
@@ -50,7 +50,11 @@ if(bs){
       var v2=c.textContent;if(g==='doc')S.doc=v2==='أي طبيب متاح'?'':v2;else if(g==='day')S.day=v2;else S.per=v2==='أي وقت'?'':v2;return;}
     if(t.closest('[data-next]')){go(3);return;}
     if(t.closest('.bs-back')){go(cur-1);return;}
-    if(t.closest('[data-send]')){var u='https://wa.me/'+WA+'?text='+encodeURIComponent(msg());waLink.href=u;
+    if(t.closest('[data-send]')){
+      /* consent box (privacy policy): no WhatsApp message without it */
+      var ag=bs.querySelector('[data-agree]');if(ag&&!ag.checked){ag.setAttribute('aria-invalid','true');err.textContent=err.dataset.agreeMsg||'';ag.focus();return;}
+      if(ag)ag.setAttribute('aria-invalid','false');err.textContent='';
+      var u='https://wa.me/'+WA+'?text='+encodeURIComponent(msg());waLink.href=u;
       /* analytics get the bare WhatsApp address only: the message holds the patient's name */
       dl.push({event:'contact_click',channel:'whatsapp',link_url:'https://wa.me/'+WA,page_section:'book_sheet'});
       dl.push({event:'booking_submit',department:S.dept?S.dept.n:''});
@@ -60,6 +64,7 @@ if(bs){
     if(e.key==='Escape'){close();return;}
     if(e.key==='Tab'){var f=[].filter.call(bs.querySelectorAll('button,a[href],input'),function(x){return x.offsetParent!==null;});if(!f.length)return;
       var a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||document.activeElement===panel)){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}});
+  bs.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('[data-agree]')&&e.target.checked){e.target.setAttribute('aria-invalid','false');err.textContent='';}});
   nameI.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();bs.querySelector('[data-send]').click();}});
   /* swipe the sheet down to close (phones) */
   var y0=null;panel.addEventListener('touchstart',function(e){if(bs.querySelector('.bs-b').scrollTop<=0&&e.target.closest('.bs-hd,.bs-grab'))y0=e.touches[0].clientY;},{passive:true});

@@ -136,7 +136,8 @@
     dep.addEventListener('change', fillDocs); fillDocs();
     var t = new Date(), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
     if (day) day.min = t.getFullYear() + '-' + p2(t.getMonth() + 1) + '-' + p2(t.getDate());
-    var er = bf.querySelector('.er');
+    var er = bf.querySelector('.er:not([data-agree-err])'), ag = bf.querySelector('[data-agree]'), ae = bf.querySelector('[data-agree-err]');
+    if (ag) ag.addEventListener('change', function () { if (ag.checked) { ag.setAttribute('aria-invalid', 'false'); if (ae) ae.classList.remove('on'); } });
     bf.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid') === 'true' && String(e.target.value).trim()) { e.target.setAttribute('aria-invalid', 'false'); if (!bf.querySelector('[aria-invalid="true"]')) er.classList.remove('on'); } });
     bf.addEventListener('change', function (e) { if (e.target === dep && dep.value) { dep.setAttribute('aria-invalid', 'false'); if (!bf.querySelector('[aria-invalid="true"]')) er.classList.remove('on'); } });
     bf.addEventListener('submit', function (e) {
@@ -145,6 +146,9 @@
       [bf.elements.name, bf.elements.tel, dep].forEach(function (el) { var ok = el === bf.elements.tel ? el.value.replace(/\D/g, '').length >= 9 : el.value.trim() !== ''; el.setAttribute('aria-invalid', ok ? 'false' : 'true'); if (!ok) bad.push(el); });
       if (bad.length) { er.classList.add('on'); bad[0].focus(); return; }
       er.classList.remove('on');
+      /* consent box (privacy policy): no WhatsApp message without it */
+      if (ag && !ag.checked) { ag.setAttribute('aria-invalid', 'true'); if (ae) ae.classList.add('on'); ag.focus(); return; }
+      if (ag) { ag.setAttribute('aria-invalid', 'false'); if (ae) ae.classList.remove('on'); }
       var per = bf.querySelector('input[name="period"]:checked'), ENL = document.documentElement.lang === 'en';
       var L = ['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:', 'الاسم: ' + bf.elements.name.value.trim(), (ENL ? 'Mobile: ' : 'رقم الجوال: ') + bf.elements.tel.value.trim(), 'القسم: ' + dep.value];
       if (doc.value) L.push('الطبيب: ' + doc.value);

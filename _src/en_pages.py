@@ -56,7 +56,7 @@ def _feedback(B):
 <p>Choose the type of message and write your note, then tap send. A ready WhatsApp message opens, and our customer service team follows it up.</p>
 <ul><li>{ic("phone")}<span>Or call: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="feedback"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{ic("mail")}<span>Email: <a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
-<form class="wf" novalidate data-wa-intro="Hello, I have feedback for Al Shifa Medical Complex:">
+<form class="wf" method="post" novalidate data-wa-intro="Hello, I have feedback for Al Shifa Medical Complex:">
 <div class="fld"><span style="font-size:14px;font-weight:600">Type of message</span>
 <div class="seg" role="radiogroup" aria-label="Type of message">{kinds}</div></div>
 <div class="fld half"><label for="wf-name">Name <em>(optional)</em></label><input id="wf-name" name="name" data-l="Name" autocomplete="name"></div>
@@ -122,7 +122,7 @@ def _tools(B):
         panes += (f'<section class="card tpane" id="{k}" aria-labelledby="h-{k}"><div class="tp-h"><span class="ic">{ic(i)}</span><div>'
                   f'<h2 id="h-{k}"><button class="tp-b" type="button" aria-expanded="true" aria-controls="b-{k}">{E(h)}</button></h2>'
                   f'<p>{E(lead)}</p></div><span class="tp-chev" aria-hidden="true"></span></div><div class="tp-body" id="b-{k}">'
-                  f'<form class="cf" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
+                  f'<form class="cf" method="post" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
                   f'<p class="cf-err" role="alert"></p><button class="btn pri" type="submit">Calculate</button></form>'
                   f'<div class="cf-out" aria-live="polite" hidden></div></div></section>')
     body = B.page_head('Medical calculators', 'Simple calculators to help you look after your health: due date, ovulation, healthy weight, water, calories, sleep and diabetes risk.',
@@ -139,6 +139,19 @@ def _tools(B):
            body, crumbs=[('/en/', 'Home'), ('/en/tools/', 'Medical calculators')])
 
 
+def _privacy(B):
+    """/en/privacy/: the approved English policy text (privacy.py), in the About page layout."""
+    import privacy
+    t = privacy.EN
+    body = B.page_head(t['title'], t['lead'], vis=B.visual(icon='shield'), btns=False, kick='Al Shifa Medical Complex')
+    body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prose">
+{privacy.prose(t)}
+<p><button type="button" class="btn wa" data-ck-open>Privacy settings</button></p>
+</div></div></section>'''
+    B.page('/en/privacy/', 'Privacy Policy | Al Shifa Medical Complex', 'Privacy policy of Al Shefaa Alkamel General Medical Clinics in Yanbu: the data we collect, why, how we protect it, and your rights under the Personal Data Protection Law.',
+           body, crumbs=[('/en/', 'Home'), ('/en/privacy/', 'Privacy Policy')])
+
+
 def build():
     import build_en as B
     start = len(B.WRITTEN)
@@ -146,6 +159,7 @@ def build():
     _careers(B)
     _feedback(B)
     _tools(B)
+    _privacy(B)
     return B.WRITTEN[start:]
 
 

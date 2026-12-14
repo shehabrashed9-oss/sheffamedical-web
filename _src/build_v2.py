@@ -11,6 +11,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC))
 import build  # noqa: E402  (has a __main__ guard; importing builds nothing)
+import privacy  # noqa: E402
 from build import E, ic, sar, wa_link, DOC, ROOT, GTM, PKG, PKGINFO, SVC, doc_av  # noqa: E402
 from content import (DEPTS, DEPT_ORDER, PHONE, PHONE_TEL, WA_TXT, EMAIL, ADDRESS, MAPS, HOURS, HOURS_CLINICS,  # noqa: E402
                      INSURERS, NINS, REVIEWS, SOCIAL, MAP_EMBED, WA, FAQ_BOOK, FAQ_INS, FAQ_TABBY, FAQ_WHERE, FAQ_VAT)
@@ -188,7 +189,7 @@ def footer():
 <div><b>تواصل</b><a href="tel:{PHONE_TEL}"><bdi class="n">{PHONE}</bdi></a><a href="{BOOK}" target="_blank" rel="noopener">واتساب <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">الموقع على الخريطة</a></div>
 <div><b>ساعات العمل</b><ul>{hrs}</ul><small>{E(HOURS_CLINICS)}</small></div>
 <div><b>روابط</b><a href="/departments/">الأقسام</a><a href="/doctors/">الأطباء</a><a href="/packages/">الباقات والأسعار</a><a href="/insurance/">التأمين</a><a href="/articles/">المقالات</a></div>
-</div><p class="wrap fo-c"><span>© مجمع الشفاء الكامل الطبي العام</span><span class="fo-dev">تصميم وتطوير <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer>'''
+</div><p class="wrap fo-c"><span>© مجمع الشفاء الكامل الطبي العام</span>{privacy.footer_links('ar')}<span class="fo-dev">تصميم وتطوير <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer>'''
 
 
 def booking():
@@ -204,7 +205,7 @@ def booking():
 <li>{WA_I}<span>واتساب: <a href="{BOOK}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
 <li>{ic("shield")}<span>نقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا</span></li></ul></div>
-<form class="bf2" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
+<form class="bf2" method="post" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
 <div class="fd h"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
 <div class="fd h"><label for="bf-tel">رقم الجوال</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx" required></div>
 <div class="fd h"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
@@ -214,6 +215,8 @@ def booking():
 <div class="fd"><span class="lb">طريقة الدفع <em>(اختياري)</em></span><div class="sg" role="radiogroup" aria-label="طريقة الدفع"><label><input type="radio" name="pay" value="كاش"><span>كاش</span></label><label><input type="radio" name="pay" value="تأمين"><span>تأمين</span></label></div></div>
 <div class="fd"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="er" role="alert">اكتب الاسم ورقم الجوال واختر القسم لإكمال الطلب.</p>
+<div class="fd">{privacy.agree('ar', 'bf2')}</div>
+<p class="er" data-agree-err role="alert">{privacy.agree_msg('ar')}</p>
 <button class="pill bk-go" type="submit">{WA_I} أرسل الطلب على واتساب</button>
 </form></div></section>'''
 
@@ -234,6 +237,11 @@ def contact():
 <a class="co-o" href="{MAPS}" target="_blank" rel="noopener">{ic("pin")} افتح في خرائط جوجل</a></div></div></div></section>'''
 
 
+# /v2/ does not load site.css: the consent banner styles are copied in from the privacy block at the end of site.css
+_css = (ROOT / 'assets' / 'site.css').read_text(encoding='utf-8')
+CK_CSS = re.sub(r'\s*\n\s*', '', _css[_css.index('/* ---- privacy'):])
+
+
 def page(title, body, cur='', ld=None, desc=''):
     ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False, separators=(",", ":"))}</script>' if ld else ''
     return f'''<!doctype html>
@@ -251,15 +259,17 @@ def page(title, body, cur='', ld=None, desc=''):
 <link rel="stylesheet" href="/assets/chat.css?v={V}">
 <link rel="stylesheet" href="/assets/v2.css?v={V}">
 {GTM}
+<style>{CK_CSS}</style>
 {ldj}
 </head>
 <body>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 {nav(cur)}
 <main id="main">{body}</main>
 {footer()}
 <script src="/assets/v2.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
+{privacy.banner('ar')}
+<script src="/assets/consent.js?v={V}" defer></script>
 </body>
 </html>
 '''

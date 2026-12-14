@@ -13,6 +13,7 @@ sys.path.insert(0, str(SRC))
 import build  # noqa: E402  (has a __main__ guard; importing builds nothing)
 import en  # noqa: E402
 import intro  # noqa: E402  (home-page film intro)
+import privacy  # noqa: E402
 from build import E, ic, wa_link, visual, I, SITE, V, GTM, ORG_ID, DOC, ROOT, rank, _yrs  # noqa: E402
 
 RANK_EN = {0: 'Consultant', 1: 'Specialist', 2: 'Registrar', 3: 'Doctor'}
@@ -99,10 +100,11 @@ def footer():
 <div><b>Contact</b><a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="footer"><bdi class="n">{PHONE}</bdi></a><a href="{book}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="footer">WhatsApp <bdi class="n">{WA_TXT}</bdi></a><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{MAPS}" target="_blank" rel="noopener">Location on the map</a></div>
 <div><b>Opening hours</b><ul>{hrs}</ul><small>{E(en.HOURS_CLINICS)}</small></div>
 <div><b>Links</b><a href="/en/departments/">Departments</a><a href="/en/doctors/">Doctors</a><a href="/en/insurance/">Insurance</a><a href="/en/e-services/">E-services</a><a href="/en/faq/">FAQ</a><a href="/en/packages/">Packages &amp; prices</a><a href="/en/offers/">Offers</a><a href="/en/tools/">Medical calculators</a><a href="/en/articles/">Medical articles</a><a href="/en/corporate/">Corporate services</a><a href="/en/feedback/">Complaints &amp; suggestions</a><a href="/en/careers/">Careers</a></div>
-</div><p class="wrap fo-c"><span>© {en.NAME}</span><span class="fo-dev">Designed and developed by <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer></div>
+</div><p class="wrap fo-c"><span>© {en.NAME}</span>{privacy.footer_links('en')}<span class="fo-dev">Designed and developed by <a href="https://hybridspro.com/" target="_blank" rel="noopener">hybridspro</a></span></p></footer></div>
 <nav class="dock" aria-label="Quick contact"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false">{WA_ICON}<span>Book on WhatsApp</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="Call {PHONE}">{ic("phone")}<span>Call</span></a></nav>
-{wa_fab()}'''
+{wa_fab()}
+{privacy.banner('en')}'''
 
 
 def wa_fab():
@@ -201,7 +203,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script type="application/ld+json">{ldj}</script>
 </head>
 <body{' class="home"' if url == "/en/" else ""}>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 {intro.overlay("en") if url == "/en/" else ""}
 <a class="skip" href="#main">Skip to content</a>
 {header(url)}
@@ -213,6 +214,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, clinic=False):
 <script src="/assets/motion.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 <script src="/assets/v2k.js?v={V}" defer></script>
+<script src="/assets/consent.js?v={V}" defer></script>
 {intro.js_tag(V) if url == "/en/" else ""}
 </body>
 </html>
@@ -450,7 +452,7 @@ def v2_booking():
 <li>{WA_ICON}<span>WhatsApp: <a href="{wa_link(BOOK_MSG)}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="v2_booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(en.HOURS_SHORT)}</span></li>
 <li>{ic("shield")}<span>We accept medical insurance, and instalments are available through Tabby and Tamara</span></li></ul></div>
-<form class="bf2" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
+<form class="bf2" method="post" novalidate data-wa="{WA}" data-docs="{E(json.dumps(docs, ensure_ascii=False))}">
 <div class="fd h"><label for="bf-name">Name</label><input id="bf-name" name="name" autocomplete="name" required></div>
 <div class="fd h"><label for="bf-tel">Mobile number</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xxxxxxxx" required></div>
 <div class="fd h"><label for="bf-dept">Department</label><select id="bf-dept" name="dept" required><option value="">Choose a department</option>{opts}</select></div>
@@ -460,6 +462,8 @@ def v2_booking():
 <div class="fd"><span class="lb">Payment <em>(optional)</em></span><div class="sg" role="radiogroup" aria-label="Payment"><label><input type="radio" name="pay" value="Cash"><span>Cash</span></label><label><input type="radio" name="pay" value="Insurance"><span>Insurance</span></label></div></div>
 <div class="fd"><label for="bf-notes">Notes <em>(optional)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="er" role="alert">Write your name and mobile number and choose a department to send the request.</p>
+<div class="fd">{privacy.agree('en', 'bf2')}</div>
+<p class="er" data-agree-err role="alert">{privacy.agree_msg('en')}</p>
 <button class="pill bk-go" type="submit">{WA_ICON} Send the request on WhatsApp</button>
 </form></div></section>"""
 

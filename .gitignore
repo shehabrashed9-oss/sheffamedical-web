@@ -14,3 +14,12 @@ serve-local.bat
 # internal notes, not part of the site
 audit/
 PRODUCT.md
+
+# moved to private_archive on the host (Dec 2026): never upload again
+/report/
+/book/
+/beauty/
+/s-wva0occt3787n5/
+/lz-91165e25/
+# task notes
+TASK-*.md

@@ -291,6 +291,9 @@ details[open] .qa{transform:rotate(-90deg);background:var(--blue)}
 .fo a:hover{color:var(--ink)}
 .fo-s{display:flex;gap:12px;font-size:18px;margin-top:6px}
 .fo-c{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.fo-pv{display:inline-flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.fo-pv a,.fo-pv button{color:inherit;font:inherit;font-weight:600;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fo-pv a:hover,.fo-pv button:hover{color:var(--ink)}
 @media (max-width:800px){.fo-g{grid-template-columns:1fr 1fr}}
 
 /* ---- booking: dark panel with floating 3D objects, form opens a WhatsApp message ---- */
@@ -309,7 +312,7 @@ details[open] .qa{transform:rotate(-90deg);background:var(--blue)}
 .fd{grid-column:1/-1;display:grid;gap:7px}.fd.h{grid-column:auto}
 .fd label,.fd .lb{font-size:13.5px;font-weight:500}.fd em{font-style:normal;font-weight:400;color:rgba(255,255,255,.5)}
 .fd[hidden]{display:none}
-.bf2 input:not([type=radio]),.bf2 select,.bf2 textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:12px 14px;
+.bf2 input:not([type=radio]):not([type=checkbox]),.bf2 select,.bf2 textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:12px 14px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:box-shadow .25s,background .25s;color-scheme:dark}
 .bf2 select option{color:#0E1620;background:#fff}
 .bf2 input:focus,.bf2 select:focus,.bf2 textarea:focus{outline:0;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--sky)}
@@ -320,6 +323,11 @@ details[open] .qa{transform:rotate(-90deg);background:var(--blue)}
 .sg span{display:grid;place-items:center;height:46px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);font-size:14px;transition:background .25s,color .25s}
 .sg input:checked+span{background:#fff;color:#0E1620}.sg input:focus-visible+span{outline:2px solid var(--sky);outline-offset:2px}
 .er{grid-column:1/-1;margin:0;font-size:13px;color:#FFB4AB;display:none}.er.on{display:block}
+/* consent box before the send button (privacy policy) */
+.bf2 .agr{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.85);cursor:pointer}
+.bf2 .agr input{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--sky);cursor:pointer}
+.bf2 .agr a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.bf2 .agr input[aria-invalid="true"]{outline:2px solid #FF8A80;outline-offset:2px;box-shadow:none}
 .bk-go{grid-column:1/-1;justify-content:center;height:54px;padding:0 22px;border:0;cursor:pointer;font:inherit;font-weight:500}
 .bk-nt{grid-column:1/-1;margin:0;text-align:center;font-size:12px;color:rgba(255,255,255,.5)}
 @media (max-width:860px){.bk-p{grid-template-columns:1fr}.bk-s{position:static}.bk .fl{opacity:.25;width:70px;height:70px}.bk .fl.f0,.bk .fl.f2{display:none}}

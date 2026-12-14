@@ -296,6 +296,9 @@ html:not(.drs-on) .v2k .drs-t{transform:none}
 .v2k .fo a:hover{color:var(--ink)}
 .v2k .fo-s{display:flex;gap:12px;font-size:18px;margin-top:6px}
 .v2k .fo-c{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.v2k .fo-pv{display:inline-flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.v2k .fo-pv a,.v2k .fo-pv button{color:inherit;font:inherit;font-weight:600;background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.v2k .fo-pv a:hover,.v2k .fo-pv button:hover{color:var(--ink)}
 @media (max-width:800px){.v2k .fo-g{grid-template-columns:1fr 1fr}}
 .v2k .bk{padding:40px 10px 0;scroll-margin-top:70px}
 .v2k .bk-p{position:relative;border-radius:var(--r);background:#3D3F42;color:#fff;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,80px);
@@ -316,7 +319,7 @@ html:not(.drs-on) .v2k .drs-t{transform:none}
 .v2k .fd label,.v2k .fd .lb{font-size:13.5px;font-weight:500}
 .v2k .fd em{font-style:normal;font-weight:400;color:rgba(255,255,255,.5)}
 .v2k .fd[hidden]{display:none}
-.v2k .bf2 input:not([type=radio]),.v2k .bf2 select,.v2k .bf2 textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:12px 14px;
+.v2k .bf2 input:not([type=radio]):not([type=checkbox]),.v2k .bf2 select,.v2k .bf2 textarea{width:100%;font:inherit;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:0;border-radius:14px;padding:12px 14px;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:box-shadow .25s,background .25s;color-scheme:dark}
 .v2k .bf2 select option{color:#0E1620;background:#fff}
 .v2k .bf2 input:focus,.v2k .bf2 select:focus,.v2k .bf2 textarea:focus{outline:0;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1.5px var(--sky)}
@@ -330,6 +333,10 @@ html:not(.drs-on) .v2k .drs-t{transform:none}
 .v2k .sg input:focus-visible+span{outline:2px solid var(--sky);outline-offset:2px}
 .v2k .er{grid-column:1/-1;margin:0;font-size:13px;color:#FFB4AB;display:none}
 .v2k .er.on{display:block}
+.v2k .bf2 .agr{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.7;color:rgba(255,255,255,.85);cursor:pointer}
+.v2k .bf2 .agr input{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--sky);cursor:pointer}
+.v2k .bf2 .agr a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.v2k .bf2 .agr input[aria-invalid="true"]{outline:2px solid #FF8A80;outline-offset:2px;box-shadow:none}
 .v2k .bk-go{grid-column:1/-1;justify-content:center;height:54px;padding:0 22px;border:0;cursor:pointer;font:inherit;font-weight:500}
 .v2k .bk-nt{grid-column:1/-1;margin:0;text-align:center;font-size:12px;color:rgba(255,255,255,.5)}
 @media (max-width:860px){.v2k .bk-p{grid-template-columns:1fr}

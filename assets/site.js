@@ -334,10 +334,14 @@ if(f){
   var d=f.elements.day;if(d){var p2=function(x){return(x<10?'0':'')+x;};d.min=now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate());}
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var err=f.querySelector('.err'),bad=[];
+    var err=f.querySelector('.err:not([data-agree-err])'),bad=[];
     [f.elements.name,f.elements.tel,dep].forEach(function(el){var ok=el===f.elements.tel?el.value.replace(/\D/g,'').length>=9:el.value.trim()!=='';el.setAttribute('aria-invalid',ok?'false':'true');if(!ok)bad.push(el);});
     if(bad.length){err.classList.add('on');bad[0].focus();return;}
     err.classList.remove('on');
+    /* consent box (privacy policy): no WhatsApp message without it */
+    var ag=f.querySelector('[data-agree]'),ae=f.querySelector('[data-agree-err]');
+    if(ag&&!ag.checked){ag.setAttribute('aria-invalid','true');if(ae)ae.classList.add('on');ag.focus();return;}
+    if(ag){ag.setAttribute('aria-invalid','false');if(ae)ae.classList.remove('on');}
     var per=f.querySelector('input[name="period"]:checked');
     var L=['السلام عليكم، أرغب في حجز موعد في مجمع الشفاء:',
       'الاسم: '+f.elements.name.value.trim(),
@@ -357,10 +361,11 @@ if(f){
 document.querySelectorAll('form.bf,form.wf').forEach(function(fm){
   function fix(e){
     var el=e.target;
+    if(el&&el.hasAttribute&&el.hasAttribute('data-agree')){if(el.checked){el.setAttribute('aria-invalid','false');var ae=fm.querySelector('[data-agree-err]');if(ae)ae.classList.remove('on');}return;}
     if(!el||!el.getAttribute||el.getAttribute('aria-invalid')!=='true')return;
     if(String(el.value||'').trim()==='')return;
     el.setAttribute('aria-invalid','false');
-    if(!fm.querySelector('[aria-invalid="true"]')){var er=fm.querySelector('.err');if(er)er.classList.remove('on');}
+    if(!fm.querySelector('[aria-invalid="true"]')){var er=fm.querySelector('.err:not([data-agree-err])');if(er)er.classList.remove('on');}
   }
   fm.addEventListener('input',fix);
   fm.addEventListener('change',fix);

@@ -13,6 +13,7 @@ ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
 from content import *  # noqa
 import intro  # home-page film intro
+import privacy  # privacy policy text, consent banner, booking consent line
 try:
     from articles import ARTICLES
 except ImportError:
@@ -23,7 +24,7 @@ except ImportError:
     EN_URLS = []
 
 SITE = 'https://sheffamedical.com'
-V = '20261211k'  # cache-buster for site.css / site.js
+V = '20261214p'  # cache-buster for site.css / site.js
 E = html.escape
 SVC = json.load(open(SRC / 'data' / 'services.json', encoding='utf-8'))
 DOC = {d[0]: dict(slug=d[0], name=d[1], short=d[2], g=d[3], title=d[4], dept=d[5], hl=d[6], bio=d[7], days=d[8], hours=d[9], x=DOC_EXTRA.get(d[0], {})) for d in DOCTORS}
@@ -214,7 +215,8 @@ def footer():
 <nav class="dock" aria-label="تواصل سريع"><button type="button" class="w2" data-fab aria-controls="fab-panel" aria-expanded="false"><i class="br" aria-hidden="true">&#xf1d2;</i><span>احجز عبر واتساب</span></button>
 <a class="call2" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="dock" aria-label="اتصال {PHONE}">{ic("phone")}<span>اتصال</span></a></nav>
 {book_sheet()}
-{wa_fab()}'''
+{wa_fab()}
+{privacy.banner('ar')}'''
 
 
 def wa_fab():
@@ -231,12 +233,25 @@ def wa_fab():
 <button type="button" class="fab-btn" data-fab aria-controls="fab-panel" aria-expanded="false" aria-label="تواصل معنا على واتساب"><span class="ping"></span><i class="br" aria-hidden="true">&#xf1d2;</i></button></div></div>'''
 
 
+# Consent (TASK-PRIVACY 3.4, Dec 2026): Consent Mode v2 defaults to denied, and gtm.js (which loads the Meta,
+# TikTok and Snapchat pixels and GA4) is not requested at all until the visitor presses «قبول» (assets/consent.js
+# calls sfTags) or a stored acceptance under 6 months old exists (localStorage sf_consent). The old noscript
+# iframe is gone: without JS there is no way to consent, so nothing loads.
 # GTM (container GTM-WC9KP74G, the only tag). The dataLayer and the gtm.start push are created at once in
 # the head, so every push from site.js / book.js / chat.js (booking, WhatsApp, phone clicks) queues and GTM
 # replays it. Only the gtm.js file itself waits until after the window 'load' event and then the next idle
 # moment (requestIdleCallback, 2000 ms timeout; setTimeout 1 where it is missing), so its ad tags no longer
 # compete with the first paint and scripts on phones. The noscript iframe after <body> is unchanged.
-GTM = "<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});function g(){var j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+(l!='dataLayer'?'&l='+l:'');d.head.appendChild(j)}function q(){if('requestIdleCallback' in w){w.requestIdleCallback(g,{timeout:2000})}else{setTimeout(g,1)}}if(d.readyState=='complete'){q()}else{w.addEventListener('load',q)}})(window,document,'script','dataLayer','GTM-WC9KP74G');</script>"
+GTM = ("<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}"
+       "gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});"
+       "(function(w,d,l,i){w.sfTags=function(){if(w.sfTagsOn)return;w.sfTagsOn=1;"
+       "gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});"
+       "w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});"
+       "function g(){var j=d.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;d.head.appendChild(j)}"
+       "function q(){if('requestIdleCallback' in w){w.requestIdleCallback(g,{timeout:2000})}else{setTimeout(g,1)}}"
+       "if(d.readyState=='complete'){q()}else{w.addEventListener('load',q)}};"
+       "try{var c=JSON.parse(localStorage.getItem('sf_consent')||'null');if(c&&c.v=='granted'&&Date.now()-c.t<15811200000)w.sfTags()}catch(e){}"
+       "})(window,document,'dataLayer','GTM-WC9KP74G');</script>")
 
 ORG_ID = SITE + '/#clinic'
 
@@ -319,7 +334,6 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <script type="application/ld+json">{ldj}</script>
 </head>
 <body{' class="home"' if url == "/" else ""}>
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WC9KP74G" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 {intro.overlay("ar") if url == "/" else ""}
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
 {header(url)}
@@ -332,6 +346,7 @@ def page(url, title, desc, body, ld=None, crumbs=None, og_img='/assets/og.jpg', 
 <script src="/assets/book.js?v={V}" defer></script>
 <script src="/assets/chat.js?v={V}" defer></script>
 <script src="/assets/v2k.js?v={V}" defer></script>
+<script src="/assets/consent.js?v={V}" defer></script>
 {intro.js_tag(V) if url == "/" else ""}
 </body>
 </html>
@@ -478,7 +493,7 @@ def booking(pre=None, pre_doc=None):
 <li><i class="br" aria-hidden="true">&#xf1d2;</i><span>واتساب: <a href="{wa_link()}" target="_blank" rel="noopener" data-ch="whatsapp" data-sec="booking"><bdi class="n">{WA_TXT}</bdi></a></span></li>
 <li>{ic("clock")}<span class="n">{E(hrs)}</span></li>
 <li>{ic("shield")}<span>نقبل التأمين الطبي، والتقسيط متاح عبر تابي وتمارا</span></li></ul></div>
-<form class="bf" novalidate data-docs="{docs_attr}">
+<form class="bf" method="post" novalidate data-docs="{docs_attr}">
 <div class="fld half"><label for="bf-name">الاسم</label><input id="bf-name" name="name" autocomplete="name" required></div>
 <div class="fld half"><label for="bf-tel">رقم الجوال</label><input id="bf-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx" required></div>
 <div class="fld half"><label for="bf-dept">القسم</label><select id="bf-dept" name="dept" required><option value="">اختر القسم</option>{opts}</select></div>
@@ -490,6 +505,8 @@ def booking(pre=None, pre_doc=None):
 <div class="seg" role="radiogroup" aria-label="طريقة الدفع"><label><input type="radio" name="pay" value="كاش"><span>كاش</span></label><label><input type="radio" name="pay" value="تأمين"><span>تأمين</span></label></div></div>
 <div class="fld"><label for="bf-notes">ملاحظات <em>(اختياري)</em></label><textarea id="bf-notes" name="notes" rows="3"></textarea></div>
 <p class="err" role="alert">اكتب الاسم ورقم الجوال واختر القسم لإكمال الطلب.</p>
+<div class="fld">{privacy.agree('ar', 'bf')}</div>
+<p class="err" data-agree-err role="alert">{privacy.agree_msg('ar')}</p>
 <div class="go"><button class="btn pri" type="submit"><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button></div>
 </form></div></div></section>'''
 
@@ -575,7 +592,7 @@ def book_sheet():
 <div class="bs-g"><h3>الفترة</h3><div class="bs-cs">{chip("per", "صباحًا")}{chip("per", "مساءً")}{chip("per", "أي وقت")}</div></div>
 <button type="button" class="bs-go" data-next>متابعة {ic("left")}</button></div>
 <div data-step="3" hidden><label class="bs-f"><span>الاسم</span><input name="bs-name" autocomplete="name" placeholder="اكتب اسمك"></label>
-<dl class="bs-sum" data-sum></dl><p class="bs-err" role="alert"></p>
+<dl class="bs-sum" data-sum></dl>{privacy.agree('ar', 'bs')}<p class="bs-err" role="alert" data-agree-msg="{E(privacy.agree_msg('ar'))}"></p>
 <button type="button" class="bs-go wa" data-send><i class="br" aria-hidden="true">&#xf1d2;</i>أرسل الطلب على واتساب</button>
 <a class="bs-alt" href="tel:{PHONE_TEL}" data-ch="phone" data-sec="book_sheet">{ic("phone")}أو اتصل: <bdi class="n">{PHONE}</bdi></a>
 </div>
@@ -935,6 +952,18 @@ def build_about():
          body, crumbs=[('/', 'الرئيسية'), ('/about/', 'من نحن')], prio='0.6')
 
 
+def build_privacy():
+    """/privacy/: the approved policy text (privacy.py), in the /about/ page layout."""
+    t = privacy.AR
+    body = page_head(t['title'], t['lead'], visual=visual(icon='shield'), btns=False, kick='مجمع الشفاء')
+    body += f'''<section class="sec" style="padding-top:10px"><div class="wrap"><div class="prose">
+{privacy.prose(t)}
+<p><button type="button" class="btn wa" data-ck-open>إعدادات الخصوصية</button></p>
+</div></div></section>'''
+    page('/privacy/', 'سياسة الخصوصية | مجمع الشفاء الكامل الطبي العام', 'سياسة الخصوصية لموقع مجمع الشفاء الكامل الطبي العام في ينبع: البيانات التي نجمعها وأغراضها وطريقة حمايتها وحقوقكم وفق نظام حماية البيانات الشخصية.',
+         body, crumbs=[('/', 'الرئيسية'), ('/privacy/', 'سياسة الخصوصية')], prio='0.3')
+
+
 def build_contact():
     hrs = ''.join(f'<li><span>{E(a)}</span><b class="n">{E(b)}</b></li>' for a, b in HOURS)
     body = page_head('تواصل معنا', 'اطلب موعدك أو استفسر عن خدمة أو سعر على الهاتف أو واتساب، أو أرسل طلب الحجز من النموذج.', chips=live_chip(), btns=False, kick='مجمع الشفاء', visual=visual(photo='building-dusk'))
@@ -1132,7 +1161,7 @@ def build_tools():
         panes += (f'<section class="card tpane" id="{k}" aria-labelledby="h-{k}"><div class="tp-h"><span class="ic">{ic(i)}</span><div>'
                   f'<h2 id="h-{k}"><button class="tp-b" type="button" aria-expanded="true" aria-controls="b-{k}">{h}</button></h2>'
                   f'<p>{lead}</p></div><span class="tp-chev" aria-hidden="true"></span></div><div class="tp-body" id="b-{k}">'
-                  f'<form class="cf" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
+                  f'<form class="cf" method="post" data-calc="{k}" novalidate><div class="cf-g">{forms[k]}</div>'
                   f'<p class="cf-err" role="alert"></p><button class="btn pri" type="submit">احسب</button></form>'
                   f'<div class="cf-out" aria-live="polite" hidden></div></div></section>')
     body = page_head('الحاسبات الطبية', 'حاسبات بسيطة تساعدك على متابعة صحتك: موعد الولادة، والتبويض، والوزن الصحي، والماء، والسعرات، والنوم، وخطر السكري.',
@@ -1155,7 +1184,7 @@ def build_feedback():
 <p>اختر نوع الرسالة واكتب ملاحظتك، ثم اضغط إرسال، فتُفتح لك رسالة واتساب جاهزة، ويتابعها فريق خدمة العملاء.</p>
 <ul><li>{ic("phone")}<span>أو اتصل: <a href="tel:{PHONE_TEL}" data-ch="phone" data-sec="feedback"><bdi class="n">{PHONE}</bdi></a></span></li>
 <li>{ic("mail")}<span>البريد: <a href="mailto:{EMAIL}">{EMAIL}</a></span></li></ul></div>
-<form class="wf" novalidate data-wa-intro="السلام عليكم، لدي ملاحظة لمجمع الشفاء:">
+<form class="wf" method="post" novalidate data-wa-intro="السلام عليكم، لدي ملاحظة لمجمع الشفاء:">
 <div class="fld"><span style="font-size:14px;font-weight:600">نوع الرسالة</span>
 <div class="seg" role="radiogroup" aria-label="نوع الرسالة"><label><input type="radio" name="kind" value="شكوى" data-l="النوع" checked><span>شكوى</span></label><label><input type="radio" name="kind" value="اقتراح" data-l="النوع"><span>اقتراح</span></label><label><input type="radio" name="kind" value="شكر" data-l="النوع"><span>شكر</span></label></div></div>
 <div class="fld half"><label for="wf-name">الاسم <em>(اختياري)</em></label><input id="wf-name" name="name" data-l="الاسم" autocomplete="name"></div>
@@ -1256,6 +1285,7 @@ if __name__ == '__main__':
         build_service(s)
     build_doctors()
     build_about()
+    build_privacy()
     build_contact()
     build_corporate()
     build_careers()

@@ -433,7 +433,7 @@ EN_URLS = (['/', '/about/', '/contact/', '/insurance/', '/faq/', '/departments/'
            + [f'/{s}/' for s in DEPT_ORDER]
            + [f'/doctors/{d[0]}/' for d in DOCTORS]
            # every other Arabic page has an English twin too (en_packages, en_services, en_articles, en_pages)
-           + ['/offers/', '/packages/', '/articles/', '/tools/', '/corporate/', '/careers/', '/feedback/']
+           + ['/offers/', '/packages/', '/articles/', '/tools/', '/corporate/', '/careers/', '/feedback/', '/privacy/']
            + [f'/packages/{k}/' for k in _PKG]
            + [f'/{s}/' for s in _SERVICES]
            + [f'/articles/{a["slug"]}/' for a in _ARTICLES])
