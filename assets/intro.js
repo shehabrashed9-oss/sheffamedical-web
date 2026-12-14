@@ -1,5 +1,6 @@
 /* home intro: picks the film for the screen shape, ties the words, the logo and the start button to video.currentTime,
-   and closes for good on skip or start (localStorage 'shifaIntro'). Still mode (reduced motion, Save-Data, autoplay
+   and closes on skip or start; it plays again on the next load (the language button sets a one-shot
+   sessionStorage 'shifaIntroSkip' so the other-language home opens without replaying it). Still mode (reduced motion, Save-Data, autoplay
    refused, video error): the last frame with the closing line, the logo and the start button. */
 (function () {
   var d = document.documentElement, iv = document.getElementById('intro');
@@ -8,7 +9,7 @@
       tLogo = +iv.dataset.logo, tGo = +iv.dataset.start, raf = 0, done = false,
       prevFocus = document.activeElement;
 
-  function seen() { try { localStorage.setItem('shifaIntro', '1'); } catch (e) {} }
+  function langSkip() { try { sessionStorage.setItem('shifaIntroSkip', '1'); } catch (e) {} }
   function setLine(l, on) { if (l.classList.contains('on') !== on) l.classList.toggle('on', on); }
 
   function tick() {
@@ -30,7 +31,7 @@
 
   function close() {
     if (iv.classList.contains('out')) return;
-    seen(); done = true; cancelAnimationFrame(raf);
+    done = true; cancelAnimationFrame(raf);
     try { v.pause(); } catch (e) {}
     iv.classList.add('out');
     setTimeout(function () {
@@ -41,7 +42,7 @@
   }
 
   [].forEach.call(iv.querySelectorAll('[data-iv-close]'), function (b) { b.addEventListener('click', close); });
-  iv.querySelector('.iv-lang').addEventListener('click', seen);
+  iv.querySelector('.iv-lang').addEventListener('click', langSkip);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('intro')) close(); });
   iv.querySelector('.iv-skip').focus({ preventScroll: true });
 

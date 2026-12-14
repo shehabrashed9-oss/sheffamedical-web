@@ -23,3 +23,8 @@ PRODUCT.md
 /lz-91165e25/
 # task notes
 TASK-*.md
+
+# release build output (python _src/release.py)
+/dist/
+/dist-upload.zip
+_src/release/node_modules/

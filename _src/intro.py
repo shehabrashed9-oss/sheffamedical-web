@@ -1,7 +1,8 @@
 """Home-page intro: Shehab's 14.6 s film (9:16 for portrait screens, 16:9 for the rest) with the words, the official
 logo and the start button written in HTML over it, timed to video.currentTime by assets/intro.js.
 
-Shown once per browser (localStorage 'shifaIntro'); a skip button from the first second. Reduced motion or Save-Data:
+Shown on every load of the home page (Shehab, 14 Dec 2026), except right after the intro's own language button
+(one-shot sessionStorage 'shifaIntroSkip'); a skip button from the first second. Reduced motion or Save-Data:
 the last frame as a still, with the closing line, the logo and the start button, and no video at all.
 The video sources sit in <template>s so the browser downloads only the one the script picks.
 """
@@ -32,7 +33,7 @@ def words(text):
 
 def head_script():
     """Runs before first paint: decide whether the intro shows, so a returning visitor never sees it flash."""
-    return ("<script>(function(){var d=document.documentElement,s=0;try{s=localStorage.getItem('shifaIntro')}catch(e){}"
+    return ("<script>(function(){var d=document.documentElement,s=0;try{s=sessionStorage.getItem('shifaIntroSkip');sessionStorage.removeItem('shifaIntroSkip')}catch(e){}"
             "if(!s){d.classList.add('iv-on');var m=window.matchMedia,c=navigator.connection;"
             "if((m&&m('(prefers-reduced-motion: reduce)').matches)||(c&&c.saveData))d.classList.add('iv-still')}})()</script>")
 
